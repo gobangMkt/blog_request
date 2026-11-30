@@ -36,7 +36,7 @@ const V = build();
 
 test('제목 = 읽은 글 건수, 범위 요약 = 가장 이른 결제 ~ 가장 늦은 결제 · 방 처음까지', () => {
   assert.strictEqual(V.title, '잔디에서 결제 알림 22건 읽었어요');
-  assert.strictEqual(V.sum, '10.29 ~ 11.23 · 방 처음까지 읽음');
+  assert.strictEqual(V.sum, '10.29 ~ 11.23 · 방 처음까지 읽음 · 한 알림에 든 여러 건을 나눠 아래는 24건'); // 제목(글)과 아래 줄(건) 수가 다른 이유를 요약에서 말한다
 });
 
 test('줄 건수: 이미 있음 9, 일반형 4, 고급형 1, 빌리투어 7, 확인 필요 2, 대상 아님 1, 안내 0', () => {
@@ -100,7 +100,7 @@ test('확인 필요 줄: 11221은 읽은 값으로 등록 가능(billy), 20803�
 
 test('끝까지 못 읽음: 맨 위 경고 + "mm.dd 까지만 읽었어요"', () => {
   const v = build(null, Object.assign({}, COMPLETE, { complete: false, reachedTop: false, aborted: 'time' }));
-  assert.strictEqual(v.sum, '10.29 까지만 읽었어요');
+  assert.ok(v.sum.indexOf('10.29 까지만 읽었어요') === 0, v.sum);
   assert.strictEqual(v.warnings[0].id, 'incomplete');
   assert.strictEqual(v.warnings[0].title, '끝까지 읽지 못했어요');
   assert.ok(v.warnings[0].text.indexOf('수집 시각은 갱신하지 않아요') >= 0);
@@ -159,7 +159,7 @@ test('이미 쌓은 빌리투어(exists)는 등록 대상에서 빼고 별도 �
   assert.strictEqual(v.check.ok, true);
 });
 
-test('등록할 건이 없으면 "읽은 기록 남기기"(수집 시각만)', () => {
+test('등록할 건이 없으면 "다 봤어요"(수집 시각만, 확인 팝업 없음) + 남는 할 일 안내', () => {
   const pv = preview();
   pv.results.forEach((x) => x.pieces.forEach((p) => {
     if (p.status === '새로등록') { p.status = '이미있음'; p.class = 'blog_known'; }
@@ -167,7 +167,8 @@ test('등록할 건이 없으면 "읽은 기록 남기기"(수집 시각만)', (
   }));
   const v = build(pv);
   assert.strictEqual(v.register.mode, 'logonly');
-  assert.strictEqual(v.register.label, '읽은 기록 남기기');
+  assert.strictEqual(v.register.label, '다 봤어요 · 다음엔 11.23 이후 알림부터 읽기');
+  assert.strictEqual(v.register.note, '번호 필요 1건 · 확인 필요 2건은 닫을 때까지 다음 가져오기에도 다시 떠요');
   assert.strictEqual(R.confirmText(v).title, '읽은 기록만 남길까요?');
 });
 
@@ -233,16 +234,15 @@ test('빌리투어 표·추이 항목: 금액은 billy 배열의 amount', () => 
   assert.deepStrictEqual(R.billyTrendItems(undefined), []);
 });
 
-test('탭 = 상품. 한 줄은 한 탭에만, 상품과 무관한 줄은 탭 밖 해당 없음', () => {
-  const t = V.tabs;
-  assert.deepStrictEqual(t.map((x) => x.id + ':' + x.count), ['blog:15', 'billy:8']);
-  assert.deepStrictEqual(t[0].groups.map((x) => x.id), ['newBasic', 'needPhone', 'review', 'known']);
-  assert.deepStrictEqual(t[1].groups.map((x) => x.id), ['billy', 'review']);
-  const reviewRows = t.map((x) => x.groups.find((y) => y.id === 'review').rows.length);
-  assert.strictEqual(reviewRows[0] + reviewRows[1], g(V, 'review').count);
-  assert.strictEqual(V.fold.count, 1);
-  assert.deepStrictEqual(V.fold.groups.map((x) => x.id), ['notTarget']);
-  assert.strictEqual(t[0].count + t[1].count + V.fold.count, V.groups.reduce((a, x) => a + x.count, 0));
+test('할 일 먼저: 사람이 처리할 건(번호 필요·확인 필요)은 위, 나머지는 꼬리표 붙은 요약 줄(0건은 뺀다)', () => {
+  assert.deepStrictEqual(V.todo.groups.map((x) => x.id + ':' + x.count), ['needPhone:1', 'review:2']);
+  assert.strictEqual(V.todo.count, 3);
+  assert.deepStrictEqual(V.rest.groups.map((x) => x.tag + '/' + x.id), ['자동 등록/newBasic', '자동 등록/billy', '확인만/known', '확인만/notTarget']);
+  assert.ok(V.rest.groups.every((x) => x.count > 0));
+  assert.strictEqual(V.todo.count + V.rest.count, V.groups.reduce((a, x) => a + x.count, 0)); // 한 줄은 한 곳에만
+  assert.strictEqual(V.rest.groups.find((x) => x.id === 'known').rows.length, 9); // 이미 있음도 펼쳐서 볼 수 있다
+  assert.strictEqual(R.todoText('needPhone', {}), '원장님 전화번호를 넣고 작성 요청 알림톡을 보내 주세요');
+  assert.strictEqual(R.todoText('review', { regAction: 'basic' }), '원문을 보고 맞으면 이 내용으로 등록, 아니면 닫아 주세요');
 });
 
 test('같은 지점·같은 사유가 반복되면 한 묶음으로 센다', () => {

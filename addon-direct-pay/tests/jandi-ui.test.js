@@ -114,18 +114,19 @@ const GOOD = () => ({ type: 'nf-jandi', readerVersion: '2', result: { ok: true, 
     assert.strictEqual(byId.reconPop.hidden, false);
   });
 
-  await test('탭은 상품(블로그·빌리투어)이고 한 줄은 한 탭에만 들어간다', () => {
-    const tabs = byId.recon.all((e) => e.attrs['data-act'] === 'recon-tab');
-    assert.deepStrictEqual(tabs.map((t) => t.textContent), ['블로그 15', '빌리투어 8']);
-    assert.strictEqual(tabs[0].attrs['aria-selected'], 'true');
-    assert.strictEqual(tabs[1].attrs['aria-selected'], 'false');
+  await test('할 일 먼저: 탭 없이 "지금 할 일" 카드(왜·할 일 문장)와 "나머지" 요약 줄', () => {
+    assert.strictEqual(byId.recon.all((e) => e.attrs['data-act'] === 'recon-tab').length, 0);
     const t = byId.recon.textContent;
-    assert.ok(t.indexOf('새로 등록할 일반형') >= 0 && t.indexOf('빌리투어 쌓을 것') < 0); // 빌리투어 줄은 다른 탭
+    assert.ok(t.indexOf('지금 할 일 6건') >= 0, t.slice(0, 200));
+    const cards = byId.recon.all((e) => e.className === 'todo');
+    assert.strictEqual(cards.length, 6); // 번호 필요 4 + 확인 필요 2(지점·사유가 달라 묶이지 않음)
+    assert.ok(cards[0].textContent.indexOf('왜') >= 0 && cards[0].textContent.indexOf('원장님 전화번호를 넣고 작성 요청 알림톡을 보내 주세요') >= 0);
+    assert.ok(t.indexOf('나머지 ') >= 0 && t.indexOf('자동 등록새로 등록할 일반형8건') >= 0 && t.indexOf('확인만대상 아님1건') >= 0);
   });
 
-  await test('블로그 탭: 번호 필요 4 + 확인 필요 1 줄에 펼침 토글, 원문은 textContent로만', () => {
+  await test('카드마다 여는 버튼 하나(번호 넣기 4 + 원문 보기 2), 원문은 textContent로만', () => {
     const opens = byId.recon.all((e) => e.attrs['data-act'] === 'recon-open');
-    assert.strictEqual(opens.length, 5);
+    assert.deepStrictEqual(opens.map((b) => b.textContent).sort(), ['번호 넣기', '번호 넣기', '번호 넣기', '번호 넣기', '원문 보기', '원문 보기']);
     const raw = opens.find((b) => b.textContent === '원문 보기');
     raw.click();
     const hold = byId.recon.all((e) => e.className === 'hold' && !e.hidden)[0];
@@ -133,21 +134,17 @@ const GOOD = () => ({ type: 'nf-jandi', readerVersion: '2', result: { ok: true, 
     assert.strictEqual(hold.all((e) => e.tag === 'p').some((p) => p._html !== undefined), false);
   });
 
-  await test('빌리투어 탭으로 바꾸면 빌리투어 줄과 확인 필요 1줄이 보이고 등록 버튼은 그대로다', () => {
-    byId.recon.all((e) => e.attrs['data-act'] === 'recon-tab')[1].click();
-    const t = byId.recon.textContent;
-    assert.ok(t.indexOf('빌리투어 쌓을 것') >= 0 && t.indexOf('새로 등록할 일반형') < 0);
-    assert.strictEqual(byId.recon.all((e) => e.attrs['data-act'] === 'recon-open').length, 1);
-    assert.strictEqual(byId.recon.all((e) => e.attrs['data-act'] === 'recon-register').length, 1);
-    byId.recon.all((e) => e.attrs['data-act'] === 'recon-tab')[0].click(); // 블로그로 되돌린다
-  });
-
-  await test('해당 없음은 탭 밖에 접혀 있고 누르면 펼친다', () => {
-    const fold = byId.recon.all((e) => e.attrs['data-act'] === 'recon-fold')[0];
-    assert.strictEqual(fold.textContent, '해당 없음 1건');
-    assert.strictEqual(fold.attrs['aria-expanded'], 'false');
-    fold.click();
-    assert.strictEqual(fold.attrs['aria-expanded'], 'true');
+  await test('요약 줄은 눌러서 표로 펼친다(건이 있는 줄만 버튼)', () => {
+    const rows = byId.recon.all((e) => e.attrs['data-act'] === 'recon-rest');
+    assert.ok(rows.length >= 3);
+    const first = rows[0];
+    assert.strictEqual(first.attrs['aria-expanded'], 'false');
+    const body = byId.recon.all((e) => e.id === first.attrs['aria-controls'])[0];
+    assert.strictEqual(body.hidden, true);
+    first.click();
+    assert.strictEqual(first.attrs['aria-expanded'], 'true');
+    assert.strictEqual(body.hidden, false);
+    assert.strictEqual(body.all((e) => e.className === 'tr').length, 8);
   });
 
   await test('등록 버튼: 확인 팝업 문구 -> importJandi 호출 내용 -> 결과 카드 + 현황 다시 불러오기', async () => {

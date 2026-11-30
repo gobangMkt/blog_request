@@ -8,11 +8,12 @@
   var BOOKMARK_TXT = 'js/jandi-bookmarklet.txt';
   var BILLY_SHOW_MAX = 50;
   var TIP_SVG = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.2v3.8M8 5v.1" stroke-linecap="round"/></svg>';
+  var CARET_SVG = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg>';
   // 빌리투어 유형 아이콘: 카메라 + 재생 삼각형(문서·왕관·클립보드와 다른 실루엣), fill 전용, 회청 한 계열
   var BILLY_SVG = '<svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><rect x="1.5" y="5" width="12" height="10" rx="3" fill="#7C8CA1"/><path d="M14.5 8.6 18.5 6.2V13.8L14.5 11.4Z" fill="#7C8CA1"/><path d="M6 8.2 9.6 10 6 11.8Z" fill="#FFFFFF"/></svg>';
 
   var api = null;
-  var S = { ready: false, pending: null, data: null, preview: null, view: null, closedKeys: {}, busy: false, billy: null, tab: '', foldOpen: false };
+  var S = { ready: false, pending: null, data: null, preview: null, view: null, closedKeys: {}, busy: false, billy: null, restOpen: {} };
 
   function $(id) { return document.getElementById(id); }
   function el(tag, cls, text) {
@@ -119,7 +120,7 @@
 
   // 잔디 읽기 결과 한 건을 받아 시트와 대조한다
   function run(rec) {
-    S.data = rec; S.closedKeys = {}; S.busy = false; S.preview = null; S.tab = ''; S.foldOpen = false;
+    S.data = rec; S.closedKeys = {}; S.busy = false; S.preview = null; S.restOpen = {};
     api.hideOut();
     if (!rec.messages.length) {
       S.preview = { success: true, results: [], counts: { sumOk: true, pieces: 0, messages: 0 }, regression: { missing: [] } };
@@ -133,17 +134,6 @@
         S.preview = d; draw();
       })
       .catch(function () { showNotice('시트와 맞춰 보지 못했어요', '연결에 실패했어요. 잠시 뒤 다시 눌러 주세요.'); });
-  }
-
-  function groupRow(g) {
-    var r = el('div', 'tr' + (g.count ? '' : ' fin'));
-    r.setAttribute('data-row', 'grp');
-    r.appendChild(el('span', 'c-who', g.label));
-    r.appendChild(el('span', 'c-price', g.count + '건'));
-    var st = el('span', 'c-st');
-    if (g.count && !g.rows.length) st.appendChild(el('span', 'chip ' + g.tone, g.chip));
-    r.appendChild(st);
-    return r;
   }
 
   function noteOf(row, gid) {
@@ -169,48 +159,45 @@
     return { tgl: tgl, hold: hold };
   }
 
-  function oneRow(g, row, list) {
+  // 요약 줄을 펼쳤을 때의 표 줄: 결제 · 지점 · 유형 · 금액 · 칩. 손댈 것이 없는 줄이라 끝 칸은 비운다
+  function plainRow(g, row) {
     var tr = el('div', 'tr');
     var who = el('span', 'c-who', row.who); who.title = row.who;
     var st = el('span', 'c-st'); st.appendChild(el('span', 'chip ' + g.tone, g.chip));
-    tr.appendChild(el('span', 'c-date', row.when)); tr.appendChild(who);
+    tr.appendChild(el('span', 'c-date', row.when || '-')); tr.appendChild(who);
     tr.appendChild(row.kind ? kindCell(row.kind) : el('span', 'c-kind', '-'));
     tr.appendChild(el('span', 'c-price', row.amount ? won(row.amount) : '-')); tr.appendChild(st);
-    var cell = el('span', 'c-ck');
+    tr.appendChild(el('span', 'c-ck'));
     var note = noteOf(row, g.id);
-    var h = g.open ? holdToggle(g.open === 'phone' ? '번호 넣기' : '원문 보기', function (hold) { fillHold(hold, g.open, row); }) : null;
-    if (h) cell.appendChild(h.tgl);
-    tr.appendChild(cell);
     if (note) tr.appendChild(el('p', '', note));
-    list.appendChild(tr);
-    if (h) list.appendChild(h.hold);
+    return tr;
   }
 
-  // 같은 지점·같은 사유가 반복되면 한 줄로 묶고, 원문은 펼쳐서 건마다 본다
-  function clusterRow(g, cl, list) {
-    var first = cl.rows[0], n = cl.rows.length;
-    var tr = el('div', 'tr');
-    var who = el('span', 'c-who', first.who); who.title = first.who;
-    var st = el('span', 'c-st'); st.appendChild(el('span', 'chip ' + g.tone, g.chip));
-    tr.appendChild(el('span', 'c-date', first.when)); tr.appendChild(who);
-    tr.appendChild(first.kind ? kindCell(first.kind) : el('span', 'c-kind', '-'));
-    tr.appendChild(el('span', 'c-price', n + '건')); tr.appendChild(st);
-    var cell = el('span', 'c-ck');
-    var h = holdToggle('원문 ' + n + '건', function (hold) {
-      cl.rows.forEach(function (row) { var item = el('div', 'hold-item'); fillHold(item, 'raw', row); hold.appendChild(item); });
-    });
-    cell.appendChild(h.tgl); tr.appendChild(cell);
-    var note = noteOf(first, g.id);
-    tr.appendChild(el('p', '', (note ? note + ' · ' : '') + '같은 글 ' + n + '건'));
-    list.appendChild(tr); list.appendChild(h.hold);
-  }
-
-  function itemRows(g, list) {
-    if (g.clusters && g.clusters.length) {
-      g.clusters.forEach(function (cl) { if (cl.rows.length > 1) clusterRow(g, cl, list); else oneRow(g, cl.rows[0], list); });
-      return;
-    }
-    g.rows.forEach(function (row) { oneRow(g, row, list); });
+  // 지금 할 일 카드 = 한 건(같은 지점·같은 사유면 묶음). 지점 + 칩 → 유형·금액·결제 → 왜 → 할 일, 오른쪽에 여는 버튼
+  function todoCard(g, rows) {
+    var first = rows[0], n = rows.length;
+    var box = el('div', 'todo'), main = el('div', 'todo-main'), head = el('div', 'todo-head');
+    var who = el('span', 'todo-who', first.who); who.title = first.who;
+    head.appendChild(who); head.appendChild(el('span', 'chip ' + g.tone, g.chip + (n > 1 ? ' ' + n + '건' : '')));
+    main.appendChild(head);
+    var meta = el('div', 'todo-meta'), bits = [];
+    if (first.kind) meta.appendChild(kindCell(first.kind));
+    if (first.amount) bits.push(won(first.amount));
+    if (first.when) bits.push('결제 ' + first.when + (n > 1 ? ' 외 ' + (n - 1) + '건' : ''));
+    if (bits.length) meta.appendChild(el('span', '', bits.join(' · ')));
+    main.appendChild(meta);
+    var dl = el('dl', 'todo-why');
+    dl.appendChild(el('dt', '', '왜')); dl.appendChild(el('dd', '', noteOf(first, g.id) || g.label));
+    dl.appendChild(el('dt', '', '할 일')); dl.appendChild(el('dd', 'do', root.JandiRecon.todoText(g.id, first)));
+    main.appendChild(dl);
+    var h = n > 1
+      ? holdToggle('원문 ' + n + '건', function (hold) {
+        rows.forEach(function (row) { var item = el('div', 'hold-item'); fillHold(item, 'raw', row); hold.appendChild(item); });
+      })
+      : holdToggle(g.open === 'phone' ? '번호 넣기' : '원문 보기', function (hold) { fillHold(hold, g.open, first); });
+    var side = el('div', 'todo-act'); side.appendChild(h.tgl);
+    box.appendChild(main); box.appendChild(side); box.appendChild(h.hold);
+    return box;
   }
 
   function holdBtn(label, name, onClick) {
@@ -279,7 +266,8 @@
 
   function register() {
     var v = S.view, t = root.JandiRecon.confirmText(v), logonly = v.register.mode === 'logonly';
-    api.confirmBox(t.title, t.lines, t.yes).then(function (ok) {
+    // 읽은 기록만 남기는 건 시트 행을 바꾸지 않아 확인 팝업 없이 바로 남긴다(11.30: 팝업 문구가 뜻을 못 전했다)
+    (logonly ? Promise.resolve(true) : api.confirmBox(t.title, t.lines, t.yes)).then(function (ok) {
       if (!ok) return;
       S.busy = true; draw();
       importCall(v.register.targets).then(function (d) {
@@ -312,45 +300,49 @@
     c.appendChild(okButton());
   }
 
-  function groupList(groups) {
-    var list = el('div');
-    groups.forEach(function (g) { list.appendChild(groupRow(g)); itemRows(g, list); });
-    return list;
+  function todoSection(v) {
+    var sec = el('section', 'pop-sec');
+    sec.appendChild(el('h3', 'sec-h', '지금 할 일 ' + v.todo.count + '건'));
+    if (!v.todo.count) { sec.appendChild(el('p', 'res-sum', '사람이 처리할 건 없어요')); return sec; }
+    var list = el('div', 'todo-list');
+    v.todo.groups.forEach(function (g) {
+      if (g.clusters.length) g.clusters.forEach(function (cl) { list.appendChild(todoCard(g, cl.rows)); });
+      else g.rows.forEach(function (row) { list.appendChild(todoCard(g, [row])); });
+    });
+    sec.appendChild(list);
+    return sec;
   }
 
-  // 탭 = 상품(블로그·빌리투어). 선택은 테두리 하나로만 말한다(.ptab 어휘)
-  function tabsBar(v) {
-    var bar = el('div', 'ptabs pop-tabs'); bar.setAttribute('role', 'tablist');
-    v.tabs.forEach(function (t) {
-      var b = act(el('button', 'ptab', t.label + ' ' + t.count), 'recon-tab');
-      b.type = 'button'; b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', S.tab === t.id ? 'true' : 'false');
-      b.addEventListener('click', function () { S.tab = t.id; draw(); });
-      bar.appendChild(b);
+  // 나머지 = 요약 줄. 꼬리표(자동 등록·확인만) + 이름 + 건수, 건이 있으면 눌러서 표로 펼친다
+  function restSection(v) {
+    var sec = el('section', 'pop-sec');
+    sec.appendChild(el('h3', 'sec-h', '나머지 ' + v.rest.count + '건'));
+    v.rest.groups.forEach(function (g) {
+      var canOpen = g.rows.length > 0, open = canOpen && !!S.restOpen[g.id];
+      var line = canOpen ? act(el('button', 'sumrow'), 'recon-rest') : el('div', 'sumrow');
+      line.appendChild(el('span', 'sum-tag', g.tag));
+      line.appendChild(el('span', 'sum-label', g.label));
+      line.appendChild(el('span', 'sum-n', g.count + '건'));
+      var caret = el('span', 'sum-caret');
+      if (canOpen) caret.innerHTML = CARET_SVG;
+      line.appendChild(caret);
+      sec.appendChild(line);
+      if (!canOpen) return;
+      var body = el('div', 'sum-body'); body.id = 'rest-' + g.id; body.hidden = !open;
+      g.rows.forEach(function (row) { body.appendChild(plainRow(g, row)); });
+      line.type = 'button'; line.setAttribute('aria-expanded', open ? 'true' : 'false'); line.setAttribute('aria-controls', body.id);
+      line.addEventListener('click', function () {
+        S.restOpen[g.id] = body.hidden; body.hidden = !S.restOpen[g.id];
+        line.setAttribute('aria-expanded', S.restOpen[g.id] ? 'true' : 'false');
+      });
+      sec.appendChild(body);
     });
-    return bar;
-  }
-
-  // 상품과 무관한 줄(대상 아님·안내·중복·종결)은 탭 밖에 접어 둔다
-  function foldBox(v) {
-    var box = el('div', 'fold');
-    var body = el('div'); body.hidden = !S.foldOpen;
-    var tgl = act(el('button', 'tgl', '해당 없음 ' + v.fold.count + '건'), 'recon-fold');
-    tgl.type = 'button'; tgl.setAttribute('aria-expanded', S.foldOpen ? 'true' : 'false');
-    tgl.addEventListener('click', function () {
-      S.foldOpen = body.hidden; body.hidden = !S.foldOpen; tgl.setAttribute('aria-expanded', S.foldOpen ? 'true' : 'false');
-    });
-    body.appendChild(groupList(v.fold.groups));
-    box.appendChild(tgl); box.appendChild(body);
-    return box;
+    return sec;
   }
 
   function draw() {
     var v = root.JandiRecon.build(S.preview, S.data.scan, { messages: S.data.messages, imageOnly: S.data.imageOnly, closedKeys: S.closedKeys });
     S.view = v;
-    if (!S.tab || !v.tabs.some(function (t) { return t.id === S.tab; })) { // 처음엔 일이 있는 탭을 연다
-      var busy = v.tabs.filter(function (t) { return t.groups.some(function (g) { return g.count && g.id !== 'known' && g.id !== 'billyExists'; }); })[0];
-      S.tab = (busy || v.tabs[0]).id;
-    }
     var c = card();
     if (v.warnings.length) c.appendChild(warnList(v.warnings));
     var head = el('div', 'res-title res-title-row', v.title); head.id = 'reconTitle';
@@ -358,16 +350,15 @@
     c.appendChild(head);
     c.appendChild(el('p', 'res-sum', v.sum));
     if (v.image) c.appendChild(el('p', 'res-sum', v.image.text + '은 읽지 않았어요'));
-    c.appendChild(tabsBar(v));
-    var tab = v.tabs.filter(function (t) { return t.id === S.tab; })[0];
-    c.appendChild(groupList(tab.groups));
-    if (v.fold.count) c.appendChild(foldBox(v));
+    c.appendChild(todoSection(v));
+    if (v.rest.count) c.appendChild(restSection(v));
     var reg = v.register;
     var foot = el('div', 'pop-foot');
-    var btn = act(el('button', 'cta', S.busy ? '등록하는 중이에요' : reg.label), 'recon-register');
+    var btn = act(el('button', 'cta', S.busy ? '저장하는 중이에요' : reg.label), 'recon-register');
     btn.type = 'button'; btn.disabled = reg.disabled || S.busy;
     btn.addEventListener('click', register);
     foot.appendChild(btn);
+    if (reg.note) foot.appendChild(el('p', 'foot-note', reg.note));
     c.appendChild(foot);
   }
 

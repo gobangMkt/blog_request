@@ -44,14 +44,14 @@
   }
 
   var GROUPS = [
-    { id: 'known', label: '이미 시트에 있음', chip: '시트에 있음', tone: 'notified', always: true },
+    { id: 'known', label: '이미 시트에 있음', chip: '시트에 있음', tone: 'notified', always: true, rows: true },
     { id: 'newBasic', label: '새로 등록할 일반형', chip: '등록 전', tone: 'writing', always: true, rows: true },
     { id: 'needPhone', label: '전화번호가 필요한 고급형', chip: '번호 필요', tone: 'sendwait', always: true, rows: true, open: 'phone' },
     { id: 'billy', label: '빌리투어 쌓을 것', chip: '쌓기 전', tone: 'writing', always: true, rows: true },
     { id: 'review', label: '확인 필요', chip: '확인 필요', tone: 'sendwait', always: true, rows: true, open: 'raw' },
     { id: 'notTarget', label: '대상 아님', chip: '대상 아님', tone: 'notified', always: true, rows: true },
     { id: 'guide', label: '안내 글', chip: '안내', tone: 'notified', always: true },
-    { id: 'billyExists', label: '이미 쌓은 빌리투어', chip: '쌓음', tone: 'notified' },
+    { id: 'billyExists', label: '이미 쌓은 빌리투어', chip: '쌓음', tone: 'notified', rows: true },
     { id: 'dup', label: '같은 글이 두 번 들어옴', chip: '중복', tone: 'notified' },
     { id: 'closed', label: '종결한 건(숨김)', chip: '종결', tone: 'notified' },
     { id: 'other', label: '분류하지 못한 조각', chip: '확인 필요', tone: 'sendwait' }
@@ -160,11 +160,19 @@
       .concat(billy.map(function (k) { return { key: k, action: 'billy' }; }));
     var reg = { basic: basic.length, billy: billy.length, review: buckets.review.length, needPhone: buckets.needPhone.length,
       targets: targets, mode: 'register', disabled: false, label: '' };
+    var sec = sectionsOf(groups);
     if (!sumOk) { reg.disabled = true; reg.label = '건수가 안 맞아 등록할 수 없어요'; }
-    else if (!targets.length) { reg.mode = 'logonly'; reg.label = '읽은 기록 남기기'; }
+    else if (!targets.length) {
+      reg.mode = 'logonly';
+      reg.label = complete && newest ? '다 봤어요 · 다음엔 ' + md(newest) + ' 이후 알림부터 읽기' : '다 봤어요';
+    }
     else reg.label = '시트에 등록하기 (일반형 ' + reg.basic + '건, 빌리투어 ' + reg.billy + '건)';
-
-    var tabs = tabsOf(groups);
+    // 버튼 아래 한 줄: 할 일이 남아도 눌러도 된다는 사실(남은 건은 다음 가져오기에 다시 뜬다)
+    var notes = [];
+    if (sumOk && sec.todo.count) notes.push(sec.todo.groups.map(function (g) { return g.chip + ' ' + g.count + '건'; }).join(' · ') +
+      '은 ' + (reg.mode === 'logonly' ? '' : '등록하지 않고 ') + '닫을 때까지 다음 가져오기에도 다시 떠요');
+    if (sumOk && !complete) notes.push('끝까지 못 읽어서 다음에도 같은 곳부터 다시 읽어요');
+    reg.note = notes.join(' · ');
     var byKey = {};
     GROUPS.concat([{ id: 'chat' }]).forEach(function (g) {
       (buckets[g.id] || []).forEach(function (r) { if (r.key && !byKey[r.key + ':' + r.kindKey]) byKey[r.key + ':' + r.kindKey] = r; if (r.key && !byKey[r.key]) byKey[r.key] = r; });
@@ -172,22 +180,26 @@
 
     return {
       title: read > 0 ? '잔디에서 결제 알림 ' + read + '건 읽었어요' : '잔디에서 읽은 결제 알림이 없어요',
-      sum: sumText, read: read, complete: complete, warnings: warnings, groups: groups,
+      sum: sumText + (split > 0 ? ' · 한 알림에 든 여러 건을 나눠 아래는 ' + (read + split) + '건' : ''),
+      read: read, complete: complete, warnings: warnings, groups: groups,
       image: opts.imageOnly > 0 ? { count: opts.imageOnly, text: '읽지 않은 이미지 ' + opts.imageOnly + '건' } : null,
-      check: { text: checkText, ok: sumOk }, register: reg, byKey: byKey, tabs: tabs.tabs, fold: tabs.fold
+      check: { text: checkText, ok: sumOk }, register: reg, byKey: byKey, todo: sec.todo, rest: sec.rest
     };
   }
 
-  // 탭 = 상품. 한 줄은 탭 하나에만 들어간다: 빌리투어로 읽힌 줄은 빌리투어, 나머지(상품 미확인 포함)는 블로그.
-  // 상품과 무관한 줄(대상 아님·안내·중복·종결·분류 못함)은 탭 밖 "해당 없음"으로 모은다.
-  var TAB_DEFS = [
-    { id: 'blog', label: '블로그', order: ['newBasic', 'needPhone', 'review', 'known'] },
-    { id: 'billy', label: '빌리투어', order: ['billy', 'review', 'billyExists'] }
+  // 할 일 먼저(토미 11.30): 사람이 처리할 건(번호 필요·확인 필요)은 위 "지금 할 일" 카드로,
+  // 나머지는 아래 요약 줄로 접는다. 상품(블로그·빌리투어)은 탭이 아니라 줄마다 유형 아이콘이 가른다.
+  var TODO_IDS = ['needPhone', 'review'];
+  var REST = [ // [id, 꼬리표]. 꼬리표 = 그 줄을 두고 사람이 할 일의 정도
+    ['newBasic', '자동 등록'], ['billy', '자동 등록'], ['known', '확인만'], ['billyExists', '확인만'],
+    ['notTarget', '확인만'], ['guide', '확인만'], ['dup', '확인만'], ['closed', '확인만'], ['other', '개발팀 확인']
   ];
-  var PRIMARY = { newBasic: 1, billy: 1 }; // 0건이어도 보여 주는 줄(탭의 본업)
-  var FOLD_IDS = ['notTarget', 'guide', 'dup', 'closed', 'other'];
-
-  function tabOfRow(row) { return row.kindKey === 'billy' ? 'billy' : 'blog'; }
+  var TODO_TEXT = {
+    needPhone: '원장님 전화번호를 넣고 작성 요청 알림톡을 보내 주세요',
+    reviewReg: '원문을 보고 맞으면 이 내용으로 등록, 아니면 닫아 주세요',
+    review: '원문을 보고 시트에 직접 처리한 뒤 처리함으로 닫아 주세요'
+  };
+  function todoText(gid, row) { return gid === 'needPhone' ? TODO_TEXT.needPhone : row.regAction ? TODO_TEXT.reviewReg : TODO_TEXT.review; }
 
   // 같은 지점·같은 사유가 반복되는 줄을 한 묶음으로(원문은 묶음 안에서 각각 본다)
   function clusterRows(rows) {
@@ -200,29 +212,23 @@
     return out;
   }
 
-  function tabsOf(groups) {
+  function sectionsOf(groups) {
     var byId = {};
     groups.forEach(function (g) { byId[g.id] = g; });
-    var tabs = TAB_DEFS.map(function (t) {
-      var list = [], count = 0;
-      t.order.forEach(function (id) {
-        var g = byId[id]; if (!g) return;
-        var rows = id === 'review' ? g.rows.filter(function (r) { return tabOfRow(r) === t.id; }) : g.rows;
-        var n = id === 'review' ? rows.length : g.count;
-        if (!n && !PRIMARY[id]) return;
-        count += n;
-        list.push({ id: id, label: g.label, chip: g.chip, tone: g.tone, open: g.open, count: n, rows: rows,
-          clusters: g.open === 'raw' ? clusterRows(rows) : [] });
-      });
-      return { id: t.id, label: t.label, count: count, groups: list };
-    });
-    var fold = { count: 0, groups: [] };
-    FOLD_IDS.forEach(function (id) {
+    var todo = { count: 0, groups: [] };
+    TODO_IDS.forEach(function (id) {
       var g = byId[id]; if (!g || !g.count) return;
-      fold.count += g.count;
-      fold.groups.push({ id: id, label: g.label, chip: g.chip, tone: g.tone, open: '', count: g.count, rows: g.rows, clusters: [] });
+      todo.count += g.count;
+      todo.groups.push({ id: id, label: g.label, chip: g.chip, tone: g.tone, open: g.open, count: g.count, rows: g.rows,
+        clusters: g.open === 'raw' ? clusterRows(g.rows) : [] });
     });
-    return { tabs: tabs, fold: fold };
+    var rest = { count: 0, groups: [] };
+    REST.forEach(function (x) {
+      var g = byId[x[0]]; if (!g || !g.count) return;
+      rest.count += g.count;
+      rest.groups.push({ id: x[0], label: g.label, tag: x[1], chip: g.chip, tone: g.tone, count: g.count, rows: g.rows });
+    });
+    return { todo: todo, rest: rest };
   }
 
   // 등록 확인 팝업 문구
@@ -281,5 +287,5 @@
   }
 
   return { build: build, confirmText: confirmText, resultView: resultView, billyView: billyView,
-    billyTrendItems: billyTrendItems, lastScanInfo: lastScanInfo, clusterRows: clusterRows, STALE_DAYS: STALE_DAYS };
+    billyTrendItems: billyTrendItems, lastScanInfo: lastScanInfo, clusterRows: clusterRows, todoText: todoText, STALE_DAYS: STALE_DAYS };
 });
