@@ -157,8 +157,8 @@ function tossSummary(all, isNew) {
   var blog = [], groups = {}, order = [];
   all.forEach(function (o) {
     if (tossIsBlog(o.product)) {
-      blog.push({ at: o.orderedAt, buyer: o.buyer, product: o.product, option: o.option, amount: o.amount,
-        status: o.status, isNew: !!isNew[o.orderNo] });
+      blog.push({ orderNo: o.orderNo, at: o.orderedAt, buyer: o.buyer, product: o.product, option: o.option,
+        amount: o.amount, status: o.status, isNew: !!isNew[o.orderNo] });
       return;
     }
     var g = tossGroupOf(o.product);
@@ -202,6 +202,58 @@ function tossMatchLegacy(legacy, orders) {
       out[l.key] = p.o;
       return;
     }
+  });
+  return out;
+}
+
+/**
+ * 받기 뒤 부가상품 페이지에서 각 블로그 결제가 어떻게 보이는지(받기 화면이 건마다 보여 준다).
+ * apps: 신청 내역 행 [{label, phone, legacy, paid, ts}], allOrders: 토스 결제 탭 전체, blog: 이번에 받은 블로그 주문.
+ * paid = 기존 폼 "결제 전" 행과 연락처로 짝지어져 페이지에서 "결제 완료"로 보임(listStatus와 같은 tossMatchLegacy)
+ * exists = 같은 연락처 행이 이미 있음(이미 결제 완료이거나 부가상품 건) · none = 같은 연락처 행이 없음
+ */
+function tossPageEffect(apps, allOrders, blog) {
+  var unpaid = [];
+  apps.forEach(function (a) { if (a.legacy && !a.paid) unpaid.push({ key: String(unpaid.length), app: a, phone: a.phone, ts: a.ts }); });
+  var hit = tossMatchLegacy(unpaid, allOrders);
+  var byOrder = {};
+  unpaid.forEach(function (l) { if (hit[l.key]) byOrder[hit[l.key].orderNo] = l.app; });
+  return blog.map(function (o) {
+    var m = byOrder[o.orderNo];
+    if (m) return { effect: 'paid', label: m.label };
+    var phone = tossPhone(o.phone);
+    var same = phone ? apps.filter(function (a) { return tossPhone(a.phone) === phone; }) : [];
+    if (!same.length) return { effect: 'none', label: '' };
+    var a = same.sort(function (x, y) { return y.ts - x.ts; })[0];
+    return { effect: 'exists', label: a.label, state: a.legacy ? (a.paid ? '결제 완료' : '결제 전') : '부가상품 건' };
+  });
+}
+
+function tossLooseMs_(v) {
+  if (Object.prototype.toString.call(v) === '[object Date]') return isNaN(v.getTime()) ? NaN : v.getTime();
+  var m = String(v == null ? '' : v).match(/(\d{4})\D+(\d{1,2})\D+(\d{1,2})(?:\D+(오전|오후)?\s*(\d{1,2}):(\d{2}))?/);
+  if (!m) return NaN;
+  var h = m[5] ? +m[5] : 0;
+  if (m[4] === '오후' && h < 12) h += 12;
+  if (m[4] === '오전' && h === 12) h = 0;
+  return new Date(+m[1], +m[2] - 1, +m[3], h, m[6] ? +m[6] : 0).getTime();
+}
+
+/** 신청 내역 → tossPageEffect가 읽는 행 목록(listStatus와 같은 기존 폼 판정: 작성 타입이 직-* 가 아니면 기존 폼) */
+function tossApps_(ss) {
+  var sh = ss.getSheetByName('신청 내역');
+  if (!sh || sh.getLastRow() < 2) return [];
+  var first = Math.max(2, sh.getLastRow() - 1999);
+  var direct = ['직-일반', PENDING_TYPE].concat(DIRECT_TYPES);
+  var out = [];
+  sh.getRange(first, 1, sh.getLastRow() - first + 1, 13).getValues().forEach(function (r) {
+    var type = String(r[12] || '').trim();
+    if (!type) return;
+    var paidMs = tossLooseMs_(r[1]);
+    var ts = isNaN(paidMs) ? tossLooseMs_(r[0]) : paidMs;
+    if (isNaN(ts)) return;
+    var legacy = direct.indexOf(type) < 0;
+    out.push({ label: String(r[2] || '').trim() || '(이름 없음)', phone: r[3], legacy: legacy, paid: legacy ? !isNaN(paidMs) : true, ts: ts });
   });
   return out;
 }
@@ -268,7 +320,16 @@ function tossImportRows_(rawRows) {
     var otherNames = Object.keys(others);
     var text = '블로그 ' + blog.length + '건: 신규 ' + added + ' · 갱신 ' + updated +
       (otherNames.length ? ' · 블로그 외 ' + (all.length - blog.length) + '건 제외(' + otherNames.slice(0, 5).join(', ') + ')' : '');
-    return { text: text, detail: tossSummary(all, isNew) };
+    var detail = tossSummary(all, isNew);
+    detail.tabGid = sh.getSheetId();
+    try { // 페이지에서 어떻게 보이나: 실패해도 받기 결과는 그대로 낸다
+      var fx = tossPageEffect(tossApps_(ss), loadTossOrders_(ss), blog);
+      var fxBy = {};
+      blog.forEach(function (o, i) { fxBy[o.orderNo] = fx[i]; });
+      detail.blog.forEach(function (b) { b.page = fxBy[b.orderNo] || null; delete b.orderNo; });
+      detail.pageChanged = fx.filter(function (f) { return f.effect === 'paid'; }).length;
+    } catch (err) { detail.pageError = String(err.message || err); }
+    return { text: text, detail: detail };
   } finally {
     lock.releaseLock();
   }

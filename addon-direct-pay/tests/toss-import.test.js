@@ -121,5 +121,21 @@ test('받기 요약: 블로그는 새로/바뀜, 블로그 외는 [묶음]별 �
   assert.deepStrictEqual(d.others, [{ name: '고방핫딜', count: 2 }, { name: '그 밖의 상품', count: 1 }]);
 });
 
+test('페이지 효과: 결제 전 기존 폼과 짝 → paid, 같은 연락처만 있음 → exists, 없음 → none', () => {
+  const ts = T.tossMs('2026-11-20 10:00');
+  const apps = [
+    { label: '가지점', phone: '010-1111-2222', legacy: true, paid: false, ts },
+    { label: '나지점', phone: '01033334444', legacy: true, paid: true, ts },
+    { label: '다지점', phone: '01055556666', legacy: false, paid: true, ts },
+  ];
+  const o = (no, phone) => ({ orderNo: no, phone, status: '결제완료', orderedAt: '2026-11-21 09:00' });
+  const blog = [o('A', '01011112222'), o('B', '01033334444'), o('C', '01055556666'), o('D', '01099990000')];
+  const fx = env0.plain(T.tossPageEffect(apps, blog, blog));
+  assert.deepStrictEqual(fx[0], { effect: 'paid', label: '가지점' });
+  assert.deepStrictEqual(fx[1], { effect: 'exists', label: '나지점', state: '결제 완료' });
+  assert.deepStrictEqual(fx[2], { effect: 'exists', label: '다지점', state: '부가상품 건' });
+  assert.strictEqual(fx[3].effect, 'none');
+});
+
 console.log('\n' + pass + ' passed, ' + failures.length + ' failed');
 if (failures.length) process.exit(1);

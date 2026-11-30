@@ -71,6 +71,33 @@ function span(cls, text) {
   return el;
 }
 
+const SHEET_URL = 'https://docs.google.com/spreadsheets/d/1lgAsrtoeqv1-g3Nh3D21zTyuGLdAZuP5jSXxftlIxh0/edit';
+
+/** 이 결제가 부가상품 페이지에서 어떻게 보이는지 한 칸으로: 바뀜(파랑 칩 + 지점) · 이미 있음 · 없음 */
+function pageCell(pg) {
+  const cell = document.createElement('span');
+  cell.className = 'c-page';
+  if (!pg) {
+    cell.append(span('pl dim', '-'));
+    return cell;
+  }
+  if (pg.effect === 'paid') {
+    const c = span('', '');
+    chip(c, 'new', '결제 완료로 바뀜');
+    const l = span('pl', pg.label);
+    l.title = pg.label;
+    cell.append(c, l);
+  } else if (pg.effect === 'exists') {
+    const t = `이미 있음 · ${pg.label}(${pg.state})`;
+    const l = span('pl', t);
+    l.title = t;
+    cell.append(l);
+  } else {
+    cell.append(span('pl dim', '같은 연락처 건 없음'));
+  }
+  return cell;
+}
+
 function renderResult(s) {
   const last = s.last;
   const busy = s.busy === 'fetch';
@@ -98,6 +125,8 @@ function renderResult(s) {
   $('kBlog').textContent = blogCount + '건';
   $('kBlogSub').textContent = `새로 ${r.added} · 이미 있던 ${r.updated}`;
   $('kOther').textContent = r.otherCount + '건';
+  $('kPage').textContent = typeof r.pageChanged === 'number' ? r.pageChanged + '건' : '-';
+  if (r.tabGid !== undefined) $('tabLink').href = SHEET_URL + '#gid=' + r.tabGid;
 
   $('blogSec').hidden = !(r.blog && r.blog.length);
   if (r.blog && r.blog.length) {
@@ -113,7 +142,7 @@ function renderResult(s) {
       const st = document.createElement('span');
       st.className = 'c-st';
       st.appendChild(c);
-      row.append(span('c-at', short(o.at)), span('c-who', o.buyer || '-'), p, span('num', won(o.amount)), st);
+      row.append(span('c-at', short(o.at)), span('c-who', o.buyer || '-'), p, span('num', won(o.amount)), st, pageCell(o.page));
       return row;
     }));
   }
