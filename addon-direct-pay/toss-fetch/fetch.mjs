@@ -1,16 +1,12 @@
 // 블로그 부가상품 토스 받기: 토스 상점관리자 링크페이 주문내역 엑셀을 받아 블로그 시트(GAS)에 보낸다.
-//   node fetch.mjs login  : 크롬 창에서 토스에 직접 로그인(한 번). 블로그 페이지 접근 코드도 이때 한 번 입력.
-//   node fetch.mjs once   : 지금 한 번 받기
-//   node fetch.mjs run    : 켜 두면 08~22시 1시간마다 받고, 그 사이 20분마다 로그인 유지 확인(보기만)
-// 누르는 것은 「엑셀 다운로드」와 활용 목적 팝업의 「다운로드」 두 개뿐이다. 비밀번호는 저장하지 않는다.
+// 화면(server.mjs)이 부르는 동작 모음. 누르는 것은 「엑셀 다운로드」와 활용 목적 팝업의 「다운로드」 두 개뿐이다.
+// 비밀번호는 저장하지 않는다.
 import fs from 'node:fs';
 import path from 'node:path';
-import readline from 'node:readline/promises';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright-core';
 import {
   canSnapshot,
-  dueForDownload,
   keepSessionMarks,
   looksLoggedIn,
   modalVerdict,
@@ -29,19 +25,16 @@ const DASHBOARD_URL = 'https://dashboard.tosspayments.com';
 const ORDERS_URL = 'https://dashboard.tosspayments.com/linkpay-service/tm/12413/shop/link_Usarjhqkt/orders';
 const GAS_URL =
   'https://script.google.com/macros/s/AKfycbysJEvbkNX8PU7C5zcdfGqtw5xbfejQmDOIONr9PwssxwPyv2-HIQPI6uZtV2AChYS7/exec';
-const KEEPALIVE_MS = 20 * 60 * 1000;
-
 const kstNow = () => new Date().toLocaleString('sv-SE', { timeZone: 'Asia/Seoul' });
-const kstHour = () => Number(kstNow().split(' ')[1].split(':')[0]);
 
-function log(msg) {
+export function log(msg) {
   const line = `${kstNow()}  ${msg}`;
   console.log(line);
   fs.mkdirSync(DATA_DIR, { recursive: true });
   fs.appendFileSync(LOG_FILE, line + '\n');
 }
 
-const readJson = (f) => {
+export const readJson = (f) => {
   try {
     return JSON.parse(fs.readFileSync(f, 'utf8'));
   } catch {
@@ -64,7 +57,7 @@ async function postGas(body) {
   }
 }
 
-class LoginRequired extends Error {}
+export class LoginRequired extends Error {}
 
 async function launch(headed) {
   return chromium.launchPersistentContext(PROFILE_DIR, {
@@ -147,7 +140,7 @@ async function openOrdersPage(page) {
       () => 'stay',
     );
   const first = await Promise.race([ready, left.then((r) => (r === 'left' ? r : ready))]);
-  if (first === 'left' || !onOrdersPage(page)) throw new LoginRequired('토스 로그인이 풀렸습니다. 「토스 받기 로그인.bat」으로 다시 로그인해 주세요.');
+  if (first === 'left' || !onOrdersPage(page)) throw new LoginRequired('토스 로그인이 풀렸습니다. [토스 로그인]으로 다시 로그인해 주세요.');
   if (first === 'timeout') throw new Error('주문내역에서 「엑셀 다운로드」 버튼이 안 보였습니다. 토스 화면이 바뀌었는지 확인이 필요합니다.');
   return button;
 }
@@ -186,107 +179,71 @@ async function downloadExcel() {
   }
 }
 
-async function once() {
-  const cfg = readJson(CONFIG_FILE);
-  if (!cfg?.token) throw new Error('접근 코드가 없습니다. 「토스 받기 로그인.bat」을 먼저 실행해 주세요.');
+export const savedToken = () => readJson(CONFIG_FILE)?.token || '';
+
+/** 블로그 페이지 접근 코드를 시트에 확인하고 맞으면 저장한다. */
+export async function saveToken(token) {
+  const t = String(token || '').trim();
+  if (!t) return false;
+  const r = await postGas({ action: 'checkToken', token: t });
+  if (!r.success) return false;
+  fs.mkdirSync(DATA_DIR, { recursive: true });
+  fs.writeFileSync(CONFIG_FILE, JSON.stringify({ token: t }), { mode: 0o600 });
+  return true;
+}
+
+/** 지금 받기: 엑셀을 받아 블로그 시트에 넣고, 시트가 돌려준 결과 문구를 돌려준다. */
+export async function fetchOnce() {
+  const token = savedToken();
+  if (!token) throw new Error('접근 코드가 없습니다.');
   const { name, file } = await downloadExcel();
   const r = await postGas({
     action: 'importTossXlsx',
-    token: cfg.token,
+    token,
     fileName: name,
     base64: fs.readFileSync(file).toString('base64'),
   });
   if (!r.success) throw new Error('블로그 시트가 받지 못했습니다: ' + (r.message || r.reason || r.error || '알 수 없음'));
   log('받기 완료 · ' + r.result);
+  return r.result;
 }
 
-async function keepAlive() {
+/** 로그인 확인: 저장한 로그인으로 주문내역이 열리는지만 본다(누르지 않음). 열리면 로그인 유지도 된다. */
+export async function checkLogin() {
   const ctx = await launch(false);
   try {
     await restoreSession(ctx);
     await openOrdersPage(ctx.pages()[0] ?? (await ctx.newPage()));
     await snapshotSession(ctx).catch(() => {});
-    return true;
   } finally {
     await ctx.close().catch(() => {});
   }
 }
 
-async function login() {
-  const rl = readline.createInterface({ input: process.stdin, output: process.stdout });
-  const cfg = readJson(CONFIG_FILE) ?? {};
-  for (;;) {
-    const hint = cfg.token ? ' (엔터 = 저장된 코드 그대로)' : '';
-    const t = (await rl.question(`블로그 부가상품 페이지 접근 코드${hint}: `)).trim() || cfg.token;
-    if (!t) continue;
-    const r = await postGas({ action: 'checkToken', token: t }).catch((e) => ({ error: e.message }));
-    if (r.success) {
-      cfg.token = t;
-      fs.mkdirSync(DATA_DIR, { recursive: true });
-      fs.writeFileSync(CONFIG_FILE, JSON.stringify(cfg), { mode: 0o600 });
-      break;
-    }
-    console.log('접근 코드가 맞지 않습니다. 다시 입력해 주세요.');
-  }
-  rl.close();
-
-  console.log('\n크롬 창이 열리면 토스페이먼츠에 로그인해 주세요. 로그인이 확인되면 창이 저절로 닫힙니다.');
+/** 크롬 창을 띄워 토미가 직접 로그인하게 하고, 주문내역이 열리면 저장하고 창을 닫는다. */
+export async function loginWindow() {
   const ctx = await launch(true);
-  const page = ctx.pages()[0] ?? (await ctx.newPage());
-  await page.goto(DASHBOARD_URL);
-  for (;;) {
-    await new Promise((r) => setTimeout(r, 3000));
-    if (ctx.pages().length === 0) throw new Error('로그인 창이 닫혔습니다. 다시 실행해 주세요.');
-    await snapshotSession(ctx).catch(() => {});
-    if (!looksLoggedIn(ctx.pages().map((p) => p.url()))) continue;
-    const check = await ctx.newPage();
-    try {
-      await openOrdersPage(check);
-      await snapshotSession(ctx);
-      break;
-    } catch {
-      await check.close().catch(() => {});
-    }
-  }
-  await ctx.close().catch(() => {});
-  log('토스 로그인 저장 완료');
-  console.log('\n지금 한 번 받아 블로그 시트에 넣어 봅니다...');
-  await once();
-}
-
-async function run() {
-  log('토스 받기 켜짐 (08~22시 1시간마다, 이 창을 닫으면 멈춤)');
-  let lastDownload = 0;
-  let lastKeep = Date.now();
-  let warned = false;
-  for (;;) {
-    const now = Date.now();
-    try {
-      if (dueForDownload(kstHour(), lastDownload, now)) {
-        lastDownload = now;
-        lastKeep = now;
-        await once();
-        warned = false;
-      } else if (now - lastKeep >= KEEPALIVE_MS) {
-        lastKeep = now;
-        await keepAlive();
-        warned = false;
+  try {
+    const page = ctx.pages()[0] ?? (await ctx.newPage());
+    await page.goto(DASHBOARD_URL);
+    const deadline = Date.now() + 10 * 60 * 1000;
+    for (;;) {
+      await new Promise((r) => setTimeout(r, 3000));
+      if (ctx.pages().length === 0) throw new Error('로그인 창이 닫혔습니다.');
+      if (Date.now() > deadline) throw new Error('10분 안에 로그인이 확인되지 않았습니다.');
+      await snapshotSession(ctx).catch(() => {});
+      if (!looksLoggedIn(ctx.pages().map((p) => p.url()))) continue;
+      const check = await ctx.newPage();
+      try {
+        await openOrdersPage(check);
+        await snapshotSession(ctx);
+        break;
+      } catch {
+        await check.close().catch(() => {});
       }
-    } catch (e) {
-      if (!(e instanceof LoginRequired) || !warned) log('실패 · ' + e.message);
-      if (e instanceof LoginRequired) warned = true;
     }
-    await new Promise((r) => setTimeout(r, 30 * 1000));
+    log('토스 로그인 저장 완료');
+  } finally {
+    await ctx.close().catch(() => {});
   }
 }
-
-const cmd = process.argv[2] || 'run';
-const jobs = { login, once, run };
-if (!jobs[cmd]) {
-  console.log('사용법: node fetch.mjs login | once | run');
-  process.exit(1);
-}
-jobs[cmd]().catch((e) => {
-  log('실패 · ' + e.message);
-  process.exitCode = 1;
-});

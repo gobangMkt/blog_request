@@ -74,9 +74,3 @@ export function modalVerdict(p) {
   }
   return { click: true };
 }
-
-/** 한국 시간 기준 받을 차례인가: 08~22시, 마지막 받기에서 60분 지남. */
-export function dueForDownload(kstHour, lastMs, nowMs, everyMs = 60 * 60 * 1000) {
-  if (kstHour < 8 || kstHour >= 22) return false;
-  return nowMs - (lastMs || 0) >= everyMs;
-}

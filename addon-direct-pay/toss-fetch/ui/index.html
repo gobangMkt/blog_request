@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>토스 받기</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <h1>토스 받기</h1>
+    <span class="quick">
+      <a href="https://gobangmkt.github.io/blog_request/addon-direct-pay/paste.html" target="_blank" rel="noopener" title="블로그 부가상품 열기">블로그 부가상품<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h7v7M13 3 4 12"/></svg></a>
+      <a href="https://dashboard.tosspayments.com/linkpay-service/tm/12413/shop/link_Usarjhqkt/orders" target="_blank" rel="noopener" title="토스 주문내역 열기">토스 주문내역<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h7v7M13 3 4 12"/></svg></a>
+    </span>
+  </div>
+
+  <!-- 처음 한 번: 블로그 부가상품 접근 코드 -->
+  <form class="card" id="gate" hidden>
+    <label for="token">블로그 부가상품 접근 코드</label>
+    <input id="token" type="password" autocomplete="off" placeholder="페이지에 들어갈 때 쓰는 코드">
+    <p class="err" id="gateErr" hidden></p>
+    <button class="cta" type="submit" data-act="save-token">저장</button>
+  </form>
+
+  <div class="card" id="main" hidden>
+    <ul class="rows">
+      <li class="row">
+        <span class="row-name">토스 로그인</span>
+        <span class="chip wait" id="loginChip">확인 중</span>
+        <span class="row-text" id="loginText"></span>
+        <button class="tgl" type="button" id="loginBtn" data-act="login">토스 로그인</button>
+      </li>
+      <li class="row">
+        <span class="row-name">마지막 받기</span>
+        <span class="chip wait" id="lastChip">없음</span>
+        <span class="row-text" id="lastText"></span>
+      </li>
+    </ul>
+    <button class="cta" type="button" id="fetchBtn" data-act="fetch">받기</button>
+  </div>
+</div>
+<script src="app.js"></script>
+</body>
+</html>
