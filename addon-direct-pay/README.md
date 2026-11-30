@@ -78,8 +78,8 @@
 - 새 시트 탭 2개(같은 스프레드시트, 처음 쓸 때 맨 뒤에 자동 생성, `신청 내역`의 열·행은 바뀌지 않는다):
   - `부가상품 결제`: 결제일시 / 지점명 / 지점번호 / 상품(원문 그대로, 예 `빌리투어 (투어영상)`) / 금액(그 조각 단가 400,000, 부가세 포함) / 상태(`진행전`). 블로그와 한 글에 붙은 건은 빌리투어 조각만 한 줄.
   - `잔디 수집 로그`: 수집일시 / 키(`지점번호_결제일시`) / 지점 / 판정 / 사유 / 원문(1,000자까지) / 같은 글의 동반 상품 / 메시지 결제금액 / 종결일시. 확인 필요·번호 필요의 상태 저장소다. 같은 키 + 같은 판정은 다시 쓰지 않는다.
-- 새 `BUILD` 값 = `2026-11-30-color-match`(11.30 짝짓기·주황 맞추기·공지·전화번호 보존, `GAS 배포 (딸깍).bat`의 `findstr`도 같은 값). 이 bat은 15만원 GAS(`../15만원-여름특가/gas-code`)도 `clasp push`한다(시트 직접 발송 때 줄을 칠하는 설치형 트리거라 재배포 없이 push만으로 반영). 잔디 가져오기 기능(`importJandi` 등)은 `2026-11-24-jandi-import` 때 들어갔다.
-- GAS 배포 순서(토미 전담): ① `gas-code`에서 `clasp push` ② 같은 배포 ID로 재배포 ③ `GAS 배포 (딸깍).bat`이 틀린 토큰으로 `listStatus`를 불러 `build`가 `2026-11-30-color-match`인지 확인 ④ 확인되면 `paste.html`·`js/`를 GitHub Pages에 올린다. 분류기를 고치면 `js/jandi-classify.js`를 고친 뒤 같은 파일을 `gas-code/JandiClassify.gs`로 복사한다(다르면 시험이 실패한다).
+- 새 `BUILD` 값 = `2026-11-30-notice2`(11.30 짝짓기·주황 맞추기·공지([상태] 설명 + 작성 타입)·전화번호 보존, `GAS 배포 (딸깍).bat`의 `findstr`도 같은 값). 이 bat은 15만원 GAS(`../15만원-여름특가/gas-code`)도 `clasp push`한다(시트 직접 발송 때 줄을 칠하는 설치형 트리거라 재배포 없이 push만으로 반영). 잔디 가져오기 기능(`importJandi` 등)은 `2026-11-24-jandi-import` 때 들어갔다.
+- GAS 배포 순서(토미 전담): ① `gas-code`에서 `clasp push` ② 같은 배포 ID로 재배포 ③ `GAS 배포 (딸깍).bat`이 틀린 토큰으로 `listStatus`를 불러 `build`가 `2026-11-30-notice2`인지 확인 ④ 확인되면 `paste.html`·`js/`를 GitHub Pages에 올린다. 분류기를 고치면 `js/jandi-classify.js`를 고친 뒤 같은 파일을 `gas-code/JandiClassify.gs`로 복사한다(다르면 시험이 실패한다).
 
 **북마크 설치·갱신**
 - 설치(토미·스티브 각자 한 번): `paste.html`의 `설치 방법`을 열고 `NF 결제 가져오기`를 북마크바로 끌어다 놓는다(크롬 북마크바는 Ctrl+Shift+B). 눌러서 쓰는 링크가 아니다.
@@ -120,7 +120,7 @@
 | 시트 | 기존 15만원·10만원 폼과 같은 시트(`Code.gs` 상단 `SPREADSHEET_ID`). 잔디 가져오기를 처음 등록할 때 맨 뒤에 `부가상품 결제`·`잔디 수집 로그` 탭이 자동으로 생긴다 |
 | 스크립트 속성 | `INBOX_TOKEN`(붙여넣기 접근 코드), `SOLAPI_API_KEY`·`SOLAPI_API_SECRET`·`SOLAPI_PF_ID`·`TEMPLATE_PREMIUM_FORM`(고급형 키워드 폼 알림톡), `TEMPLATE_PREMIUM_RECEIVED`(고급형 접수 완료 알림톡, 비어 있으면 미발송), `JANDI_LAST_SCAN`(마지막으로 끝까지 읽은 시각·글 id, 코드가 쓴다). 값은 문서에 적지 않는다 |
 | 북마크 | 만들기 `node scripts\build-bookmarklet.js` → `js/jandi-bookmarklet.txt`, 설치는 `paste.html`의 `설치 방법`. 현재 `READER_VERSION` 2 |
-| 현재 GAS `BUILD` | `2026-11-30-color-match`(11.30 코드 수정, 배포는 토미가 `GAS 배포 (딸깍).bat`으로. 배포본 `build` 값으로 확인) |
+| 현재 GAS `BUILD` | `2026-11-30-notice2`(11.30 코드 수정, 배포는 토미가 `GAS 배포 (딸깍).bat`으로. 배포본 `build` 값으로 확인) |
 
 ## 주의
 - **이 GAS에는 시트 편집 트리거·리마인드 트리거를 설치하지 않는다.** 기존 두 GAS의 트리거와 중복 발동한다.

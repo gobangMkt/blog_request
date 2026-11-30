@@ -66,14 +66,15 @@ function sameCase_(reqVals, doneVals) {
 
 // 신청 내역 2행 공지(줄 색 뜻). 앱이 칠하는 색이 늘어 공지를 그 색에 맞춘다. 판(NOTICE_VER)마다 한 번만 쓰고,
 // 2행이 공지(`[공지]`로 시작)가 아니면 건드리지 않는다. 네모(■)는 실제 줄 색으로 칠한다(흰색은 □).
-var NOTICE_VER = '2026-11-30';
+var NOTICE_VER = '2026-11-30-2';
 var NOTICE_LINES = [
-  ['', '[공지] 줄 색 뜻 (색은 자동으로 바뀌어요. 손으로 칠하지 않아도 돼요)'],
-  ['#999999', '□ 흰색: 신청완료 (결제 전)'],
-  [ROW_BG_PENDING, '■ 연회색: 고급형 알림톡 보냄, 원장님 신청서 기다리는 중 (또는 보류)'],
-  [ROW_BG_PAID, '■ 노랑: 결제완료, 작성 전 (기존 폼 · 고급형 직A/직B)'],
-  [ROW_BG_BASIC, '■ 연파랑: 결제완료, 작성 전 (일반형 직-일반)'],
-  [ROW_BG_DONE, '■ 주황: 작성 끝 (완료 알림톡 보냄 · 일반형은 운영 도구 작성 체크)']
+  ['', '[공지] 줄 색 뜻 · 색은 자동으로 바뀝니다(직접 칠하지 않아도 됩니다)'],
+  ['#999999', '□ [결제대기] 신청서가 접수됐고 결제를 기다리는 중입니다. (흰색)'],
+  [ROW_BG_PENDING, '■ [신청서대기] 고급형 결제 후 신청서 링크 알림톡을 보냈고, 원장님 제출을 기다리는 중입니다. 5일이 지나면 담당자가 대신 작성을 시작합니다. 보류 건도 이 색입니다. (연회색)'],
+  [ROW_BG_PAID, '■ [작성대기·고급형] 결제와 신청서가 모두 들어왔습니다. 원장님이 고른 키워드와 강조 내용으로 작성합니다. (노랑)'],
+  [ROW_BG_BASIC, '■ [작성대기·일반형] 결제 알림으로 등록된 일반형입니다. 신청서는 없고, 작성 후 운영 도구에서 작성 체크합니다. (연파랑)'],
+  [ROW_BG_DONE, '■ [작성완료] 블로그 작성이 끝났습니다. 고급형·기존 폼은 완료 알림톡까지 보냈고, 일반형은 운영 도구에서 작성 체크한 건입니다. (주황)'],
+  ['', '[작성 타입] A·직A·10-A = 설명형 / B·직B·10-B = 후기형 / 직-일반 = 일반형 / 직-대기 = 신청서 대기 (A·B는 15만원 폼, 10-A·10-B는 10만원 폼, 직은 결제 후 신청)']
 ];
 function updateNotice_(ss) {
   var props = PropertiesService.getScriptProperties();
@@ -83,8 +84,9 @@ function updateNotice_(ss) {
   var text = NOTICE_LINES.map(function (l) { return l[1]; }).join('\n');
   var b = SpreadsheetApp.newRichTextValue().setText(text);
   var at = 0;
-  NOTICE_LINES.forEach(function (l, i) {
-    if (i === 0) b.setTextStyle(0, l[1].length, SpreadsheetApp.newTextStyle().setBold(true).build());
+  NOTICE_LINES.forEach(function (l) {
+    // 머리 줄·작성 타입 줄(색 없음)은 [제목]만 굵게, 색 줄은 네모를 그 색으로
+    if (!l[0]) b.setTextStyle(at, at + l[1].indexOf(']') + 1, SpreadsheetApp.newTextStyle().setBold(true).build());
     else b.setTextStyle(at, at + 1, SpreadsheetApp.newTextStyle().setForegroundColor(l[0]).build());
     at += l[1].length + 1;
   });
@@ -614,7 +616,7 @@ function registerPremium(payload) {
 //   sent       = 고급형 완료 알림톡 보냄(완료 내역 H 발송완료)
 //   basic_done = 직-일반 N열 작성완료(현황 탭 체크로 바꾼다); 기존 폼 건은 결제완료일이 있고 시트 행이 주황이면 basic_done(읽기 전용)
 // 배포 확인용 표식: 배포 뒤 틀린 토큰으로 listStatus를 불러 이 값이 응답에 오는지 보면 새 코드가 올라간 것(배포.bat이 확인한다)
-var BUILD = '2026-11-30-color-match';
+var BUILD = '2026-11-30-notice2';
 function listStatus(token) {
   var props = PropertiesService.getScriptProperties();
   var saved = props.getProperty('INBOX_TOKEN');

@@ -125,15 +125,22 @@ test('submitForm(사장님 폼): 폼에 적은 번호가 우선이다', () => {
 });
 
 // ── 2. 공지 ──
-test('공지: 현황을 열면 2행 공지를 색 규칙 6줄로 한 번만 바꾸고, 네모는 실제 줄 색이다', () => {
+test('공지: 현황을 열면 2행 공지를 [상태] 설명 5줄 + 작성 타입 줄로 한 번만 바꾸고, 네모는 실제 줄 색이다', () => {
   const env = env3([], []);
   env.plain(env.ctx.listStatus('tok'));
   const rt = env.richText['신청 내역!2:1'];
   assert.ok(rt, '공지를 안 씀');
   const lines = rt.text.split('\n');
-  assert.strictEqual(lines.length, 6);
+  assert.strictEqual(lines.length, 7);
   assert.ok(lines[0].indexOf('[공지]') === 0);
-  ['흰색', '연회색', '노랑', '연파랑', '주황'].forEach((w, i) => assert.ok(lines[i + 1].indexOf(w) >= 0, w));
+  [['[결제대기]', '(흰색)'], ['[신청서대기]', '(연회색)'], ['[작성대기·고급형]', '(노랑)'], ['[작성대기·일반형]', '(연파랑)'],
+    ['[작성완료]', '(주황)']].forEach(([tag, color], i) => {
+    assert.strictEqual(lines[i + 1].indexOf(tag), 2, tag);
+    assert.ok(lines[i + 1].endsWith(color), color);
+  });
+  assert.ok(lines[6].indexOf('[작성 타입]') === 0 && lines[6].indexOf('설명형') > 0 && lines[6].indexOf('후기형') > 0);
+  const bold = rt.styles.filter((x) => x.st.bold).map((x) => rt.text.slice(x.a, x.z));
+  assert.deepStrictEqual(bold, ['[공지]', '[작성 타입]']);
   const colors = rt.styles.filter((x) => x.st.color).map((x) => x.st.color.toLowerCase());
   assert.deepStrictEqual(colors, ['#999999', '#efefef', '#ffe599', '#cfe2f3', '#ff9900']);
   rt.styles.filter((x) => x.st.color).forEach((x) => {
