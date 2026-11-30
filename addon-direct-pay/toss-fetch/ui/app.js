@@ -74,7 +74,7 @@ function span(cls, text) {
 const SHEET_URL = 'https://docs.google.com/spreadsheets/d/1lgAsrtoeqv1-g3Nh3D21zTyuGLdAZuP5jSXxftlIxh0/edit';
 
 /** 이 결제가 부가상품 페이지에서 어떻게 보이는지 한 칸으로: 바뀜(파랑 칩 + 지점) · 이미 있음 · 없음 */
-function pageCell(pg) {
+function pageCell(pg, isNew) {
   const cell = document.createElement('span');
   cell.className = 'c-page';
   if (!pg) {
@@ -83,7 +83,7 @@ function pageCell(pg) {
   }
   if (pg.effect === 'paid') {
     const c = span('', '');
-    chip(c, 'new', '결제 완료로 바뀜');
+    chip(c, isNew ? 'new' : 'ok', isNew ? '결제 완료로 바뀜' : '결제 완료로 보임');
     const l = span('pl', pg.label);
     l.title = pg.label;
     cell.append(c, l);
@@ -133,16 +133,18 @@ function renderResult(s) {
   const r = resultOf(last);
   const blogCount = r.blog ? r.blog.length : r.blogCount;
   const pageKnown = typeof r.pageChanged === 'number';
-  $('verdict').textContent = verdictOf(blogCount, r.added, pageKnown ? r.pageChanged : null);
+  // 지난 받기 때 넣은 결제도 매번 다시 짝지어지므로, 이번에 새로 바뀐 건 = 새 줄 중 짝지어진 것
+  const newPaid = (r.blog || []).filter((o) => o.isNew && o.page && o.page.effect === 'paid').length;
+  $('verdict').textContent = verdictOf(blogCount, r.added, newPaid);
   $('kAll').textContent = (blogCount + r.otherCount) + '건';
   $('kAllSub').textContent = `블로그 ${blogCount}건 · 블로그 아님 ${r.otherCount}건(안 넣음)`;
   $('kSheet').textContent = `새 줄 ${r.added}개`;
   $('kSheetSub').textContent = r.updated
     ? `이미 있던 ${r.updated}건은 새 줄 없이 최신 값으로 덮어씀`
     : '이미 있던 결제 없음';
-  $('kPage').textContent = pageKnown ? `결제 완료로 바뀜 ${r.pageChanged}건` : '아직 못 셈';
+  $('kPage').textContent = pageKnown ? `이번에 결제 완료로 바뀜 ${newPaid}건` : '아직 못 셈';
   $('kPageSub').textContent = pageKnown
-    ? '예전 폼 "결제 전" 건 중 연락처가 같은 건'
+    ? `받은 블로그 결제 중 결제 완료로 보이는 건 모두 ${r.pageChanged}건`
     : '시트 스크립트 배포 뒤 다음 받기부터 보임';
   $('kPage').classList.toggle('dim', !pageKnown);
   if (r.tabGid !== undefined) $('tabLink').href = SHEET_URL + '#gid=' + r.tabGid;
@@ -161,7 +163,7 @@ function renderResult(s) {
       const st = document.createElement('span');
       st.className = 'c-st';
       st.appendChild(c);
-      row.append(span('c-at', short(o.at)), span('c-who', o.buyer || '-'), p, span('num', won(o.amount)), st, pageCell(o.page));
+      row.append(span('c-at', short(o.at)), span('c-who', o.buyer || '-'), p, span('num', won(o.amount)), st, pageCell(o.page, o.isNew));
       return row;
     }));
   }
