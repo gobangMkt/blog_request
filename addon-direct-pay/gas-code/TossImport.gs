@@ -321,3 +321,20 @@ function removeTossImport() {
     if (t.getHandlerFunction() === 'tossAutoImport') ScriptApp.deleteTrigger(t);
   });
 }
+
+/** PC의 토스 받기 프로그램(toss-fetch)이 내려받은 주문내역 엑셀을 그대로 보낸다 → '토스 결제' 탭에 합친다. */
+function importTossXlsx(payload) {
+  var saved = PropertiesService.getScriptProperties().getProperty('INBOX_TOKEN');
+  if (!saved || String(payload.token || '') !== saved) return { success: false, reason: 'unauthorized' };
+  if (!payload.base64) return { success: false, reason: 'no_file' };
+  var name = String(payload.fileName || 'toss.xlsx');
+  try {
+    var blob = Utilities.newBlob(Utilities.base64Decode(payload.base64), MimeType.MICROSOFT_EXCEL, name);
+    var msg = tossImportRows_(tossXlsxRows_(blob));
+    tossLog_(name + ' (PC 자동 받기)', msg);
+    return { success: true, result: msg };
+  } catch (e) {
+    tossLog_(name + ' (PC 자동 받기)', '실패: ' + e.message);
+    return { success: false, reason: 'import_failed', message: e.message };
+  }
+}

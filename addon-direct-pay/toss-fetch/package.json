@@ -1,0 +1,11 @@
+{
+  "name": "blog-toss-fetch",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test session.test.mjs"
+  },
+  "dependencies": {
+    "playwright-core": "^1.55.0"
+  }
+}
