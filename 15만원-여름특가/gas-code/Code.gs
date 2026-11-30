@@ -307,23 +307,31 @@ function getSolapiAuthHeader() {
   return 'HMAC-SHA256 apiKey=' + apiKey + ', date=' + date + ', salt=' + salt + ', signature=' + signature;
 }
 
-// [신청 내역] 시트에서 지점 URL로 행 찾아 주황색으로 표시
-function highlightRequestRowByUrl(ss, targetUrl) {
-  if (!targetUrl || targetUrl.trim() === '') return;
+// [신청 내역]에서 완료 내역 행과 같은 건을 찾아 주황색으로 표시.
+// 아래(최근)부터 찾는다: 같은 지점이 다시 신청하면 옛 행이 아니라 새 행을 칠해야 한다.
+// 지점 URL이 같은 행이 없으면 신청자 칸 + 전화번호가 같은 행을 칠한다(완료 내역 URL만 고친 직A/직B 건).
+function highlightRequestRow_(ss, doneName, donePhone, targetUrl) {
   var requestSheet = ss.getSheetByName('신청 내역');
   if (!requestSheet) return;
   var lastRow = requestSheet.getLastRow();
   if (lastRow < 2) return;
-  var data = requestSheet.getRange(2, 5, lastRow - 1, 1).getValues();
-  var normalizedTarget = String(targetUrl).trim().toLowerCase();
-  for (var i = 0; i < data.length; i++) {
-    var rowUrl = String(data[i][0]).trim().toLowerCase();
-    if (rowUrl === normalizedTarget) {
-      var range = requestSheet.getRange(i + 2, 1, 1, requestSheet.getLastColumn());
-      range.setBackground('#ff9900');
-      return;
+  var data = requestSheet.getRange(2, 3, lastRow - 1, 3).getValues(); // C 신청자, D 전화번호, E 지점 URL
+  var url = String(targetUrl || '').trim().toLowerCase();
+  var name = String(doneName || '').trim();
+  var phone = String(donePhone || '').replace(/[^0-9]/g, '');
+  var hit = -1, i;
+  if (url) {
+    for (i = data.length - 1; i >= 0; i--) {
+      if (String(data[i][2]).trim().toLowerCase() === url) { hit = i; break; }
     }
   }
+  if (hit < 0 && name && phone) {
+    for (i = data.length - 1; i >= 0; i--) {
+      if (String(data[i][0]).trim() === name && String(data[i][1]).replace(/[^0-9]/g, '') === phone) { hit = i; break; }
+    }
+  }
+  if (hit < 0) return;
+  requestSheet.getRange(hit + 2, 1, 1, requestSheet.getLastColumn()).setBackground('#ff9900');
 }
 
 // 알림톡 발송
@@ -419,7 +427,7 @@ function onSheetEdit(e) {
       });
       sheet.getRange(row, 9).setValue(Utilities.formatDate(new Date(), 'Asia/Seoul', 'yyyy-MM-dd HH:mm:ss'));
       sheet.getRange(row, 8).setValue('발송완료');
-      highlightRequestRowByUrl(e.source, placeUrl2);
+      highlightRequestRow_(e.source, rowData[1], rowData[2], placeUrl2);
     } catch(err) {
       Logger.log('작업완료 알림톡 실패: ' + err);
       e.range.setValue('발송대기');

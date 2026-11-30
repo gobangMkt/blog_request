@@ -20,13 +20,19 @@ echo [2/4] Uploading code...
 call clasp push --force
 if errorlevel 1 goto fail
 echo.
+echo [2b/4] Uploading the sheet script of the 150k form (row color on send)...
+for /d %%D in ("%~dp0..\15*") do pushd "%%D\gas-code"
+call clasp push --force
+if errorlevel 1 goto fail
+popd
+echo.
 echo [3/4] Deploying to the live web app (same URL)...
-call clasp deploy -i AKfycbysJEvbkNX8PU7C5zcdfGqtw5xbfejQmDOIONr9PwssxwPyv2-HIQPI6uZtV2AChYS7 -d "toss push from PC"
+call clasp deploy -i AKfycbysJEvbkNX8PU7C5zcdfGqtw5xbfejQmDOIONr9PwssxwPyv2-HIQPI6uZtV2AChYS7 -d "color match and phone keep"
 if errorlevel 1 goto fail
 echo.
 echo [4/4] Verifying the live version...
 curl.exe -s -L -m 60 -H "Content-Type: text/plain" -d "{\"action\":\"listStatus\",\"token\":\"x\"}" "https://script.google.com/macros/s/AKfycbysJEvbkNX8PU7C5zcdfGqtw5xbfejQmDOIONr9PwssxwPyv2-HIQPI6uZtV2AChYS7/exec" > "%TEMP%\gas_verify.txt"
-findstr /c:"2026-11-30-toss-push" "%TEMP%\gas_verify.txt" >nul
+findstr /c:"2026-11-30-color-match" "%TEMP%\gas_verify.txt" >nul
 if errorlevel 1 goto notlive
 echo.
 echo ===== DONE: new version is live. Opening the page... =====

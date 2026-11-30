@@ -33,7 +33,9 @@ const kstDate = (y, mo, d, h, mi) => new Date(Date.UTC(y, mo - 1, d, h - 9, mi))
 // sheets: { 탭이름: 행 배열(머리글 포함) }, props: { 속성: 값 }
 function makeEnv(opts) {
   const o = opts || {};
-  const env = { readOnly: !!o.readOnly, writes: [], locks: 0, unlocks: 0 };
+  const env = { readOnly: !!o.readOnly, writes: [], locks: 0, unlocks: 0, richText: {} };
+  const bg = JSON.parse(JSON.stringify(o.backgrounds || {}));
+  env.bg = bg;
   function write(kind, name) {
     if (env.readOnly) throw new Error('읽기 전용인데 쓰기 호출: ' + kind + ' ' + (name || ''));
     env.writes.push(kind + ':' + (name || ''));
@@ -52,7 +54,7 @@ function makeEnv(opts) {
             const v = (sh.rows[r - 1 + i] || [])[c - 1 + j];
             return v === undefined ? '' : v;
           })),
-          getBackgrounds: () => Array.from({ length: nn }, (_, i) => Array.from({ length: ww }, () => ((o.backgrounds || {})[name] || {})[r + i] || '#ffffff')),
+          getBackgrounds: () => Array.from({ length: nn }, (_, i) => Array.from({ length: ww }, () => (bg[name] || {})[r + i] || '#ffffff')),
           getValue: () => { const v = (sh.rows[r - 1] || [])[c - 1]; return v === undefined ? '' : v; },
           setValue: (v) => {
             write('setValue', name);
@@ -60,8 +62,26 @@ function makeEnv(opts) {
             while (sh.rows[r - 1].length < c) sh.rows[r - 1].push('');
             sh.rows[r - 1][c - 1] = v;
           },
+          setValues: (vals) => {
+            write('setValues', name);
+            vals.forEach((rowVals, i) => rowVals.forEach((v, j) => {
+              while (sh.rows.length < r + i) sh.rows.push([]);
+              while (sh.rows[r - 1 + i].length < c + j) sh.rows[r - 1 + i].push('');
+              sh.rows[r - 1 + i][c - 1 + j] = v;
+            }));
+          },
           setNumberFormat: () => write('setNumberFormat', name),
-          setBackground: () => write('setBackground', name)
+          // 행 배경은 줄 번호 단위로 기록한다(getBackgrounds가 그대로 읽는다)
+          setBackground: (color) => {
+            write('setBackground', name);
+            for (let i = 0; i < nn; i++) (bg[name] = bg[name] || {})[r + i] = String(color).toLowerCase();
+          },
+          setRichTextValue: (rt) => {
+            write('setRichTextValue', name);
+            env.richText[name + '!' + r + ':' + c] = rt;
+            while (sh.rows.length < r) sh.rows.push([]);
+            sh.rows[r - 1][c - 1] = rt.text;
+          }
         };
       }
     };
@@ -87,7 +107,21 @@ function makeEnv(opts) {
   };
   const ctx = vm.createContext({
     Utilities: { formatDate },
-    SpreadsheetApp: { openById: () => ss },
+    SpreadsheetApp: {
+      openById: () => ss,
+      newRichTextValue: () => {
+        const rt = { text: '', styles: [] };
+        const b = { setText: (t) => { rt.text = t; return b; },
+          setTextStyle: (a, z, st) => { rt.styles.push({ a, z, st }); return b; }, build: () => rt };
+        return b;
+      },
+      newTextStyle: () => {
+        const st = {};
+        const b = { setBold: (v) => { st.bold = v; return b; }, setForegroundColor: (v) => { st.color = v; return b; },
+          build: () => st };
+        return b;
+      }
+    },
     PropertiesService: { getScriptProperties: () => scriptProps },
     LockService: { getScriptLock: () => ({
       waitLock: () => { env.locks++; }, releaseLock: () => { env.unlocks++; }

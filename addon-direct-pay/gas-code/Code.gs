@@ -50,6 +50,49 @@ function fmtPhone_(digits) {
   return d;
 }
 
+// 신청 내역 행과 완료 내역 행이 같은 건인지: 지점 URL이 같거나, 달라도 신청자 칸과 전화번호가 같으면 같은 건.
+// 직-대기 행 URL은 결제 알림의 지점번호(U사장님 번호)로 만들어 고방 지점 주소와 다를 수 있고,
+// 담당자가 완료 내역 URL만 고치기도 한다(더스테이온 계양: 알림 20973, 고방 place/90104).
+function personKey_(name, phone) {
+  var n = String(name || '').trim(), p = String(phone || '').replace(/\D/g, '');
+  return n && p ? n + '|' + p : '';
+}
+function sameCase_(reqVals, doneVals) {
+  var u1 = String(reqVals[4] || '').trim().toLowerCase(), u2 = String(doneVals[3] || '').trim().toLowerCase();
+  if (u1 && u1 === u2) return true;
+  var k = personKey_(reqVals[2], reqVals[3]);
+  return !!k && k === personKey_(doneVals[1], doneVals[2]);
+}
+
+// 신청 내역 2행 공지(줄 색 뜻). 앱이 칠하는 색이 늘어 공지를 그 색에 맞춘다. 판(NOTICE_VER)마다 한 번만 쓰고,
+// 2행이 공지(`[공지]`로 시작)가 아니면 건드리지 않는다. 네모(■)는 실제 줄 색으로 칠한다(흰색은 □).
+var NOTICE_VER = '2026-11-30';
+var NOTICE_LINES = [
+  ['', '[공지] 줄 색 뜻 (색은 자동으로 바뀌어요. 손으로 칠하지 않아도 돼요)'],
+  ['#999999', '□ 흰색: 신청완료 (결제 전)'],
+  [ROW_BG_PENDING, '■ 연회색: 고급형 알림톡 보냄, 원장님 신청서 기다리는 중 (또는 보류)'],
+  [ROW_BG_PAID, '■ 노랑: 결제완료, 작성 전 (기존 폼 · 고급형 직A/직B)'],
+  [ROW_BG_BASIC, '■ 연파랑: 결제완료, 작성 전 (일반형 직-일반)'],
+  [ROW_BG_DONE, '■ 주황: 작성 끝 (완료 알림톡 보냄 · 일반형은 운영 도구 작성 체크)']
+];
+function updateNotice_(ss) {
+  var props = PropertiesService.getScriptProperties();
+  if (props.getProperty('NOTICE_VER') === NOTICE_VER) return false;
+  var cell = ss.getSheetByName('신청 내역').getRange(2, 1);
+  if (String(cell.getValue() || '').trim().indexOf('[공지]') !== 0) return false;
+  var text = NOTICE_LINES.map(function (l) { return l[1]; }).join('\n');
+  var b = SpreadsheetApp.newRichTextValue().setText(text);
+  var at = 0;
+  NOTICE_LINES.forEach(function (l, i) {
+    if (i === 0) b.setTextStyle(0, l[1].length, SpreadsheetApp.newTextStyle().setBold(true).build());
+    else b.setTextStyle(at, at + 1, SpreadsheetApp.newTextStyle().setForegroundColor(l[0]).build());
+    at += l[1].length + 1;
+  });
+  cell.setRichTextValue(b.build());
+  props.setProperty('NOTICE_VER', NOTICE_VER);
+  return true;
+}
+
 // 고방 지점 페이지에서 지점명을 읽는다. og:title "[고시원] 월 38~41 / 보 10 - 하이리빙텔 영등포역"의 마지막 " - " 뒤,
 // 없으면 <title> "하이리빙텔 영등포역 - 영등포동3가 고시원/고시텔"의 첫 " - " 앞. 못 읽으면 빈 문자열.
 var PLACE_FETCH_HEADERS = { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36' };
@@ -359,7 +402,10 @@ function submitForm(formData) {
     var receiptBranch = pendRow ? String(sheet.getRange(pendRow, 3).getValue() || '').replace(/\(\d+\)\s*$/, '').trim() : '';
     // 신청일시, 결제완료일(=신청일: 결제는 이미 끝났고 D-day는 작성 시작일 기준), 신청자, 전화번호, 지점URL,
     // 키워드1~3, 강조내용, 보증금, 월세, 도보, 작성타입, 상태
-    var vals = [now, now, formData.name, formData.phone, formData.placeUrl,
+    // 전화번호: 폼에 없으면(담당자가 대신 시작한 건) 대기 행 D열(알림톡 보낼 때 넣은 번호)을 그대로 둔다
+    var phone = String(formData.phone || '').trim()
+      || (pendRow ? String(sheet.getRange(pendRow, 4).getValue() || '').trim() : '');
+    var vals = [now, now, formData.name, phone, formData.placeUrl,
       formData.keyword1, formData.keyword2 || '', formData.keyword3 || '', formData.description,
       formData.deposit || '', formData.monthly || '', formData.walking || '', tmplType, '신청완료'];
     if (pendRow) {
@@ -376,7 +422,7 @@ function submitForm(formData) {
     var doneSheet = ss.getSheetByName('완료 내역');
     if (doneSheet) {
       // D-day(A), 신청자(B), 전화번호(C), 지점URL(D), 장악키워드(E), 블로그URL(F), 완료일(G), 발송상태(H), 발송시간(I)
-      doneSheet.appendRow(['', formData.name || '', formData.phone || '', formData.placeUrl || '', '', '', '', '', '']);
+      doneSheet.appendRow(['', formData.name || '', phone, formData.placeUrl || '', '', '', '', '', '']);
       doneSheet.getRange(doneSheet.getLastRow(), 8).setValue('발송대기');
     }
 
@@ -394,8 +440,8 @@ function submitForm(formData) {
   if (!formData.skipReceipt) {
     try {
       var tmplId = PropertiesService.getScriptProperties().getProperty('TEMPLATE_PREMIUM_RECEIVED') || TEMPLATE_PREMIUM_RECEIVED;
-      if (tmplId && formData.phone) {
-        var r = sendAlimtalk(formData.phone, tmplId, {
+      if (tmplId && phone) {
+        var r = sendAlimtalk(phone, tmplId, {
           '#{지점명}': receiptBranch || String(formData.name || '').trim(),
           '#{키워드}': String(formData.keyword1 || '').trim()
         });
@@ -509,7 +555,11 @@ function addPendingRow_(branch, branchNo, paidAt, digits) {
     for (var i = 0; i < data.length; i++) {
       if (String(data[i][12] || '').trim() !== PENDING_TYPE) continue;
       if (placeNo_(data[i][4]) !== String(branchNo) || !data[i][1]) continue;
-      if (Utilities.formatDate(new Date(data[i][1]), 'Asia/Seoul', 'yyyyMMddHHmm') === stamp) return;
+      if (Utilities.formatDate(new Date(data[i][1]), 'Asia/Seoul', 'yyyyMMddHHmm') === stamp) {
+        // 이미 있는 대기 행(예전에 번호 없이 되살린 행)은 전화번호 칸(D)이 비었으면 이번에 넣은 번호로 채운다
+        if (!String(data[i][3] || '').trim()) sheet.getRange(first + i, 4).setValue(fmtPhone_(digits));
+        return;
+      }
     }
   }
   sheet.appendRow([paidAt, paidAt, branch + '(' + branchNo + ')', fmtPhone_(digits), placeUrlOf_(branchNo), '', '', '', '', '', '', '', PENDING_TYPE, PENDING_STATUS]);
@@ -564,7 +614,7 @@ function registerPremium(payload) {
 //   sent       = 고급형 완료 알림톡 보냄(완료 내역 H 발송완료)
 //   basic_done = 직-일반 N열 작성완료(현황 탭 체크로 바꾼다); 기존 폼 건은 결제완료일이 있고 시트 행이 주황이면 basic_done(읽기 전용)
 // 배포 확인용 표식: 배포 뒤 틀린 토큰으로 listStatus를 불러 이 값이 응답에 오는지 보면 새 코드가 올라간 것(배포.bat이 확인한다)
-var BUILD = '2026-11-30-toss-push';
+var BUILD = '2026-11-30-color-match';
 function listStatus(token) {
   var props = PropertiesService.getScriptProperties();
   var saved = props.getProperty('INBOX_TOKEN');
@@ -599,24 +649,28 @@ function listStatus(token) {
 
   // 완료 내역: 지점 URL → 행 목록(위에서 아래 순). 직A/직B 건은 D-day(A열 = 결제완료일 + 7일)가 같은 행으로 대조하고,
   // 없으면 그 URL의 가장 아래 행을 쓴다(같은 URL로 다른 폼이 들어와 빈 행이 붙어도 끝난 건이 되돌아가지 않게).
-  var done = {};
+  // URL로 못 찾으면 신청자 칸 + 전화번호로 찾는다(sameCase_와 같은 규칙: 완료 내역 URL만 고친 건도 짝지어진다).
+  var done = {}, doneByPerson = {};
   var doneSheet = ss.getSheetByName('완료 내역');
   if (doneSheet && doneSheet.getLastRow() >= 2) {
     doneSheet.getRange(2, 1, doneSheet.getLastRow() - 1, 9).getValues().forEach(function (r, di) {
       var u = String(r[3] || '').trim().toLowerCase();
-      if (!u) return;
+      var pk = personKey_(r[1], r[2]);
+      if (!u && !pk) return;
       var dd = asDate(r[0]);
-      (done[u] = done[u] || []).push({
+      var rec = {
         row: di + 2, dDay: dd ? ymd(dd) : '', doneAt: r[6], sent: String(r[7] || '').trim(), sentAt: r[8],
         kw: String(r[4] || '').trim(), blog: String(r[5] || '').trim(), tail: String(r[2] || '').replace(/\D/g, '').slice(-4)
-      });
+      };
+      if (u) (done[u] = done[u] || []).push(rec);
+      if (pk) (doneByPerson[pk] = doneByPerson[pk] || []).push(rec);
     });
   }
   function isOrangeRow_(cells) {
     return (cells || []).some(function (c) { return String(c).toLowerCase() === ROW_BG_DONE; });
   }
-  function premiumStage(url, paid) {
-    var list = done[String(url || '').trim().toLowerCase()];
+  function premiumStage(url, paid, person) {
+    var list = done[String(url || '').trim().toLowerCase()] || (person ? doneByPerson[person] : null);
     if (!list || !list.length) return { stage: 'writing', hit: null };
     var want = ymd(new Date(paid.getTime() + 7 * DAY));
     var hit = null;
@@ -627,6 +681,7 @@ function listStatus(token) {
   }
 
   var items = [];
+  var toPaint = []; // 완료 알림톡이 나갔는데 주황이 아닌 직A/직B 행
   var unpaidLegacy = []; // 기존 폼 결제 전 행 → 아래에서 '토스 결제' 탭과 연락처로 대조
   var pendingIds = {}; // 직-대기 행이 있는 발송 기록 id(지점번호_결제일시)
   rows.forEach(function (r, idx) {
@@ -676,8 +731,10 @@ function listStatus(token) {
         items.push(item);
         return;
       }
-      var ps = premiumStage(r[4], asDateLoose(r[0]) || paid);
+      var ps = premiumStage(r[4], asDateLoose(r[0]) || paid, personKey_(r[2], r[3]));
       item.stage = ps.stage;
+      // 완료 알림톡이 나갔는데 줄이 주황이 아니면(시트에서 직접 보냈고 URL이 달라 못 칠한 건) 여기서 맞춘다
+      if (ps.stage === 'sent' && !isOrangeRow_(bgs[idx])) toPaint.push(firstRow + idx);
       // 완료 알림 팝업에 필요한 값: 완료 내역 행이 있고 아직 안 보낸 건에만 준다(completePremium이 다시 대조)
       if (ps.hit && ps.stage !== 'sent' && paidB) {
         item.reqRow = firstRow + idx;
@@ -707,6 +764,13 @@ function listStatus(token) {
       });
     } catch (err) { Logger.log('토스 대조 실패: ' + err); }
   }
+
+  // 시트 맞추기(현황을 열 때마다): 완료 알림톡이 나간 직A/직B 줄을 주황으로, 2행 공지를 지금 색 규칙으로(판마다 한 번).
+  // 실패해도 현황은 그대로 낸다.
+  try {
+    toPaint.forEach(function (row) { sheet.getRange(row, 1, 1, sheet.getLastColumn()).setBackground(ROW_BG_DONE); });
+  } catch (err) { Logger.log('주황 맞추기 실패: ' + err); }
+  try { updateNotice_(ss); } catch (err) { Logger.log('공지 갱신 실패: ' + err); }
 
   // 고급형 키워드 폼 알림톡 보낸 기록 (스크립트 속성 PF_<지점번호>_<결제일시>, 값 = 발송시각|지점명).
   // 같은 지점번호로 그 결제 뒤에 폼이 들어왔으면 그 폼 행이 이 건이다: 발송 기록 줄은 빼고 지점명만 폼 행에 옮긴다.
@@ -951,16 +1015,18 @@ function completePremium(payload) {
     if (DIRECT_TYPES.indexOf(String(v[12] || '').trim()) < 0
         || !paid || isNaN(paid.getTime())
         || Utilities.formatDate(paid, 'Asia/Seoul', 'yyyy-MM-dd HH:mm') !== String(payload.paidAt || '')
-        || !url || String(d[3] || '').trim().toLowerCase() !== url.toLowerCase()) {
+        || !url || !sameCase_(v, d)) {
       return { success: false, reason: 'stale' };
     }
     if (String(d[7] || '').trim() === '발송완료' || d[8]) return { success: true, status: 'already_sent' };
     var phone = String(d[2] || '').replace(/\D/g, '');
     if (!/^01[016789]\d{7,8}$/.test(phone)) return { success: true, status: 'no_phone' };
+    // 알림톡의 지점 링크는 완료 내역 URL(담당자가 고방 주소로 고친 값)을 먼저 쓴다
+    var linkUrl = String(d[3] || '').trim() || url;
 
     // 다시 열었을 때 그대로 보이게 먼저 적는다. 완료일(G)은 보낸 뒤에 적는다(키워드 선점 90일이 완료일 기준).
     doneSheet.getRange(doneRow, 5, 1, 2).setValues([[kw, blog]]);
-    var sent = sendAlimtalk(phone, TEMPLATE_COMPLETE, { '#{지점URL}': url, '#{장악키워드}': kw, '#{블로그URL}': blog });
+    var sent = sendAlimtalk(phone, TEMPLATE_COMPLETE, { '#{지점URL}': linkUrl, '#{장악키워드}': kw, '#{블로그URL}': blog });
     if (!sent.ok) return { success: true, status: 'send_failed', msg: sent.msg };
     var now = new Date();
     doneSheet.getRange(doneRow, 7, 1, 3).setValues([[now, '발송완료', Utilities.formatDate(now, 'Asia/Seoul', 'yyyy-MM-dd HH:mm:ss')]]);
