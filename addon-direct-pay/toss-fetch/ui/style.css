@@ -41,10 +41,15 @@ input:focus { border-color: var(--pri); }
 .chip.ok { background: var(--ok-bg); color: var(--ok-ink); }
 .chip.bad { background: var(--err-bg); color: var(--err-str); }
 
-/* 로그인 줄: 이름 · 배지 · 설명 · (조치 버튼) */
-.row { display: grid; grid-template-columns: 96px auto 1fr auto; align-items: center; gap: 8px 12px; }
-.row-name { font-size: 15px; font-weight: 700; }
-.row-text { font-size: 14px; color: var(--g600); line-height: 1.6; min-width: 0; }
+/* 작업 줄: 왼쪽 이름 · 상태 칩 · 메타가 한 기준선, 오른쪽 버튼 40 높이(전폭 CTA 아님) */
+.card.bar { display: flex; align-items: center; justify-content: space-between; gap: 12px 16px; flex-wrap: wrap; padding: 16px 20px; }
+.bar-l { display: flex; align-items: center; gap: 8px 10px; min-width: 0; flex-wrap: wrap; }
+.bar-r { display: flex; align-items: center; gap: 8px; flex: none; }
+.row-name { font-size: 15px; font-weight: 700; line-height: 1.4; }
+.row-text { font-size: 14px; color: var(--g600); line-height: 1.4; min-width: 0; }
+.btn-pri { height: 40px; min-width: 96px; padding: 0 20px; border: 0; border-radius: 10px; background: var(--pri); color: var(--sur); font-family: var(--f); font-size: 14px; font-weight: 700; cursor: pointer; }
+.btn-pri:hover { background: var(--pri-h); }
+.btn-pri:disabled { background: var(--g300); cursor: not-allowed; }
 .row-text .meta { font-size: 14px; color: var(--g500); }
 .row-text.bad { color: var(--err-str); }
 .chip.new { background: #EAF2FE; color: var(--pri-h); }
@@ -81,9 +86,8 @@ input:focus { border-color: var(--pri); }
 
 @media (max-width: 560px) {
   .top { flex-wrap: wrap; }
-  .row { grid-template-columns: 1fr auto; }
-  .row-text { grid-column: 1 / -1; }
-  .row .tgl { grid-column: 1 / -1; width: 100%; }
+  .bar-r { width: 100%; }
+  .bar-r button { flex: 1; }
   .kcs { grid-template-columns: 1fr; }
   .tr { grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; }
   .tr.th { display: none; }

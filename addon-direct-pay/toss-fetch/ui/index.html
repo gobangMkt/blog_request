@@ -26,14 +26,17 @@
     <button class="cta" type="submit" data-act="save-token">저장</button>
   </form>
 
-  <div class="card" id="main" hidden>
-    <div class="row">
+  <!-- 작업 줄: 왼쪽 로그인 상태, 오른쪽 버튼(풀렸을 때만 토스 로그인 + 받기) -->
+  <div class="card bar" id="main" hidden>
+    <div class="bar-l">
       <span class="row-name">토스 로그인</span>
       <span class="chip wait" id="loginChip">확인 중</span>
       <span class="row-text" id="loginText"></span>
-      <button class="tgl" type="button" id="loginBtn" data-act="login">토스 로그인</button>
     </div>
-    <button class="cta" type="button" id="fetchBtn" data-act="fetch">받기</button>
+    <div class="bar-r">
+      <button class="tgl" type="button" id="loginBtn" data-act="login">토스 로그인</button>
+      <button class="btn-pri" type="button" id="fetchBtn" data-act="fetch">받기</button>
+    </div>
   </div>
 
   <!-- 마지막 받기 결과: 건수 먼저, 넣은 결제 목록, 넣지 않은 주문은 묶음 한 줄씩 -->
