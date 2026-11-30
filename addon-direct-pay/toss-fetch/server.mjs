@@ -12,6 +12,9 @@ const HERE = path.dirname(fileURLToPath(import.meta.url));
 const UI_DIR = path.join(HERE, 'ui');
 const STATE_FILE = path.join(HERE, 'data', 'state.json');
 const KEEPALIVE_MS = 20 * 60 * 1000;
+// 받는 기간: 처음(성공 기록 없음)은 지난 결제까지 채우려고 90일, 그다음부터는 31일. 주문번호로 합쳐서 겹쳐도 중복이 안 생긴다.
+const FIRST_DAYS = 90;
+const NEXT_DAYS = 31;
 const ALLOWED_HOSTS = new Set([`localhost:${PORT}`, `127.0.0.1:${PORT}`]);
 
 const state = { login: null, last: null, ...(readJson(STATE_FILE) ?? {}) };
@@ -50,7 +53,7 @@ async function runCheck() {
 
 async function runFetch() {
   try {
-    const text = await fetchOnce();
+    const text = await fetchOnce(state.last?.ok ? NEXT_DAYS : FIRST_DAYS);
     state.last = { at: Date.now(), ok: true, text };
     setLogin(true);
   } catch (e) {

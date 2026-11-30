@@ -9,8 +9,8 @@
 var TOSS_TAB = '토스 결제';
 var TOSS_LOG_TAB = '토스 가져오기 기록';
 var TOSS_HEADERS = ['거래일시', '주문번호', '구매상품', '옵션명', '구매자명', '연락처', '주문상태', '총결제금액', '가져온시각'];
-// 블로그 전용 폴더 + 핫딜 폴더(같은 상점 엑셀이면 핫딜용으로 받은 파일 하나로 블로그도 채운다). 첫 폴더만 없으면 만든다.
-var TOSS_FOLDERS = ['블로그 토스 결제 엑셀', '핫딜 주문 엑셀'];
+// 블로그 전용 폴더. 없으면 만든다. (핫딜 폴더는 핫딜 종료 11.30로 뺐다)
+var TOSS_FOLDERS = ['블로그 토스 결제 엑셀'];
 var TOSS_PROCESSED_KEY = 'TOSS_PROCESSED_FILES';
 var TOSS_BLOG_PRODUCT = /블로그/; // 토스 결제링크 상품명에 '블로그'가 들어간 주문만 블로그 결제로 본다
 var TOSS_MATCH_BEFORE_MS = 24 * 60 * 60 * 1000;      // 신청 하루 전 결제까지 같은 건으로 본다

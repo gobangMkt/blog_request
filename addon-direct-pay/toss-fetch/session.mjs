@@ -74,3 +74,12 @@ export function modalVerdict(p) {
   }
   return { click: true };
 }
+
+const kstYmd = (ms) => new Date(ms + 9 * 3600 * 1000).toISOString().slice(0, 10);
+
+/** 주문내역 주소에 기간(한국 날짜, 오늘 포함 최근 days일)을 붙인다. 핫딜 어드민 range.ts와 같은 형식. */
+export function ordersUrl(base, nowMs, days) {
+  const q = (s) => encodeURIComponent(s).replace(/%20/g, '+');
+  const from = kstYmd(nowMs - days * 86400000);
+  return `${base}?dateRange=${q(`${from} 00:00:00`)}&dateRange=${q(`${kstYmd(nowMs)} 23:00:00`)}`;
+}

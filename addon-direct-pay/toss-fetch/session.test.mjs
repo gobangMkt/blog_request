@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert';
-import { canSnapshot, looksLoggedIn, modalVerdict, restorableCookies, dueForDownload } from './session.mjs';
+import { ordersUrl, canSnapshot, looksLoggedIn, modalVerdict, restorableCookies } from './session.mjs';
 
 test('로그인 화면 탭이 있으면 저장 안 함', () => {
   assert.equal(canSnapshot(['https://dashboard.tosspayments.com/x', 'https://auth.tosspayments.com/signin']), false);
@@ -25,10 +25,8 @@ test('세션 쿠키는 7일 만료를 붙여 복원, 만료 쿠키는 버림', (
   assert.equal(out[0].expires, now + 7 * 24 * 3600);
 });
 
-test('받을 차례: 08~22시, 60분 간격', () => {
-  const h = 3600 * 1000;
-  assert.equal(dueForDownload(7, 0, 10 * h), false);
-  assert.equal(dueForDownload(22, 0, 10 * h), false);
-  assert.equal(dueForDownload(9, 10 * h - 30 * 60 * 1000, 10 * h), false);
-  assert.equal(dueForDownload(9, 9 * h, 10 * h), true);
+test('주문내역 주소: 한국 날짜로 최근 N일', () => {
+  const now = Date.UTC(2026, 10, 30, 16, 0); // 한국 12.01 01:00
+  const u = ordersUrl('https://x/orders', now, 31);
+  assert.equal(u, 'https://x/orders?dateRange=2026-10-31+00%3A00%3A00&dateRange=2026-12-01+23%3A00%3A00');
 });

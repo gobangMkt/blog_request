@@ -10,6 +10,7 @@ import {
   keepSessionMarks,
   looksLoggedIn,
   modalVerdict,
+  ordersUrl,
   restorableCookies,
   restorableStorage,
   tossCookiesOnly,
@@ -123,8 +124,8 @@ const onOrdersPage = (page) => {
 };
 
 /** 주문내역을 열고 「엑셀 다운로드」 버튼이 뜰 때까지 기다린다(누르지 않음). 로그인 화면으로 밀리면 LoginRequired. */
-async function openOrdersPage(page) {
-  await page.goto(ORDERS_URL, { waitUntil: 'domcontentloaded', timeout: 30000 });
+async function openOrdersPage(page, url = ORDERS_URL) {
+  await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 30000 });
   const button = page.getByText('엑셀 다운로드', { exact: true });
   const ready = button
     .first()
@@ -145,13 +146,13 @@ async function openOrdersPage(page) {
   return button;
 }
 
-async function downloadExcel() {
+async function downloadExcel(days) {
   const ctx = await launch(false);
   let page;
   try {
     await restoreSession(ctx);
     page = ctx.pages()[0] ?? (await ctx.newPage());
-    const button = await openOrdersPage(page);
+    const button = await openOrdersPage(page, ordersUrl(ORDERS_URL, Date.now(), days));
     await page.waitForLoadState('networkidle', { timeout: 15000 }).catch(() => {});
     const n = await button.count();
     if (n !== 1) throw new Error(`「엑셀 다운로드」 버튼이 ${n}개라 누르지 않았습니다.`);
@@ -192,11 +193,11 @@ export async function saveToken(token) {
   return true;
 }
 
-/** 지금 받기: 엑셀을 받아 블로그 시트에 넣고, 시트가 돌려준 결과 문구를 돌려준다. */
-export async function fetchOnce() {
+/** 지금 받기: 최근 days일 엑셀을 받아 블로그 시트에 넣고, 시트가 돌려준 결과 문구를 돌려준다. */
+export async function fetchOnce(days) {
   const token = savedToken();
   if (!token) throw new Error('접근 코드가 없습니다.');
-  const { name, file } = await downloadExcel();
+  const { name, file } = await downloadExcel(days);
   const r = await postGas({
     action: 'importTossXlsx',
     token,

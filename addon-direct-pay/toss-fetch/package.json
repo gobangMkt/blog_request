@@ -3,7 +3,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node --test session.test.mjs"
+    "test": "node --test session.test.mjs",
+    "start": "node server.mjs"
   },
   "dependencies": {
     "playwright-core": "^1.55.0"
