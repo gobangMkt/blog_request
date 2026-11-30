@@ -27,12 +27,12 @@ if errorlevel 1 goto fail
 popd
 echo.
 echo [3/4] Deploying to the live web app (same URL)...
-call clasp deploy -i AKfycbysJEvbkNX8PU7C5zcdfGqtw5xbfejQmDOIONr9PwssxwPyv2-HIQPI6uZtV2AChYS7 -d "color match and phone keep"
+call clasp deploy -i AKfycbysJEvbkNX8PU7C5zcdfGqtw5xbfejQmDOIONr9PwssxwPyv2-HIQPI6uZtV2AChYS7 -d "toss fetch detail"
 if errorlevel 1 goto fail
 echo.
 echo [4/4] Verifying the live version...
 curl.exe -s -L -m 60 -H "Content-Type: text/plain" -d "{\"action\":\"listStatus\",\"token\":\"x\"}" "https://script.google.com/macros/s/AKfycbysJEvbkNX8PU7C5zcdfGqtw5xbfejQmDOIONr9PwssxwPyv2-HIQPI6uZtV2AChYS7/exec" > "%TEMP%\gas_verify.txt"
-findstr /c:"2026-11-30-notice2" "%TEMP%\gas_verify.txt" >nul
+findstr /c:"2026-11-30-toss-detail" "%TEMP%\gas_verify.txt" >nul
 if errorlevel 1 goto notlive
 echo.
 echo ===== DONE: new version is live. Opening the page... =====

@@ -193,7 +193,7 @@ export async function saveToken(token) {
   return true;
 }
 
-/** 지금 받기: 최근 days일 엑셀을 받아 블로그 시트에 넣고, 시트가 돌려준 결과 문구를 돌려준다. */
+/** 지금 받기: 최근 days일 엑셀을 받아 블로그 시트에 넣고, 시트가 돌려준 결과(문구 + 나눈 값)를 돌려준다. */
 export async function fetchOnce(days) {
   const token = savedToken();
   if (!token) throw new Error('접근 코드가 없습니다.');
@@ -206,7 +206,7 @@ export async function fetchOnce(days) {
   });
   if (!r.success) throw new Error('블로그 시트가 받지 못했습니다: ' + (r.message || r.reason || r.error || '알 수 없음'));
   log('받기 완료 · ' + r.result);
-  return r.result;
+  return { text: r.result, detail: r.detail || null };
 }
 
 /** 로그인 확인: 저장한 로그인으로 주문내역이 열리는지만 본다(누르지 않음). 열리면 로그인 유지도 된다. */

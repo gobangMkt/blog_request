@@ -104,5 +104,22 @@ test('listStatus: 토스 탭이 없어도 그대로 동작', () => {
   assert.strictEqual(res.items[0].stage, 'unpaid');
 });
 
+test('받기 요약: 블로그는 새로/바뀜, 블로그 외는 [묶음]별 건수', () => {
+  const all = [
+    { orderedAt: '2026-11-20 10:00', orderNo: 'B1', product: '블로그 고급형', buyer: '가', amount: '150000' },
+    { orderedAt: '2026-11-25 10:00', orderNo: 'B2', product: '블로그 일반형', buyer: '나', amount: '70000' },
+    { orderNo: 'H1', product: '[고방핫딜] 폭립 1개' },
+    { orderNo: 'H2', product: '[고방핫딜] 갈비탕 2개' },
+    { orderNo: 'X1', product: '투어 영상' },
+  ];
+  const d = env0.plain(T.tossSummary(all, { B2: 1 }));
+  assert.strictEqual(d.blog.length, 2);
+  assert.strictEqual(d.blog[0].buyer, '나'); // 최근 결제가 위
+  assert.strictEqual(d.added, 1);
+  assert.strictEqual(d.updated, 1);
+  assert.strictEqual(d.otherCount, 3);
+  assert.deepStrictEqual(d.others, [{ name: '고방핫딜', count: 2 }, { name: '그 밖의 상품', count: 1 }]);
+});
+
 console.log('\n' + pass + ' passed, ' + failures.length + ' failed');
 if (failures.length) process.exit(1);

@@ -27,21 +27,52 @@
   </form>
 
   <div class="card" id="main" hidden>
-    <ul class="rows">
-      <li class="row">
-        <span class="row-name">토스 로그인</span>
-        <span class="chip wait" id="loginChip">확인 중</span>
-        <span class="row-text" id="loginText"></span>
-        <button class="tgl" type="button" id="loginBtn" data-act="login">토스 로그인</button>
-      </li>
-      <li class="row">
-        <span class="row-name">마지막 받기</span>
-        <span class="chip wait" id="lastChip">없음</span>
-        <span class="row-text" id="lastText"></span>
-      </li>
-    </ul>
+    <div class="row">
+      <span class="row-name">토스 로그인</span>
+      <span class="chip wait" id="loginChip">확인 중</span>
+      <span class="row-text" id="loginText"></span>
+      <button class="tgl" type="button" id="loginBtn" data-act="login">토스 로그인</button>
+    </div>
     <button class="cta" type="button" id="fetchBtn" data-act="fetch">받기</button>
   </div>
+
+  <!-- 마지막 받기 결과: 건수 먼저, 넣은 결제 목록, 넣지 않은 주문은 묶음 한 줄씩 -->
+  <section class="card" id="result" hidden>
+    <div class="card-head">
+      <h2 class="res-title">마지막 받기</h2>
+      <span class="chip wait" id="lastChip"></span>
+      <span class="meta" id="lastMeta"></span>
+      <span class="quick"><a href="https://docs.google.com/spreadsheets/d/1lgAsrtoeqv1-g3Nh3D21zTyuGLdAZuP5jSXxftlIxh0/edit" target="_blank" rel="noopener" title="블로그 시트 열기(토스 결제 탭)">시트<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h7v7M13 3 4 12"/></svg></a></span>
+    </div>
+    <p class="err" id="lastErr" hidden></p>
+    <div id="lastBody" hidden>
+      <div class="kcs">
+        <div class="kc">
+          <span class="kc-l">시트에 넣은 블로그 결제</span>
+          <b class="kc-v" id="kBlog"></b>
+          <span class="kc-s" id="kBlogSub"></span>
+        </div>
+        <div class="kc">
+          <span class="kc-l">넣지 않은 주문</span>
+          <b class="kc-v" id="kOther"></b>
+          <span class="kc-s">블로그 상품이 아님</span>
+        </div>
+      </div>
+      <ul class="where">
+        <li>들어가는 곳: 블로그 시트 <b>"토스 결제"</b> 탭</li>
+        <li>부가상품 페이지: 기존 폼 <b>"결제 전"</b> 건 중 연락처가 같은 건이 <b>"결제 완료"</b>로 바뀜</li>
+      </ul>
+      <div id="blogSec" hidden>
+        <h3 class="sec-h" id="blogH"></h3>
+        <div class="tr th"><span>결제</span><span>구매자</span><span>상품</span><span class="num">금액</span><span>시트</span></div>
+        <div id="blogList"></div>
+      </div>
+      <div id="otherSec" hidden>
+        <h3 class="sec-h" id="otherH"></h3>
+        <div id="otherList"></div>
+      </div>
+    </div>
+  </section>
 </div>
 <script src="app.js"></script>
 </body>

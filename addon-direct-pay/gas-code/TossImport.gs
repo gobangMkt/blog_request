@@ -146,6 +146,35 @@ function tossExtractOrders(rows) {
 
 function tossIsBlog(product) { return TOSS_BLOG_PRODUCT.test(String(product || '')); }
 
+/** 블로그 외 상품을 앞 [묶음] 이름으로 센다. 받기 화면이 상품명을 늘어놓지 않고 묶음 한 줄로 보이게. */
+function tossGroupOf(product) {
+  var m = String(product || '').match(/^\s*\[([^\]]+)\]/);
+  return m ? m[1] : '그 밖의 상품';
+}
+
+/** 받기 결과를 화면이 그릴 수 있게 나눈다: 블로그 주문(새로/바뀜) · 블로그 외 묶음별 건수. */
+function tossSummary(all, isNew) {
+  var blog = [], groups = {}, order = [];
+  all.forEach(function (o) {
+    if (tossIsBlog(o.product)) {
+      blog.push({ at: o.orderedAt, buyer: o.buyer, product: o.product, option: o.option, amount: o.amount,
+        status: o.status, isNew: !!isNew[o.orderNo] });
+      return;
+    }
+    var g = tossGroupOf(o.product);
+    if (groups[g] === undefined) { groups[g] = 0; order.push(g); }
+    groups[g]++;
+  });
+  blog.sort(function (a, b) { return String(b.at).localeCompare(String(a.at)); });
+  var added = blog.filter(function (o) { return o.isNew; }).length;
+  return {
+    blog: blog, added: added, updated: blog.length - added,
+    others: order.map(function (g) { return { name: g, count: groups[g] }; })
+      .sort(function (a, b) { return b.count - a.count; }),
+    otherCount: all.length - blog.length
+  };
+}
+
 /** 결제가 살아 있는 주문인지(취소·환불·대기·실패는 결제로 안 센다) */
 function tossIsPaid(status) {
   var s = String(status || '').trim();
@@ -224,10 +253,11 @@ function tossImportRows_(rawRows) {
     var now = tossNow_();
     var added = 0, updated = 0;
     var appends = [];
+    var isNew = {};
     blog.forEach(function (o) {
       var vals = [o.orderedAt, o.orderNo, o.product, o.option, o.buyer, o.phone, o.status, o.amount, now];
       if (rowOf[o.orderNo]) { sh.getRange(rowOf[o.orderNo], 1, 1, vals.length).setValues([vals]); updated++; }
-      else { appends.push(vals); added++; }
+      else { appends.push(vals); added++; isNew[o.orderNo] = 1; }
     });
     if (appends.length) {
       var start = sh.getLastRow() + 1;
@@ -236,8 +266,9 @@ function tossImportRows_(rawRows) {
       sh.getRange(start, 1, appends.length, TOSS_HEADERS.length).setValues(appends);
     }
     var otherNames = Object.keys(others);
-    return '블로그 ' + blog.length + '건: 신규 ' + added + ' · 갱신 ' + updated +
+    var text = '블로그 ' + blog.length + '건: 신규 ' + added + ' · 갱신 ' + updated +
       (otherNames.length ? ' · 블로그 외 ' + (all.length - blog.length) + '건 제외(' + otherNames.slice(0, 5).join(', ') + ')' : '');
+    return { text: text, detail: tossSummary(all, isNew) };
   } finally {
     lock.releaseLock();
   }
@@ -293,7 +324,7 @@ function tossAutoImport() {
     var key = f.getId() + ':' + f.getLastUpdated().getTime();
     if (done[key]) return;
     try {
-      var msg = tossImportRows_(tossFileRows_(f));
+      var msg = tossImportRows_(tossFileRows_(f)).text;
       done[key] = tossNow_();
       tossLog_(f.getName(), msg);
     } catch (e) {
@@ -330,9 +361,9 @@ function importTossXlsx(payload) {
   var name = String(payload.fileName || 'toss.xlsx');
   try {
     var blob = Utilities.newBlob(Utilities.base64Decode(payload.base64), MimeType.MICROSOFT_EXCEL, name);
-    var msg = tossImportRows_(tossXlsxRows_(blob));
-    tossLog_(name + ' (PC 자동 받기)', msg);
-    return { success: true, result: msg };
+    var out = tossImportRows_(tossXlsxRows_(blob));
+    tossLog_(name + ' (PC 자동 받기)', out.text);
+    return { success: true, result: out.text, detail: out.detail };
   } catch (e) {
     tossLog_(name + ' (PC 자동 받기)', '실패: ' + e.message);
     return { success: false, reason: 'import_failed', message: e.message };

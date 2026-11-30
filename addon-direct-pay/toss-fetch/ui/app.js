@@ -7,6 +7,15 @@ function when(ms) {
   const d = new Date(ms);
   return `${pad(d.getMonth() + 1)}.${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
 }
+// 시트 값 '2026-11-29 16:43' → '11.29 16:43'
+const short = (s) => {
+  const m = String(s || '').match(/\d{4}-(\d{2})-(\d{2})\s+(\d{2}:\d{2})/);
+  return m ? `${m[1]}.${m[2]} ${m[3]}` : String(s || '');
+};
+const won = (v) => {
+  const n = Number(String(v || '').replace(/[^\d]/g, ''));
+  return n ? n.toLocaleString('ko-KR') + '원' : '-';
+};
 
 function chip(el, tone, text) {
   el.className = 'chip ' + tone;
@@ -16,7 +25,7 @@ function chip(el, tone, text) {
 /** 로그인 줄: 배지 · 설명 · 버튼 노출을 상태 하나로 정한다. */
 function loginView(s) {
   if (s.busy === 'login') return { tone: 'mine', label: '로그인 창 열림', text: '열린 크롬 창에서 토스에 로그인하세요. 확인되면 창이 저절로 닫힙니다.' };
-  if (s.busy === 'check' || !s.login) return { tone: 'wait', label: '확인 중', text: '저장한 로그인으로 토스 주문내역이 열리는지 보는 중입니다.' };
+  if (s.busy === 'check' || !s.login) return { tone: 'wait', label: '확인 중', text: '' };
   if (s.login.ok) return { tone: 'ok', label: '됨', text: '', meta: when(s.login.checkedAt) + ' 확인' };
   const why = s.login.loginError
     ? s.login.loginError
@@ -37,10 +46,99 @@ function setText(el, text, meta, bad) {
   }
 }
 
+/**
+ * 받기 결과를 건수 · 목록으로 나눈다. 시트가 나눈 값(detail)을 주면 그대로 쓰고,
+ * 옛 시트 스크립트처럼 문구만 주면 문구에서 건수만 읽는다(목록은 없음).
+ */
+function resultOf(last) {
+  if (last.detail) return last.detail;
+  const t = String(last.text || '');
+  const num = (re) => Number((t.match(re) || [])[1] || 0);
+  return {
+    blog: null,
+    blogCount: num(/블로그 (\d+)건/),
+    added: num(/신규 (\d+)/),
+    updated: num(/갱신 (\d+)/),
+    otherCount: num(/블로그 외 (\d+)건/),
+    others: null,
+  };
+}
+
+function span(cls, text) {
+  const el = document.createElement('span');
+  if (cls) el.className = cls;
+  el.textContent = text;
+  return el;
+}
+
+function renderResult(s) {
+  const last = s.last;
+  const busy = s.busy === 'fetch';
+  $('result').hidden = !last && !busy;
+  if (!last && !busy) return;
+
+  if (busy) {
+    chip($('lastChip'), 'mine', '받는 중');
+    $('lastMeta').textContent = '20~40초 걸려요';
+    return; // 받는 동안은 지난 결과를 그대로 둔다
+  }
+  const days = last.days ? ` · 최근 ${last.days}일` : '';
+  $('lastMeta').textContent = when(last.at) + days;
+  $('lastErr').hidden = last.ok;
+  $('lastBody').hidden = !last.ok;
+  if (!last.ok) {
+    chip($('lastChip'), 'bad', '실패');
+    $('lastErr').textContent = last.text;
+    return;
+  }
+  chip($('lastChip'), 'ok', '완료');
+
+  const r = resultOf(last);
+  const blogCount = r.blog ? r.blog.length : r.blogCount;
+  $('kBlog').textContent = blogCount + '건';
+  $('kBlogSub').textContent = `새로 ${r.added} · 이미 있던 ${r.updated}`;
+  $('kOther').textContent = r.otherCount + '건';
+
+  $('blogSec').hidden = !(r.blog && r.blog.length);
+  if (r.blog && r.blog.length) {
+    $('blogH').textContent = `넣은 블로그 결제 ${r.blog.length}건`;
+    $('blogList').replaceChildren(...r.blog.map((o) => {
+      const row = document.createElement('div');
+      row.className = 'tr';
+      const prod = o.option ? `${o.product} · ${o.option}` : o.product;
+      const p = span('c-prod', prod);
+      p.title = prod;
+      const c = span('', '');
+      chip(c, o.isNew ? 'new' : 'wait', o.isNew ? '새로' : '이미 있음');
+      const st = document.createElement('span');
+      st.className = 'c-st';
+      st.appendChild(c);
+      row.append(span('c-at', short(o.at)), span('c-who', o.buyer || '-'), p, span('num', won(o.amount)), st);
+      return row;
+    }));
+  }
+
+  // 묶음별 건수는 시트가 나눠 줄 때만(옛 문구에선 위 숫자 카드가 이미 건수를 말한다)
+  const groups = r.others || [];
+  $('otherSec').hidden = !groups.length;
+  if (groups.length) {
+    $('otherH').textContent = `넣지 않은 주문 ${r.otherCount}건`;
+    $('otherList').replaceChildren(...groups.map((g) => {
+      const row = document.createElement('div');
+      row.className = 'sumrow';
+      row.append(span('sum-name', g.name), span('sum-n', g.count + '건'));
+      return row;
+    }));
+  }
+}
+
 function render(s) {
   $('gate').hidden = s.hasToken;
   $('main').hidden = !s.hasToken;
-  if (!s.hasToken) return;
+  if (!s.hasToken) {
+    $('result').hidden = true;
+    return;
+  }
 
   const lv = loginView(s);
   chip($('loginChip'), lv.tone, lv.label);
@@ -49,22 +147,12 @@ function render(s) {
   $('loginBtn').hidden = loggedIn;
   $('loginBtn').disabled = !!s.busy;
 
-  if (s.busy === 'fetch') {
-    chip($('lastChip'), 'mine', '받는 중');
-    setText($('lastText'), '토스에서 엑셀을 받아 시트에 넣는 중입니다. 20~40초 걸립니다.');
-  } else if (!s.last) {
-    chip($('lastChip'), 'wait', '없음');
-    setText($('lastText'), '');
-  } else if (s.last.ok) {
-    chip($('lastChip'), 'ok', '완료');
-    setText($('lastText'), s.last.text, when(s.last.at));
-  } else {
-    chip($('lastChip'), 'bad', '실패');
-    setText($('lastText'), s.last.text, when(s.last.at), true);
-  }
+  renderResult(s);
 
   $('fetchBtn').disabled = !!s.busy || s.login?.ok === false;
-  $('fetchBtn').textContent = s.busy === 'fetch' ? '받는 중…' : '받기';
+  $('fetchBtn').textContent = s.busy === 'fetch'
+    ? '받는 중…'
+    : s.login?.ok === false ? '토스 로그인을 먼저 해 주세요' : '받기';
   schedule(s.busy ? 2000 : 30000);
 }
 
@@ -79,7 +167,7 @@ async function refresh() {
     render(await r.json());
   } catch {
     chip($('loginChip'), 'bad', '꺼짐');
-    setText($('loginText'), '토스 받기 프로그램이 꺼졌습니다. 「토스 받기 시작 3170.bat」을 다시 실행하세요.', '', true);
+    setText($('loginText'), '토스 받기 프로그램이 꺼졌습니다. "시작 3170.bat"을 다시 실행하세요.', '', true);
     $('fetchBtn').disabled = true;
     $('loginBtn').disabled = true;
     schedule(5000);

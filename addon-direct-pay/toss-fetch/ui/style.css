@@ -41,19 +41,49 @@ input:focus { border-color: var(--pri); }
 .chip.ok { background: var(--ok-bg); color: var(--ok-ink); }
 .chip.bad { background: var(--err-bg); color: var(--err-str); }
 
-/* 상태 줄: 이름 · 배지 · 설명 · (조치 버튼). 줄마다 같은 칸에 서야 훑힌다. */
-.rows { list-style: none; display: flex; flex-direction: column; }
-.row { display: grid; grid-template-columns: 96px auto 1fr auto; align-items: center; gap: 8px 12px; padding: 14px 0; border-top: 1px solid var(--bdr); }
-.row:first-child { border-top: 0; padding-top: 0; }
+/* 로그인 줄: 이름 · 배지 · 설명 · (조치 버튼) */
+.row { display: grid; grid-template-columns: 96px auto 1fr auto; align-items: center; gap: 8px 12px; }
 .row-name { font-size: 15px; font-weight: 700; }
 .row-text { font-size: 14px; color: var(--g600); line-height: 1.6; min-width: 0; }
-.row-text b { color: var(--g900); font-weight: 700; }
-.row-text .meta { display: block; font-size: 13px; color: var(--g500); }
+.row-text .meta { font-size: 14px; color: var(--g500); }
 .row-text.bad { color: var(--err-str); }
+.chip.new { background: #EAF2FE; color: var(--pri-h); }
+
+/* 마지막 받기 카드: 건수 → 들어간 곳 → 넣은 결제 표 → 넣지 않은 주문 요약 줄 (규율 §4 "토스 받기 결과") */
+.card-head { display: flex; align-items: center; gap: 8px 12px; flex-wrap: wrap; }
+.res-title { font-size: 18px; font-weight: 800; line-height: 1.35; }
+.card-head .meta { font-size: 14px; color: var(--g500); }
+.card-head .quick { margin-left: auto; }
+#lastBody { margin-top: 16px; }
+.kcs { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.kc { background: var(--bg); border-radius: 14px; padding: 14px 16px; display: flex; flex-direction: column; gap: 2px; }
+.kc-l { font-size: 13px; font-weight: 600; color: var(--g600); }
+.kc-v { font-size: 24px; font-weight: 700; line-height: 1.35; font-variant-numeric: tabular-nums; }
+.kc-s { font-size: 13px; color: var(--g600); }
+.where { list-style: none; margin-top: 12px; display: flex; flex-direction: column; gap: 4px; }
+.where li { font-size: 14px; color: var(--g600); line-height: 1.6; padding-left: 12px; position: relative; }
+.where li::before { content: ''; position: absolute; left: 2px; top: 10px; width: 4px; height: 4px; border-radius: 50%; background: var(--g500); }
+.where b { color: var(--g900); font-weight: 700; }
+.sec-h { font-size: 16px; font-weight: 700; margin: 24px 0 8px; }
+.tr { display: grid; grid-template-columns: 96px 72px minmax(0, 1fr) 88px 72px; gap: 12px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--bdr); font-size: 14px; line-height: 1.4; }
+.tr.th { padding: 0 0 8px; font-size: 13px; font-weight: 700; color: var(--g500); }
+.tr .num { text-align: right; font-variant-numeric: tabular-nums; }
+.c-at { color: var(--g600); font-variant-numeric: tabular-nums; }
+.c-who { font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.c-prod { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sumrow { display: flex; align-items: center; justify-content: space-between; height: 48px; border-bottom: 1px solid var(--bdr); }
+.sum-name { font-size: 15px; font-weight: 600; }
+.sum-n { font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums; }
 
 @media (max-width: 560px) {
   .top { flex-wrap: wrap; }
   .row { grid-template-columns: 1fr auto; }
   .row-text { grid-column: 1 / -1; }
   .row .tgl { grid-column: 1 / -1; width: 100%; }
+  .kcs { grid-template-columns: 1fr; }
+  .tr { grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; }
+  .tr.th { display: none; }
+  .tr .c-who { order: 1; } .tr .num { order: 2; }
+  .tr .c-prod { order: 3; grid-column: 1 / -1; color: var(--g600); }
+  .tr .c-at { order: 4; font-size: 13px; } .tr .c-st { order: 5; }
 }

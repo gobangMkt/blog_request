@@ -53,8 +53,9 @@ async function runCheck() {
 
 async function runFetch() {
   try {
-    const text = await fetchOnce(state.last?.ok ? NEXT_DAYS : FIRST_DAYS);
-    state.last = { at: Date.now(), ok: true, text };
+    const days = state.last?.ok ? NEXT_DAYS : FIRST_DAYS;
+    const { text, detail } = await fetchOnce(days);
+    state.last = { at: Date.now(), ok: true, text, detail, days };
     setLogin(true);
   } catch (e) {
     if (e instanceof LoginRequired) setLogin(false, 'expired');
