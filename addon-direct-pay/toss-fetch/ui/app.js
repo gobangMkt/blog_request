@@ -137,15 +137,11 @@ function renderResult(s) {
   const newPaid = (r.blog || []).filter((o) => o.isNew && o.page && o.page.effect === 'paid').length;
   $('verdict').textContent = verdictOf(blogCount, r.added, newPaid);
   $('kAll').textContent = (blogCount + r.otherCount) + '건';
-  $('kAllSub').textContent = `블로그 ${blogCount}건 · 블로그 아님 ${r.otherCount}건(안 넣음)`;
-  $('kSheet').textContent = `새 줄 ${r.added}개`;
-  $('kSheetSub').textContent = r.updated
-    ? `이미 있던 ${r.updated}건은 새 줄 없이 최신 값으로 덮어씀`
-    : '이미 있던 결제 없음';
-  $('kPage').textContent = pageKnown ? `이번에 결제 완료로 바뀜 ${newPaid}건` : '아직 못 셈';
-  $('kPageSub').textContent = pageKnown
-    ? `받은 블로그 결제 중 결제 완료로 보이는 건 모두 ${r.pageChanged}건`
-    : '시트 스크립트 배포 뒤 다음 받기부터 보임';
+  $('kAllSub').textContent = `블로그 ${blogCount} · 블로그 아님 ${r.otherCount}(안 넣음)`;
+  $('kSheet').textContent = r.added + '줄';
+  $('kSheetSub').textContent = r.updated ? `새로 생긴 줄 · 이미 있던 ${r.updated}건은 덮어씀` : '새로 생긴 줄';
+  $('kPage').textContent = pageKnown ? newPaid + '건' : '확인 전';
+  $('kPageSub').textContent = pageKnown ? '결제 완료로 바뀐 건' : '시트 스크립트 배포 뒤 보임';
   $('kPage').classList.toggle('dim', !pageKnown);
   if (r.tabGid !== undefined) $('tabLink').href = SHEET_URL + '#gid=' + r.tabGid;
 
