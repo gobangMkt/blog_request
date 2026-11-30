@@ -58,13 +58,18 @@ input:focus { border-color: var(--pri); }
 .card-head { display: flex; align-items: center; gap: 8px 12px; flex-wrap: wrap; }
 .res-title { font-size: 18px; font-weight: 800; line-height: 1.35; }
 .card-head .meta { font-size: 14px; color: var(--g500); }
-.card-head .quick { margin-left: auto; }
 #lastBody { margin-top: 16px; }
-.kcs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.verdict { font-size: 17px; font-weight: 700; line-height: 1.5; margin-bottom: 14px; }
+.flow { display: grid; grid-template-columns: minmax(0, 1fr) 20px minmax(0, 1fr) 20px minmax(0, 1fr); gap: 8px; align-items: stretch; }
+.flow-arr { width: 20px; height: 20px; color: var(--g300); align-self: center; }
+.step { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; margin-right: 6px; border-radius: 50%; background: var(--g900); color: var(--sur); font-size: 12px; font-weight: 700; }
+.kc-v.dim { color: var(--g500); }
+.kc-a { margin-top: 8px; display: inline-flex; align-items: center; gap: 2px; font-size: 14px; font-weight: 700; color: var(--pri); text-decoration: none; align-self: flex-start; }
+.kc-a svg { width: 14px; height: 14px; }
 .kc { background: var(--bg); border-radius: 14px; padding: 14px 16px; display: flex; flex-direction: column; gap: 2px; }
-.kc-l { font-size: 13px; font-weight: 600; color: var(--g600); }
-.kc-v { font-size: 24px; font-weight: 700; line-height: 1.35; font-variant-numeric: tabular-nums; }
-.kc-s { font-size: 13px; color: var(--g600); }
+.kc-l { display: flex; align-items: center; font-size: 14px; font-weight: 700; color: var(--g900); margin-bottom: 6px; }
+.kc-v { font-size: 22px; font-weight: 700; line-height: 1.35; font-variant-numeric: tabular-nums; }
+.kc-s { font-size: 14px; color: var(--g600); line-height: 1.5; }
 .where { list-style: none; margin-top: 12px; display: flex; flex-direction: column; gap: 4px; }
 .where li { font-size: 14px; color: var(--g600); line-height: 1.6; padding-left: 12px; position: relative; }
 .where li::before { content: ''; position: absolute; left: 2px; top: 10px; width: 4px; height: 4px; border-radius: 50%; background: var(--g500); }
@@ -88,7 +93,8 @@ input:focus { border-color: var(--pri); }
   .top { flex-wrap: wrap; }
   .bar-r { width: 100%; }
   .bar-r button { flex: 1; }
-  .kcs { grid-template-columns: 1fr; }
+  .flow { grid-template-columns: 1fr; }
+  .flow-arr { transform: rotate(90deg); justify-self: center; }
   .tr { grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; }
   .tr.th { display: none; }
   .tr .c-who { order: 1; } .tr .num { order: 2; }

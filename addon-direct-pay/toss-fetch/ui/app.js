@@ -98,6 +98,16 @@ function pageCell(pg) {
   return cell;
 }
 
+/** 이번 받기로 바뀐 것 한 줄: 새 줄·페이지 변화가 있으면 그것만, 없으면 왜 없는지 */
+function verdictOf(blogCount, added, pageChanged) {
+  const changes = [];
+  if (added) changes.push(`시트에 새 결제 ${added}건 추가`);
+  if (pageChanged) changes.push(`부가상품 페이지 ${pageChanged}건 결제 완료로 바뀜`);
+  if (changes.length) return changes.join(' · ');
+  if (!blogCount) return '바뀐 것 없음. 기간 안에 블로그 결제가 없습니다.';
+  return `바뀐 것 없음. 블로그 결제 ${blogCount}건이 모두 이미 시트에 있던 건입니다.`;
+}
+
 function renderResult(s) {
   const last = s.last;
   const busy = s.busy === 'fetch';
@@ -122,15 +132,24 @@ function renderResult(s) {
 
   const r = resultOf(last);
   const blogCount = r.blog ? r.blog.length : r.blogCount;
-  $('kBlog').textContent = blogCount + '건';
-  $('kBlogSub').textContent = `새로 ${r.added} · 이미 있던 ${r.updated}`;
-  $('kOther').textContent = r.otherCount + '건';
-  $('kPage').textContent = typeof r.pageChanged === 'number' ? r.pageChanged + '건' : '-';
+  const pageKnown = typeof r.pageChanged === 'number';
+  $('verdict').textContent = verdictOf(blogCount, r.added, pageKnown ? r.pageChanged : null);
+  $('kAll').textContent = (blogCount + r.otherCount) + '건';
+  $('kAllSub').textContent = `블로그 ${blogCount}건 · 블로그 아님 ${r.otherCount}건(안 넣음)`;
+  $('kSheet').textContent = `새 줄 ${r.added}개`;
+  $('kSheetSub').textContent = r.updated
+    ? `이미 있던 ${r.updated}건은 새 줄 없이 최신 값으로 덮어씀`
+    : '이미 있던 결제 없음';
+  $('kPage').textContent = pageKnown ? `결제 완료로 바뀜 ${r.pageChanged}건` : '아직 못 셈';
+  $('kPageSub').textContent = pageKnown
+    ? '예전 폼 "결제 전" 건 중 연락처가 같은 건'
+    : '시트 스크립트 배포 뒤 다음 받기부터 보임';
+  $('kPage').classList.toggle('dim', !pageKnown);
   if (r.tabGid !== undefined) $('tabLink').href = SHEET_URL + '#gid=' + r.tabGid;
 
   $('blogSec').hidden = !(r.blog && r.blog.length);
   if (r.blog && r.blog.length) {
-    $('blogH').textContent = `넣은 블로그 결제 ${r.blog.length}건`;
+    $('blogH').textContent = `블로그 결제 ${r.blog.length}건, 결제마다 어디에 어떻게 들어갔나`;
     $('blogList').replaceChildren(...r.blog.map((o) => {
       const row = document.createElement('div');
       row.className = 'tr';
@@ -138,7 +157,7 @@ function renderResult(s) {
       const p = span('c-prod', prod);
       p.title = prod;
       const c = span('', '');
-      chip(c, o.isNew ? 'new' : 'wait', o.isNew ? '새로' : '이미 있음');
+      chip(c, o.isNew ? 'new' : 'wait', o.isNew ? '새 줄 추가' : '이미 있음');
       const st = document.createElement('span');
       st.className = 'c-st';
       st.appendChild(c);
@@ -151,7 +170,7 @@ function renderResult(s) {
   const groups = r.others || [];
   $('otherSec').hidden = !groups.length;
   if (groups.length) {
-    $('otherH').textContent = `넣지 않은 주문 ${r.otherCount}건`;
+    $('otherH').textContent = `블로그 아님, 시트에 안 넣은 주문 ${r.otherCount}건`;
     $('otherList').replaceChildren(...groups.map((g) => {
       const row = document.createElement('div');
       row.className = 'sumrow';
