@@ -18,11 +18,12 @@
   // ---------- 페이지 ----------
   function renderPage() {
     if (!data) { root.innerHTML = R.loadFail(); return; }
-    root.innerHTML = '<div class="ap-wrap">' + R.head(data.page) + R.tabs(data.tabs, state.tab)
-      + data.tabs.map((t) => R.panel(t, data, t.id === state.tab)).join('') + '</div>';
+    root.innerHTML = R.tabs(data.tabs, state.tab)
+      + data.tabs.map((t) => R.panel(t, data, t.id === state.tab)).join('');
     // 기본 탭이 아닌 패널 블록은 바로 보인다(패널 fade와 겹치지 않게, §10.8)
     root.querySelectorAll('.ap-panel[hidden] .reveal').forEach((el) => el.classList.add('in'));
     watchReveal();
+    watchFloat();
     window.AddonMedia.init(root, { play: R.I.play, pause: R.I.pause });
     root.querySelectorAll('.ap-shots-track').forEach((t) => {
       t.addEventListener('scroll', () => updateShotNav(t), { passive: true });
@@ -54,13 +55,31 @@
     showSheet();
   }
 
-  // 마무리 링크: 카드 위로 이동하고 첫 카드 이름에 포커스(§10.5 .ap-end)
-  function toCards(tabId) {
-    const cards = document.getElementById('cards-' + tabId);
-    cards.scrollIntoView({ behavior: smooth(), block: 'start' });
-    const name = cards.querySelector('h3');
+  // 주 CTA: 같은 탭 가격 섹션으로 이동하고 첫 카드 이름에 포커스(§10.13 .ap-cta)
+  function toPrice(tabId, where) {
+    const sec = document.getElementById('price-' + tabId);
+    sec.scrollIntoView({ behavior: smooth(), block: 'start' });
+    const name = sec.querySelector('.ap-card h3');
     setTimeout(() => name.focus({ preventScroll: true }), smooth() === 'smooth' ? 450 : 0);
-    api.track('addon_to_cards', { tab: tabId });
+    api.track('addon_to_price', { tab: tabId, from: where });
+  }
+
+  // 떠 있는 CTA: 히어로·가격·마무리 중 하나라도 보이면 숨긴다(§10.13 .ap-float)
+  function watchFloat() {
+    if (!('IntersectionObserver' in window)) return;
+    root.querySelectorAll('.ap-panel').forEach((panel) => {
+      const fl = panel.querySelector('.ap-float');
+      const targets = panel.querySelectorAll('.ap-hero, .ap-pricing, .ap-final');
+      const seen = new Set();
+      const io = new IntersectionObserver((ents) => {
+        ents.forEach((en) => { if (en.isIntersecting) seen.add(en.target); else seen.delete(en.target); });
+        const on = seen.size === 0;
+        fl.classList.toggle('is-on', on);
+        fl.setAttribute('aria-hidden', String(!on));
+        fl.querySelector('button').tabIndex = on ? 0 : -1;
+      }, { threshold: 0 });
+      targets.forEach((t) => io.observe(t));
+    });
   }
 
   function watchReveal() {
@@ -88,6 +107,8 @@
       const on = p.id === 'panel-' + id;
       p.hidden = !on;
       p.classList.toggle('is-shown', on);
+      // 새로 연 패널은 히어로가 보이는 상태라 떠 있는 CTA를 먼저 내려 둔다(관찰 콜백이 오기 전 깜빡임 방지)
+      if (on) p.querySelector('.ap-float').classList.remove('is-on');
     });
     api.track('addon_tab_view', { tab: id });
   }
@@ -172,7 +193,7 @@
     else if (act === 'shot-zoom') openZoom(el);
     else if (act === 'shots-prev') moveShots(el, -1);
     else if (act === 'shots-next') moveShots(el, 1);
-    else if (act === 'to-cards') toCards(el.dataset.tab);
+    else if (act === 'to-price') toPrice(el.dataset.tab, el.dataset.where);
     else if (act === 'reload') location.reload();
   });
 

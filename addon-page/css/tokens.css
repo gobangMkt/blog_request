@@ -17,6 +17,13 @@
   --sur: #FFFFFF;
   --bdr: #E5E8EB;
 
+  /* 상세페이지 띠 (§10.13 바탕 교대) */
+  --hero-top: #E6F6F6;
+  --dark: #0B3A3A;
+  --on-dark: #F2FBFB;
+  --on-dark2: #A9D6D6;
+  --float-shadow: 0 10px 28px rgba(11, 58, 58, 0.28);
+
   /* 오류·팝업 바탕 */
   --err-str: #D92B2B;
   --dim: rgba(25, 31, 40, 0.45);
