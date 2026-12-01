@@ -444,3 +444,105 @@
   padding: 8px 12px; border-radius: 10px; background: var(--sur); font-size: 14px; font-weight: 700; color: var(--acc-d);
 }
 .ap-frame-link span svg { fill: var(--acc-d); }
+
+/* ---------- 설명 모션·장면 (§10.14) ---------- */
+.ap-sr {
+  position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden;
+  clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+.ap-num { display: inline-block; }
+@keyframes ap-caret { 50% { opacity: 0; } }
+
+/* 3. 검색줄 + 고방 글 강조 테두리 */
+.ap-qbar {
+  display: flex; align-items: center; gap: 8px; width: min(100%, 260px); height: 48px; margin-bottom: 14px;
+  padding: 0 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--sur); box-shadow: var(--sh-card);
+}
+.ap-qbar svg { flex: none; fill: var(--acc-d); }
+.ap-qbar-t {
+  min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+  font-size: 16px; font-weight: 800; line-height: 1.4; color: var(--ink);
+}
+.ap-qbar-t::after, .ap-uform-v::after {
+  content: ''; display: inline-block; width: 2px; height: 1.1em; margin-left: 2px; vertical-align: -3px;
+  background: var(--acc); opacity: 0;
+}
+.ap-proof.is-typing .ap-qbar-t::after, .ap-uform li.is-typing .ap-uform-v::after {
+  opacity: 1; animation: ap-caret 1s steps(1) infinite;
+}
+.ap-ring {
+  position: absolute; z-index: 1; left: 2.5%; right: 2.5%; border: 3px solid var(--acc); border-radius: 10px;
+  box-shadow: 0 0 0 4px rgba(18, 159, 159, .2); pointer-events: none;
+  opacity: 0; transform: scale(.97);
+  transition: opacity 250ms var(--ease-out-strong), transform 250ms var(--ease-out-strong);
+}
+.ap-ring.is-on { opacity: 1; transform: none; }
+.ap-ring em {
+  position: absolute; top: -3px; left: -3px; transform: translateY(-100%); padding: 2px 8px;
+  border-radius: 6px 6px 0 0; background: var(--acc-d); font-size: 13px; font-weight: 800; font-style: normal;
+  line-height: 1.4; color: var(--sur); white-space: nowrap;
+}
+
+/* 2. 키워드 입력 폼 조각 */
+.ap-uform-wrap { display: grid; justify-items: center; gap: 10px; width: 100%; }
+.ap-uform {
+  width: 100%; max-width: 320px; padding: 18px 16px; border: 1px solid var(--line); border-radius: 16px;
+  background: var(--sur); box-shadow: var(--sh-card); text-align: left;
+}
+.ap-uform-h { margin-bottom: 12px; font-size: 13px; font-weight: 800; line-height: 1.4; color: var(--acc-d); }
+.ap-uform ol { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.ap-uform li {
+  display: flex; align-items: center; gap: 10px; height: 44px; padding: 0 12px;
+  border: 1px solid var(--line); border-radius: 10px; background: var(--bg);
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+.ap-uform li.is-typing { border-color: var(--acc); box-shadow: inset 0 0 0 .5px var(--acc); }
+.ap-uform-n {
+  flex: none; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%;
+  background: var(--tint); font-size: 13px; font-weight: 800; color: var(--acc-d);
+}
+.ap-uform-v {
+  min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+  font-size: 15px; font-weight: 700; line-height: 1.4; color: var(--ink);
+}
+.ap-uform-done {
+  display: flex; align-items: center; gap: 6px; margin-top: 12px; font-size: 13px; font-weight: 800;
+  line-height: 1.4; color: var(--acc-d); transition: opacity 200ms ease;
+}
+.ap-uform-done svg { flex: none; fill: var(--acc); }
+.ap-uform.is-pre .ap-uform-done { opacity: 0; }
+.ap-uform-cap { font-size: 13px; line-height: 1.5; color: var(--ink2); }
+
+/* 4. 게이지 차오름 */
+.ap-gauge-ticks line { transition: stroke 200ms ease calc(var(--i) * 45ms); }
+.ap-gauge-needle {
+  transform-box: view-box; transform-origin: 160px 158px;
+  transition: transform 900ms var(--ease-out-strong);
+}
+.ap-gauge.is-pre .ap-gauge-ticks line { stroke: var(--line); transition: none; }
+.ap-gauge.is-pre .ap-gauge-needle { transform: rotate(var(--from)); transition: none; }
+
+/* 5. 어두운 문제 띠 */
+.ap-why.ap-dark .ap-why-ic { background: rgba(255, 255, 255, .08); }
+.ap-why.ap-dark .ap-why-ic svg { fill: var(--acc-br); }
+.ap-why.ap-dark .ap-why-sub { color: var(--on-d2); }
+.ap-why.ap-dark .ap-why-sub b { color: var(--on-d); }
+.ap-why.ap-dark .ap-cards-t { color: var(--on-d); }
+.ap-why.ap-dark .ap-src { color: var(--on-d2); }
+
+/* 6. 가로로 든 폰 틀 */
+.ap-phone-h {
+  position: relative; width: 100%; max-width: 520px; margin: 0 auto; padding: 10px 10px 10px 18px;
+  border-radius: 28px; background: var(--ink); box-shadow: var(--sh-phone);
+}
+.ap-phone-h-notch {
+  position: absolute; top: 50%; left: 6px; width: 6px; height: 40px; transform: translateY(-50%);
+  border-radius: 3px; background: rgba(255, 255, 255, .12);
+}
+.ap-phone-h-screen { border-radius: 16px; overflow: hidden; }
+.ap-phone-h .ap-frame { border-radius: 0; box-shadow: none; }
+@container (min-width: 640px) {
+  .ap-qbar { width: min(100%, 300px); }
+  .ap-phone-h { padding: 12px 12px 12px 22px; }
+  .ap-phone-h-notch { left: 8px; }
+}

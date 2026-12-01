@@ -15,18 +15,19 @@ window.ADDON_DATA = {
         cta: '상품 고르기',
         // 히어로 폰 캐러셀(§10.13 .ap-proof). 고방 글이 첫 결과인 캡처를 앞에, 두 번째인 것을 뒤에.
         // mockup-3은 작성자 줄이 잘려 고방 글인지 안 보여 뺀다
+        // hit = 캡처(603x1024) 안 고방 글 자리 [위%, 아래%], 강조 테두리 위치(§10.14 3)
         proof: {
           label: '실제 검색 노출 사례',
           note: '검색 결과는 시점마다 달라요. 내 글의 순위를 약속하는 건 아니에요.',
           items: [
-            { img: 'assets/blog/mockup-0.webp', query: '노량진 고시원', caption: '스테이몽쉘 노량진점' },
-            { img: 'assets/blog/mockup-1.webp', query: '강남 고시원', caption: '고방 공식 블로그 글' },
-            { img: 'assets/blog/mockup-2.webp', query: '노량진역 고시원', caption: '모먼트리 스테이 · 2025.09.11 게시' },
-            { img: 'assets/blog/mockup-5.webp', query: '신길 고시원', caption: '위너하우스 신길역점 · 2026.05.17 게시' },
-            { img: 'assets/blog/mockup-7.webp', query: '대방 고시원', caption: '레지던스 나우 · 2024.10.16 게시' },
-            { img: 'assets/blog/mockup-8.webp', query: '신림역 고시원', caption: '집1972 신림점 · 고방 글 3건 연속' },
-            { img: 'assets/blog/mockup-6.webp', query: '양재역 고시원', caption: '스테이아올 양재점 · 두 번째 글' },
-            { img: 'assets/blog/mockup-4.webp', query: '목동 고시원', caption: '스테이 업 목동 · 두 번째 글' },
+            { img: 'assets/blog/mockup-0.webp', hit: [27.5, 65.2], query: '노량진 고시원', caption: '스테이몽쉘 노량진점' },
+            { img: 'assets/blog/mockup-1.webp', hit: [17.9, 47.9], query: '강남 고시원', caption: '고방 공식 블로그 글' },
+            { img: 'assets/blog/mockup-2.webp', hit: [18.6, 49.3], query: '노량진역 고시원', caption: '모먼트리 스테이 · 2025.09.11 게시' },
+            { img: 'assets/blog/mockup-5.webp', hit: [18.6, 56.6], query: '신길 고시원', caption: '위너하우스 신길역점 · 2026.05.17 게시' },
+            { img: 'assets/blog/mockup-7.webp', hit: [18.6, 56.4], query: '대방 고시원', caption: '레지던스 나우 · 2024.10.16 게시' },
+            { img: 'assets/blog/mockup-8.webp', hit: [18.6, 84.0], query: '신림역 고시원', caption: '집1972 신림점 · 고방 글 3건 연속' },
+            { img: 'assets/blog/mockup-6.webp', hit: [47.7, 78.9], query: '양재역 고시원', caption: '스테이아올 양재점 · 두 번째 글' },
+            { img: 'assets/blog/mockup-4.webp', hit: [57.4, 96.2], query: '목동 고시원', caption: '스테이 업 목동 · 두 번째 글' },
           ],
         },
       },
@@ -64,7 +65,8 @@ window.ADDON_DATA = {
             tag: '고급형',
             title: '키워드를 사장님이\n직접 고를 수 있어요',
             body: '최대 3개까지 직접 정해요.\n방 찾는 사람이 칠 만한\n검색어로 골라 보세요.',
-            visual: { type: 'keywords', items: ['노량진 고시원', '강남역 쉐어하우스', '신림 여성전용 고시원'] },
+            // 실제 입력 폼 조각(§10.14 2)
+            visual: { type: 'uform', items: ['노량진 고시원', '강남역 쉐어하우스', '신림 여성전용 고시원'] },
           },
           {
             tag: '고급형',

@@ -26,13 +26,14 @@
     watchFloat();
     window.AddonMedia.init(root, { play: R.I.play, pause: R.I.pause });
     initProof();
+    window.AddonMotion.init(root);
   }
 
   const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
   const smooth = () => (reduced() ? 'auto' : 'smooth');
 
   // ---------- 히어로 폰 캐러셀 (§10.13 .ap-proof) ----------
-  const PROOF_MS = 3200;
+  const PROOF_MS = 3800; // 검색어 타자 + 강조 테두리를 읽을 시간(§10.14 3)
   const PROOF_REST_MS = 6000;
   const proofItems = (fig) => data.tabs.find((t) => t.id === fig.dataset.tab).hero.proof.items;
 
@@ -45,8 +46,8 @@
       d.classList.toggle('is-on', k === n);
       d.setAttribute('aria-current', String(k === n));
     });
-    const cap = fig.querySelector('.ap-proof-cap');
-    cap.innerHTML = `<b>"${R.esc(items[n].query)}" 검색</b><span>${R.esc(items[n].caption)}</span>`;
+    fig.querySelector('.ap-proof-cap').innerHTML = R.proofCap(items[n]);
+    window.AddonMotion.proof(fig, items[n]);
   }
 
   // 손으로 넘기면 잠시 자동 넘김을 쉰다

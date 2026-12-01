@@ -72,14 +72,19 @@
     const dots = p.items.map((it, i) => `<button type="button" class="ap-dot${i === 0 ? ' is-on' : ''}" data-act="proof-dot"`
       + ` data-i="${i}" aria-label="${esc(it.query)} 검색 화면" aria-current="${i === 0}"></button>`).join('');
     const first = p.items[0];
+    // 검색줄·강조 테두리(§10.14 3)는 최종 상태로 그리고, 타자·테두리 재생은 motion.js가 한다
     return `<figure class="ap-proof" data-tab="${tab.id}" data-i="0"><figcaption class="ap-proof-label">${esc(p.label)}</figcaption>`
+      + `<div class="ap-qbar" aria-hidden="true">${I.searchSm}<span class="ap-qbar-t">${esc(first.query)}</span></div>`
       + `<button type="button" class="ap-phone" data-act="proof-zoom" aria-label="지금 보이는 검색 화면 크게 보기">`
-      + `<span class="ap-phone-notch" aria-hidden="true"></span><span class="ap-phone-screen">${imgs}</span>`
+      + `<span class="ap-phone-notch" aria-hidden="true"></span><span class="ap-phone-screen">${imgs}`
+      + `<span class="ap-ring is-on" aria-hidden="true" style="${ringPos(first.hit)}"><em>고방 글</em></span></span>`
       + `<span class="ap-phone-zoom" aria-hidden="true">${I.zoom}</span></button>`
       + `<div class="ap-pdots" role="group" aria-label="검색 화면 고르기">${dots}</div>`
-      + `<p class="ap-proof-cap" aria-live="polite"><b>"${esc(first.query)}" 검색</b><span>${esc(first.caption)}</span></p>`
+      + `<p class="ap-proof-cap" aria-live="polite">${proofCap(first)}</p>`
       + `<p class="ap-proof-note">${esc(p.note)}</p></figure>`;
   }
+  const ringPos = (hit) => `top:${hit[0]}%;height:${(hit[1] - hit[0]).toFixed(1)}%`;
+  const proofCap = (it) => `<span class="ap-sr">"${esc(it.query)}" 검색 결과. </span><span>${esc(it.caption)}</span>`;
 
   // 유튜브 예시 칸. 임베드가 막힌 곳(검수용 아티팩트)은 포스터 + 유튜브 링크
   function frame(ex) {
@@ -94,7 +99,10 @@
     const h = tab.hero;
     if (h.proof) return proof(tab);
     if (h.video) {
-      return `<figure class="ap-hero-video"><figcaption class="ap-proof-label">${esc(h.video.label)}</figcaption>${frame(h.video)}</figure>`;
+      // 가로로 든 폰 틀(§10.14 6)
+      return `<figure class="ap-hero-video"><figcaption class="ap-proof-label">${esc(h.video.label)}</figcaption>`
+        + `<div class="ap-phone-h"><span class="ap-phone-h-notch" aria-hidden="true"></span>`
+        + `<div class="ap-phone-h-screen">${frame(h.video)}</div></div></figure>`;
     }
     return '';
   }
@@ -113,9 +121,10 @@
     const w = tab.why;
     const subs = w.subs.map((t) => `<p class="ap-why-sub">${fmt(t)}</p>`).join('');
     const cards = w.cards.map((c) => `<div class="ap-box ap-stat"><span class="ap-ico-box">${I[c.icon] || I.badge}</span>`
-      + `${c.n ? `<b class="ap-num">${esc(c.n)}</b>` : ''}<span class="ap-stat-l">${esc(c.l)}</span>`
-      + `<span class="ap-stat-s">${esc(c.s)}</span></div>`).join('');
-    return band('ap-white ap-why', `<div class="ap-head reveal"><span class="ap-why-ic">${I[w.icon] || I.search}</span>`
+      + `${c.n ? `<b class="ap-num"><span aria-hidden="true">${esc(c.n)}</span><span class="ap-sr">${esc(c.n)}</span></b>` : ''}`
+      + `<span class="ap-stat-l">${esc(c.l)}</span><span class="ap-stat-s">${esc(c.s)}</span></div>`).join('');
+    // 문제 띠는 어두운 면(§10.14 5): 밝은 히어로 → 어두운 문제 → 옅은 민트 혜택
+    return band('ap-dark ap-why', `<div class="ap-head reveal"><span class="ap-why-ic">${I[w.icon] || I.search}</span>`
       + `<h2 class="ap-h2">${fmt(w.title)}</h2>${subs}<p class="ap-solve">${fmt(w.solution)}</p></div>`
       + `<div class="ap-stats-wrap reveal">${w.cardsTitle ? `<h3 class="ap-cards-t">${esc(w.cardsTitle)}</h3>` : ''}`
       + `<div class="ap-grid3">${cards}</div>${w.note ? `<p class="ap-src">${esc(w.note)}</p>` : ''}</div>`);
@@ -136,13 +145,15 @@
       const [x1, y1] = xy(i, 116);
       const [x2, y2] = xy(i, 138);
       const cls = i === v.current ? 'is-now' : (i < v.current ? 'is-past' : '');
-      ticks += `<line class="${cls}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`;
+      ticks += `<line class="${cls}" style="--i:${i}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`;
     }
     const [nx, ny] = xy(v.current, 100);
+    // 차오름(§10.14 4) 시작 각도: 일반 칸까지 되돌린 회전
+    const from = `${(-(v.current / (N - 1)) * 180).toFixed(1)}deg`;
     const lbl = [[0, '일반', 0], [4, '준최적화', -8], [9, '최적화', -4], [13, '최적화+', 0]]
       .map(([i, t, dy]) => { const [x, y] = xy(i, 156); return `<text x="${x}" y="${Number(y) + dy}">${t}</text>`; }).join('');
     return `<div class="ap-gauge"><svg viewBox="-20 0 360 176" role="img" aria-label="블로그 지수 ${esc(v.value)}, 일반부터 최적화 4+까지 15단계 중 13번째">`
-      + `<g class="ap-gauge-ticks">${ticks}</g><line class="ap-gauge-needle" x1="${cx}" y1="${cy}" x2="${nx}" y2="${ny}"/>`
+      + `<g class="ap-gauge-ticks">${ticks}</g><line class="ap-gauge-needle" style="--from:${from}" x1="${cx}" y1="${cy}" x2="${nx}" y2="${ny}"/>`
       + `<circle class="ap-gauge-hub" cx="${cx}" cy="${cy}" r="7"/><g class="ap-gauge-lbl">${lbl}</g></svg>`
       + `<span class="ap-gauge-k">고방 블로그 지수</span><b class="ap-gauge-v">${esc(v.value)}</b></div>`;
   }
@@ -159,6 +170,15 @@
 
   function visual(v, data) {
     if (v.type === 'gauge') return gauge(v);
+    // 알림톡으로 받는 키워드 입력 폼 조각(§10.14 2). 누르는 요소 없음, 타자 재생은 motion.js
+    if (v.type === 'uform') {
+      const rows = v.items.map((t, i) => `<li><span class="ap-uform-n">${i + 1}</span>`
+        + `<span class="ap-uform-v">${esc(t)}</span></li>`).join('');
+      return `<figure class="ap-uform-wrap"><div class="ap-uform" role="img" aria-label="키워드 입력 폼 예시: ${esc(v.items.join(', '))}">`
+        + `<p class="ap-uform-h">알림톡으로 받은 입력 폼</p><ol>${rows}</ol>`
+        + `<p class="ap-uform-done">${I.checkCircle}<span>제출 완료 · 이 키워드로 글을 써요</span></p></div>`
+        + `<figcaption class="ap-uform-cap">입력 폼 예시</figcaption></figure>`;
+    }
     if (v.type === 'keywords') {
       return '<ul class="ap-kw">' + v.items.map((t) => `<li>${I.searchSm}<span>${esc(t)}</span></li>`).join('') + '</ul>';
     }
@@ -349,5 +369,5 @@
     return map[v.kind](v, data);
   }
 
-  window.AddonRender = { tabs, panel, loadFail, sheet, I, esc, plain };
+  window.AddonRender = { tabs, panel, loadFail, sheet, I, esc, plain, proofCap, ringPos };
 })();

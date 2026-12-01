@@ -41,7 +41,8 @@
 
   /* 모션 */
   --ease-reveal: cubic-bezier(.2, .7, .2, 1);
-  --ease-sheet: cubic-bezier(.23, 1, .32, 1);
+  --ease-out-strong: cubic-bezier(.23, 1, .32, 1);
+  --ease-sheet: var(--ease-out-strong);
   --ease-lift: cubic-bezier(.16, 1, .3, 1);
 
   --font: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
