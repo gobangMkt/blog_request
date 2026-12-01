@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="ko" class="no-js">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>부가상품 | 고방U사장님</title>
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="../addon-direct-pay/assets/favicon.svg" type="image/svg+xml">
+  <!-- 단독 미리보기용 폰트. U사장님 센터 안에서는 센터가 불러온 Spoqa를 상속한다(§10.11) -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/spoqa/spoqa-han-sans@latest/css/SpoqaHanSansNeo.css">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/page.css">
+  <link rel="stylesheet" href="css/sheet.css">
+  <style>body { margin: 0; background: var(--bg); }</style>
+</head>
+<body>
+  <!-- 부가상품 페이지 본문. 탭·카드·섹션은 js/render.js가 data/products.js로 그린다 -->
+  <main id="ap-root" class="ap-page"></main>
+
+  <!-- 주문 확인 시트. 구매하기를 누르면 열린다 -->
+  <div id="ap-sheet" class="ap-sheet-wrap" hidden>
+    <div class="ap-dim"></div>
+    <div class="ap-sheet" role="dialog" aria-modal="true" aria-labelledby="ap-sheet-title">
+      <div class="ap-sheet-body"></div>
+    </div>
+  </div>
+
+  <script src="data/products.js"></script>
+  <script src="js/checkout-api.js"></script>
+  <script src="js/render.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

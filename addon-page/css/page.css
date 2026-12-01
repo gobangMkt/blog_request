@@ -1,0 +1,197 @@
+/* 부가상품 페이지 화면. 부품 이름·값은 docs/design-system.md §10.5~10.8.
+   센터 DOM 안에 들어가도 되게 선택자는 .ap-page 아래로만 한정한다(§10.11). */
+
+.ap-page,
+.ap-page * { box-sizing: border-box; }
+
+.ap-page {
+  container-type: inline-size;
+  max-width: 880px;
+  margin: 0 auto;
+  padding: 24px 16px 48px;
+  font-family: var(--font);
+  color: var(--g900);
+  background: var(--bg);
+  word-break: keep-all;
+  -webkit-font-smoothing: antialiased;
+}
+/* 초기화는 :where로 특이도 0을 둬서 부품 규칙이 항상 이긴다 */
+.ap-page :where(h1, h2, h3, p, ul, ol, dl, dd) { margin: 0; padding: 0; }
+.ap-page :where(ul, ol) { list-style: none; }
+.ap-page :where(button) { font: inherit; color: inherit; cursor: pointer; }
+.ap-page :where(a) { color: var(--pri-ink); text-decoration: none; }
+.ap-page :focus-visible { outline: 2px solid var(--pri-ink); outline-offset: 2px; border-radius: 6px; }
+.ap-num { font-variant-numeric: tabular-nums; }
+
+/* 페이지 머리 */
+.ap-head { display: grid; gap: 8px; margin-bottom: 20px; }
+.ap-head h1 { font-size: 24px; font-weight: 700; line-height: 1.35; }
+.ap-head p { font-size: 15px; line-height: 1.6; color: var(--g600); }
+
+/* 탭 */
+.ap-tabs { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 8px; margin-bottom: 20px; }
+.ap-tab {
+  height: 48px; border-radius: 12px; border: 1.5px solid var(--bdr); background: var(--sur);
+  font-size: 16px; font-weight: 500; line-height: 1.2; color: var(--g600);
+}
+.ap-tab[aria-selected="true"] {
+  border: 2px solid var(--pri-line); background: var(--pri-bg); color: var(--pri-ink); font-weight: 700;
+}
+
+/* 탭 패널 */
+.ap-panel { display: grid; gap: 32px; }
+.ap-panel[hidden] { display: none; }
+.ap-panel.is-shown { animation: ap-fade 220ms var(--ease-reveal); }
+.ap-sec { display: grid; gap: 16px; }
+.ap-sec > h2 { font-size: 20px; font-weight: 700; line-height: 1.35; }
+.ap-box { background: var(--sur); border: 1px solid var(--bdr); border-radius: 16px; padding: 20px; }
+.ap-intro { display: grid; gap: 4px; font-size: 15px; line-height: 1.6; color: var(--g600); }
+
+/* 상품 카드 */
+.ap-cards { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+.ap-card {
+  display: flex; flex-direction: column; justify-content: space-between; gap: 24px;
+  background: var(--sur); border: 1px solid var(--bdr); border-radius: 16px; padding: 20px;
+}
+.ap-card.is-premium { border-color: var(--pri-line); box-shadow: 0 0 0 1px var(--pri-line); }
+.ap-card-top { display: grid; gap: 16px; align-content: start; }
+.ap-card h3 { font-size: 18px; font-weight: 700; line-height: 1.35; }
+.ap-line { font-size: 15px; line-height: 1.6; color: var(--g600); }
+
+/* 가격 블록 */
+.ap-price { display: grid; gap: 4px; }
+.ap-list { display: flex; align-items: center; gap: 8px; height: 22px; }
+.ap-list s { font-size: 15px; color: var(--g550); }
+.ap-off { font-size: 14px; font-weight: 700; color: var(--pri-ink); }
+.ap-sale { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 8px; }
+.ap-sale b { font-size: 28px; font-weight: 700; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.ap-sale span { font-size: 16px; font-weight: 500; }
+.ap-vat { font-size: 13px; line-height: 1.5; color: var(--g600); }
+.ap-chip {
+  align-self: center; padding: 2px 8px; border-radius: 4px; background: var(--bg);
+  font-size: 13px; font-weight: 700; line-height: 1.5; color: var(--g600);
+}
+
+/* 포함 목록 */
+.ap-incl { display: grid; gap: 8px; padding-top: 16px; border-top: 1px solid var(--bdr); }
+.ap-incl li { display: grid; grid-template-columns: 18px minmax(0, 1fr); gap: 8px; font-size: 15px; line-height: 1.6; }
+.ap-incl svg { margin-top: 3px; fill: var(--pri-line); }
+
+/* 혜택 한 줄 */
+.ap-perk {
+  display: grid; grid-template-columns: 18px minmax(0, 1fr); gap: 8px; align-items: start;
+  padding: 10px 12px; border-radius: 10px; background: var(--pri-bg);
+  font-size: 14px; font-weight: 700; line-height: 1.5; color: var(--pri-ink);
+}
+.ap-perk svg { margin-top: 2px; fill: var(--pri-line); }
+
+/* 구매·결제 버튼 */
+.ap-buy, .ap-pay {
+  width: 100%; height: 52px; border: 0; border-radius: 12px; background: var(--pri-bg);
+  font-size: 16px; font-weight: 700; line-height: 1.2; color: var(--pri-ink);
+  transition: background-color 160ms ease, transform 160ms ease;
+}
+.ap-buy:hover, .ap-pay:hover { background: var(--pri-bg-h); }
+.ap-buy:active, .ap-pay:active { transform: scale(.98); }
+.ap-buy:disabled, .ap-pay:disabled { background: var(--bg); color: var(--g600); cursor: default; transform: none; }
+.ap-ghost {
+  width: 100%; height: 52px; border-radius: 12px; border: 1.5px solid var(--bdr); background: var(--sur);
+  font-size: 16px; font-weight: 700; color: var(--g900);
+}
+.ap-ghost:disabled { color: var(--g550); cursor: default; }
+
+/* 수치 띠 */
+.ap-stats { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
+.ap-stat { display: grid; gap: 4px; align-content: start; padding: 0 16px; }
+.ap-stat + .ap-stat { border-left: 1px solid var(--bdr); }
+.ap-stat:first-child { padding-left: 0; }
+.ap-stat b { font-size: 24px; font-weight: 700; line-height: 1.2; color: var(--pri-ink); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.ap-stat span { font-size: 14px; font-weight: 700; line-height: 1.4; }
+.ap-src { font-size: 13px; line-height: 1.5; color: var(--g600); }
+
+/* 예시 글 링크 */
+.ap-links { padding-top: 4px; padding-bottom: 4px; }
+.ap-links a {
+  display: grid; grid-template-columns: minmax(0, 1fr) 16px; gap: 12px; align-items: center;
+  min-height: 52px; font-size: 15px; font-weight: 700; color: var(--g900);
+}
+.ap-links li + li a { border-top: 1px solid var(--bdr); }
+.ap-links a span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ap-links svg { fill: var(--pri-ink); }
+
+/* 예시 영상 + 추천 대상 */
+.ap-video { display: grid; gap: 20px; }
+.ap-frame { position: relative; aspect-ratio: 16 / 9; border-radius: 12px; overflow: hidden; background: var(--bg); }
+.ap-frame iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.ap-fit { display: grid; gap: 12px; }
+.ap-fit h3 { font-size: 16px; font-weight: 700; line-height: 1.4; }
+
+/* 점 불릿 목록(추천 대상·유의사항) */
+.ap-dots { display: grid; gap: 8px; }
+.ap-dots li { position: relative; padding-left: 14px; font-size: 15px; line-height: 1.6; }
+.ap-dots li::before {
+  content: ''; position: absolute; left: 2px; top: 11px; width: 4px; height: 4px;
+  border-radius: 50%; background: var(--g550);
+}
+.ap-dots li.is-key { font-weight: 700; }
+
+/* 진행 순서 */
+.ap-steps-grp { display: grid; gap: 16px; }
+.ap-steps-grp + .ap-steps-grp { padding-top: 20px; border-top: 1px solid var(--bdr); }
+.ap-steps-grp > h3, .ap-note-grp > h3 { font-size: 16px; font-weight: 700; line-height: 1.4; }
+.ap-steps { display: grid; gap: 20px; }
+.ap-steps li { display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 12px; }
+.ap-step-n {
+  display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%;
+  background: var(--pri-bg); color: var(--pri-ink); font-size: 14px; font-weight: 700;
+}
+.ap-step-t { display: grid; gap: 4px; padding-top: 2px; }
+.ap-step-t b { font-size: 15px; font-weight: 700; line-height: 1.5; }
+.ap-step-t b small { margin-left: 8px; font-size: 13px; font-weight: 700; color: var(--pri-ink); }
+.ap-step-t p { font-size: 15px; line-height: 1.6; color: var(--g600); }
+
+/* 유의사항 */
+.ap-note-grp { display: grid; gap: 12px; }
+.ap-note-grp + .ap-note-grp { margin-top: 20px; padding-top: 20px; border-top: 1px solid var(--bdr); }
+
+/* FAQ */
+.ap-faq { padding-top: 0; padding-bottom: 0; }
+.ap-faq details + details { border-top: 1px solid var(--bdr); }
+.ap-faq summary {
+  display: grid; grid-template-columns: minmax(0, 1fr) 16px; gap: 12px; align-items: center;
+  min-height: 56px; padding: 12px 0; list-style: none; cursor: pointer;
+  font-size: 16px; font-weight: 700; line-height: 1.4;
+}
+.ap-faq summary::-webkit-details-marker { display: none; }
+.ap-faq summary svg { fill: var(--g600); transition: transform 200ms var(--ease-reveal); }
+.ap-faq details[open] summary svg { transform: rotate(180deg); }
+.ap-faq details p { padding-bottom: 16px; font-size: 15px; line-height: 1.6; color: var(--g600); }
+
+/* 등장 애니메이션 (§10.8) */
+.ap-page .reveal {
+  opacity: 0; transform: translateY(12px);
+  transition: opacity 360ms var(--ease-reveal), transform 360ms var(--ease-reveal);
+}
+.ap-page .reveal.in, .no-js .ap-page .reveal { opacity: 1; transform: none; }
+@keyframes ap-fade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+/* 불러오기 실패 */
+.ap-fail { display: grid; gap: 12px; justify-items: center; text-align: center; }
+.ap-fail b { font-size: 16px; font-weight: 700; }
+.ap-fail p { font-size: 15px; color: var(--g600); }
+
+/* 컨테이너 640 이상: 카드 2열·여백 확대 */
+@container (min-width: 640px) {
+  .ap-wrap { padding-left: 8px; padding-right: 8px; }
+  .ap-head h1 { font-size: 28px; }
+  .ap-panel { gap: 40px; }
+  .ap-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ap-card, .ap-box { padding: 24px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ap-page *, .ap-sheet-wrap * {
+    animation-duration: .001ms !important; transition-duration: .001ms !important;
+  }
+  .ap-page .reveal { opacity: 1; transform: none; }
+}
