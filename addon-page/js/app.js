@@ -27,86 +27,22 @@
     setTone(state.tab);
     root.innerHTML = R.tabs(data.tabs, state.tab)
       + data.tabs.map((t) => R.panel(t, data, t.id === state.tab)).join('');
-    // 기본 탭이 아닌 패널 블록은 바로 보인다(패널 fade와 겹치지 않게, §10.8)
-    root.querySelectorAll('.ap-panel[hidden] .reveal').forEach((el) => el.classList.add('in'));
-    watchReveal();
     watchFloat();
     window.AddonMedia.init(root, { play: R.I.play, pause: R.I.pause });
-    initProof();
-    window.AddonMotion.init(root);
   }
 
   const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
   const smooth = () => (reduced() ? 'auto' : 'smooth');
 
-  // ---------- 히어로 폰 캐러셀 (§10.13 .ap-proof) ----------
-  const PROOF_MS = 3800; // 검색어 타자 + 강조 테두리를 읽을 시간(§10.14 3)
-  const PROOF_REST_MS = 6000;
-  const proofItems = (fig) => data.tabs.find((t) => t.id === fig.dataset.tab).hero.proof.items;
-
-  function setProof(fig, i) {
-    const items = proofItems(fig);
-    const n = (i + items.length) % items.length;
-    fig.dataset.i = String(n);
-    fig.querySelectorAll('.ap-phone-img').forEach((img, k) => img.classList.toggle('is-on', k === n));
-    fig.querySelectorAll('.ap-dot').forEach((d, k) => {
-      d.classList.toggle('is-on', k === n);
-      d.setAttribute('aria-current', String(k === n));
-    });
-    fig.querySelector('.ap-proof-cap').innerHTML = R.proofCap(items[n]);
-    window.AddonMotion.proof(fig, items[n]);
-  }
-
-  // 손으로 넘기면 잠시 자동 넘김을 쉰다
-  const restProof = (fig) => { fig.dataset.rest = String(Date.now() + PROOF_REST_MS); };
-  const stepProof = (fig, dir) => { setProof(fig, Number(fig.dataset.i) + dir); restProof(fig); };
-
-  function initProof() {
-    const figs = root.querySelectorAll('.ap-proof');
-    const seen = new Set();
-    if ('IntersectionObserver' in window) {
-      const io = new IntersectionObserver((ents) => {
-        ents.forEach((en) => { if (en.isIntersecting) seen.add(en.target); else seen.delete(en.target); });
-      }, { threshold: 0.3 });
-      figs.forEach((f) => io.observe(f));
-    }
-    figs.forEach((fig) => {
-      const phone = fig.querySelector('.ap-phone');
-      let x0 = null;
-      phone.addEventListener('pointerdown', (e) => { x0 = e.clientX; });
-      phone.addEventListener('pointerup', (e) => {
-        if (x0 === null) return;
-        const dx = e.clientX - x0;
-        x0 = null;
-        if (Math.abs(dx) > 40) { fig.dataset.swiped = '1'; stepProof(fig, dx < 0 ? 1 : -1); }
-      });
-      phone.addEventListener('keydown', (e) => {
-        if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
-        e.preventDefault();
-        stepProof(fig, e.key === 'ArrowRight' ? 1 : -1);
-      });
-    });
-    // 자동 넘김: 움직임 줄이기·숨은 탭·화면 밖·쉬는 중이면 멈춘다
-    if (reduced()) return;
-    setInterval(() => {
-      if (document.hidden) return;
-      figs.forEach((fig) => {
-        const visible = !fig.closest('.ap-panel').hidden && (!('IntersectionObserver' in window) || seen.has(fig));
-        if (visible && Date.now() > Number(fig.dataset.rest || 0)) setProof(fig, Number(fig.dataset.i) + 1);
-      });
-    }, PROOF_MS);
-  }
-
+  // ---------- 검색 화면 확대 (§10.16 .ap-shots → §10.5 확대 시트) ----------
   function openZoom(btn) {
-    const fig = btn.closest('.ap-proof');
-    if (fig.dataset.swiped) { delete fig.dataset.swiped; return; }
-    restProof(fig);
+    const tab = data.tabs.find((t) => t.id === btn.dataset.tab);
     state.opener = btn;
-    state.sheet = { kind: 'zoom', shot: proofItems(fig)[Number(fig.dataset.i)], paying: false };
+    state.sheet = { kind: 'zoom', shot: tab.shots.items[Number(btn.dataset.i)], paying: false };
     showSheet();
   }
 
-  // 주 CTA: 같은 탭 가격 섹션으로 이동하고 첫 카드 이름에 포커스(§10.13 .ap-cta)
+  // 주 CTA: 같은 탭 가격 섹션으로 이동하고 첫 카드 이름에 포커스(§10.16 .ap-cta)
   function toPrice(tabId, where) {
     const sec = document.getElementById('price-' + tabId);
     sec.scrollIntoView({ behavior: smooth(), block: 'start' });
@@ -115,12 +51,12 @@
     api.track('addon_to_price', { tab: tabId, from: where });
   }
 
-  // 떠 있는 CTA: 히어로·가격·마무리 중 하나라도 보이면 숨긴다(§10.13 .ap-float)
+  // 떠 있는 CTA: 머리·가격·마무리 중 하나라도 보이면 숨긴다(§10.16 .ap-float)
   function watchFloat() {
     if (!('IntersectionObserver' in window)) return;
     root.querySelectorAll('.ap-panel').forEach((panel) => {
       const fl = panel.querySelector('.ap-float');
-      const targets = panel.querySelectorAll('.ap-hero, .ap-pricing, .ap-final');
+      const targets = panel.querySelectorAll('.ap-top, .ap-pricing, .ap-final');
       const seen = new Set();
       const io = new IntersectionObserver((ents) => {
         ents.forEach((en) => { if (en.isIntersecting) seen.add(en.target); else seen.delete(en.target); });
@@ -131,18 +67,6 @@
       }, { threshold: 0 });
       targets.forEach((t) => io.observe(t));
     });
-  }
-
-  function watchReveal() {
-    const els = root.querySelectorAll('.reveal:not(.in)');
-    // 검수용 아티팩트는 썸네일·첫 화면에 다 보여야 해서 등장 효과를 끈다
-    if (window.AP_STATIC || !('IntersectionObserver' in window)) { els.forEach((el) => el.classList.add('in')); return; }
-    const io = new IntersectionObserver((ents) => {
-      ents.forEach((en) => {
-        if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); }
-      });
-    }, { threshold: 0.14 });
-    els.forEach((el) => io.observe(el));
   }
 
   function selectTab(id, focus) {
@@ -159,7 +83,7 @@
       const on = p.id === 'panel-' + id;
       p.hidden = !on;
       p.classList.toggle('is-shown', on);
-      // 새로 연 패널은 히어로가 보이는 상태라 떠 있는 CTA를 먼저 내려 둔다(관찰 콜백이 오기 전 깜빡임 방지)
+      // 새로 연 패널은 머리가 보이는 상태라 떠 있는 CTA를 먼저 내려 둔다(관찰 콜백이 오기 전 깜빡임 방지)
       if (on) p.querySelector('.ap-float').classList.remove('is-on');
     });
     api.track('addon_tab_view', { tab: id });
@@ -242,8 +166,7 @@
     if (act === 'tab') selectTab(el.dataset.tab, false);
     else if (act === 'buy') openSheet(el.dataset.product, el);
     else if (act === 'loop-toggle') window.AddonMedia.toggle(root, el.dataset.loop);
-    else if (act === 'proof-zoom') openZoom(el);
-    else if (act === 'proof-dot') { const f = el.closest('.ap-proof'); setProof(f, Number(el.dataset.i)); restProof(f); }
+    else if (act === 'shot-zoom') openZoom(el);
     else if (act === 'to-price') toPrice(el.dataset.tab, el.dataset.where);
     else if (act === 'reload') location.reload();
   });

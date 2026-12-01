@@ -1,4 +1,4 @@
-/* 부가상품 페이지 토큰. 값은 docs/design-system.md §10.1(시트·탭)과 §10.13 2)·§10.15(탭 키컬러·고급형 골드)가 정본이다.
+/* 부가상품 페이지 토큰. 값은 docs/design-system.md §10.1(시트·탭), §10.15(탭 키컬러·고급형 골드), §10.16(6판 면·글자)이 정본이다.
    hex는 이 파일 한 곳에만 둔다. */
 :root {
   /* 시트·탭·결과 화면 (§10.1) */
@@ -15,6 +15,10 @@
   --err-str: #D92B2B;
   --dim: rgba(25, 31, 40, 0.45);
   --sheet-shadow: 0 12px 40px rgba(25, 31, 40, 0.18);
+
+  /* 6판 면·글자 (§10.16 1). 구획은 연회색 단색 면, 글자는 3단 회색 */
+  --band: #F7F8FA;
+  --ink3: #646F7C;
 
   /* 상세페이지 탭 키컬러 (§10.13 2 + §10.15 1). 기본 = 블로그 민트 */
   --acc: #129F9F;
@@ -44,11 +48,6 @@
   --gold-bg: #FDF6E3;
   --gold-ink: #7A5600;
   --gold-rgb: 232, 184, 75;
-
-  --sh-card: 0 8px 24px rgba(16, 43, 43, 0.05);
-  --sh-card-h: 0 16px 38px rgba(16, 43, 43, 0.1);
-  --sh-price: 0 24px 56px rgba(0, 0, 0, 0.26);
-  --sh-phone: 0 20px 44px rgba(16, 37, 43, 0.18);
 
   /* 모션 */
   --ease-reveal: cubic-bezier(.2, .7, .2, 1);
@@ -84,15 +83,4 @@
   --on-d2: #A9C1E3;
   --prem-top: #1E4E8C;
   --prem-sub: #C9D8EE;
-}
-
-/* 다른 토큰을 참조하는 값: 탭 범위에서 다시 계산되도록 data-tone 요소에도 선언한다 */
-:root, [data-tone] {
-  --grad: linear-gradient(135deg, var(--acc) 0%, var(--acc-d) 100%);
-  --grad-gold: linear-gradient(135deg, var(--gold-l) 0%, var(--gold) 100%);
-  --dark-grad: linear-gradient(150deg, var(--dark-a) 0%, var(--dark-b) 55%, var(--dark) 100%);
-  --sh-btn: 0 10px 22px rgba(var(--acc-d-rgb), 0.24), 0 2px 6px rgba(var(--acc-d-rgb), 0.16);
-  --sh-btn-h: 0 20px 42px rgba(var(--acc-d-rgb), 0.34), 0 4px 12px rgba(var(--acc-d-rgb), 0.22);
-  --sh-gold: 0 10px 22px rgba(var(--gold-rgb), 0.34), 0 2px 6px rgba(var(--gold-rgb), 0.22);
-  --sh-gold-h: 0 20px 42px rgba(var(--gold-rgb), 0.44), 0 4px 12px rgba(var(--gold-rgb), 0.28);
 }
