@@ -558,6 +558,7 @@
       else {
         btn.disabled = false; btn.textContent = '신청서 제출하기';
         var msg = r.reason === 'duplicate_url' ? '방금 같은 지점으로 제출된 내용이 있어요. 잠시 후 다시 확인해 주세요.'
+                : r.reason === 'already_submitted' ? '이 지점은 이미 신청서가 접수됐어요. 내용을 바꾸려면 고방 담당자에게 문의해 주세요.'
                 : r.reason === 'keyword_taken' ? '입력한 키워드를 지금은 쓸 수 없어요. 다른 키워드로 바꿔 주세요.'
                 : '오류가 났어요. 잠시 후 다시 시도해 주세요.';
         alert(msg);

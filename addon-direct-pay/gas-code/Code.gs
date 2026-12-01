@@ -380,6 +380,27 @@ function isRecentDuplicate_(sheet, placeUrl) {
   return false;
 }
 
+// 결제 1번 = 신청서 1장. 대기 행(아직 안 쓴 결제)이 없는데 같은 지점번호의 직A/직B 행이 최근 30일 안에 제출됐으면
+// 이미 낸 신청서를 또 낸 것으로 본다(오보연 8483: 11.30 제출 뒤 12.01 재제출로 행·완료 내역·팀 메일이 둘씩 생김).
+// 재구매는 결제마다 대기 행이 새로 생겨 여기까지 오지 않는다. 30일은 대기 행이 없는 옛 결제·기록 실패 건의
+// 첫 제출을 막지 않으려는 안전망이다. 보류 행은 세지 않는다.
+var RESUBMIT_DAYS = 30;
+function hasRecentSubmission_(sheet, no, now) {
+  var lastRow = sheet.getLastRow();
+  if (!no || lastRow < 2) return false;
+  var first = Math.max(2, lastRow - 1999);
+  var data = sheet.getRange(first, 1, lastRow - first + 1, 14).getValues();
+  var cutoff = now.getTime() - RESUBMIT_DAYS * 24 * 60 * 60 * 1000;
+  for (var i = 0; i < data.length; i++) {
+    if (DIRECT_TYPES.indexOf(String(data[i][12] || '').trim()) < 0) continue;
+    if (String(data[i][13] || '').trim() === HOLD_STATUS) continue;
+    if (placeNo_(data[i][4]) !== no) continue;
+    var t = data[i][0] ? new Date(data[i][0]).getTime() : NaN;
+    if (!isNaN(t) && t > cutoff) return true;
+  }
+  return false;
+}
+
 function submitForm(formData) {
   var tmplType = String(formData.templateType || '').trim();
   if (DIRECT_TYPES.indexOf(tmplType) < 0) return { success: false, reason: 'invalid_type' };
@@ -400,6 +421,9 @@ function submitForm(formData) {
     // 이때 결제완료일(B)은 알림 원문의 실제 결제일시를 그대로 두고, 신청일시(A)만 제출 시각으로 바꾼다.
     // D-day(결제완료일+7일)는 예전과 같이 제출일 기준(작성 시작일)으로 갱신한다.
     var pendRow = findPendingRow_(sheet, placeNo_(formData.placeUrl));
+    if (!pendRow && hasRecentSubmission_(sheet, placeNo_(formData.placeUrl), now)) {
+      return { success: false, reason: 'already_submitted' };
+    }
     // 접수 알림톡의 #{지점명}: 대기 행 신청자 칸 "지점명(번호)"에서 번호를 뗀다(setValues가 덮어쓰기 전에 읽는다).
     var receiptBranch = pendRow ? String(sheet.getRange(pendRow, 3).getValue() || '').replace(/\(\d+\)\s*$/, '').trim() : '';
     // 신청일시, 결제완료일(=신청일: 결제는 이미 끝났고 D-day는 작성 시작일 기준), 신청자, 전화번호, 지점URL,
@@ -616,7 +640,7 @@ function registerPremium(payload) {
 //   sent       = 고급형 완료 알림톡 보냄(완료 내역 H 발송완료)
 //   basic_done = 직-일반 N열 작성완료(현황 탭 체크로 바꾼다); 기존 폼 건은 결제완료일이 있고 시트 행이 주황이면 basic_done(읽기 전용)
 // 배포 확인용 표식: 배포 뒤 틀린 토큰으로 listStatus를 불러 이 값이 응답에 오는지 보면 새 코드가 올라간 것(배포.bat이 확인한다)
-var BUILD = '2026-11-30-toss-detail';
+var BUILD = '2026-12-01-one-submit';
 function listStatus(token) {
   var props = PropertiesService.getScriptProperties();
   var saved = props.getProperty('INBOX_TOKEN');
