@@ -81,5 +81,39 @@ test('대기 행으로 첫 제출 뒤 하루 지나 또 내면 거절한다(오�
   assert.strictEqual(count(env, '완료 내역'), 2);
 });
 
+// ── 대기 행이 없는 옛 건(휴식 교대점 20897): 발송 기록(PF_)으로 대신 시작 ──
+const envPf = (props) => makeEnv({ props, sheets: {
+  '신청 내역': [APPLY_HEADER, ['[공지]']], '완료 내역': [DONE_HEADER], '설정': settings
+} });
+const pfKey = (d) => 'PF_20897_' + [d.getFullYear(), d.getMonth() + 1, d.getDate(), d.getHours(), d.getMinutes()]
+  .map((v, i) => (i ? String(v).padStart(2, '0') : String(v))).join('');
+const fillReq = { token: 'tok', no: '20897', templateType: '직A', keywords: ['교대역 고시원'], description: 'x' };
+
+test('옛 건 미리보기: 대기 행이 없어도 발송 기록으로 답하고 시트는 안 쓴다', () => {
+  const env = envPf({ PF_20897_202611061001: '2026-11-24 10:00|' });
+  const r = env.plain(env.ctx.previewFill({ token: 'tok', no: '20897' }));
+  assert.strictEqual(r.success, true);
+  assert.strictEqual(r.branch, '지점번호(20897)');
+  assert.strictEqual(count(env, '신청 내역'), 2);
+});
+
+test('옛 건 채우기: 대기 행을 만든 뒤 직A로 바꾸고 완료 내역 행을 만든다', () => {
+  const env = envPf({ PF_20897_202611061001: '2026-11-24 10:00|휴식 교대점' });
+  const r = env.plain(env.ctx.fillPending(fillReq));
+  assert.strictEqual(r.success, true);
+  const rows = env.plain(env.sheet('신청 내역').rows);
+  assert.strictEqual(rows.length, 3);
+  assert.deepStrictEqual([rows[2][2], rows[2][4], rows[2][12]], ['휴식 교대점(20897)', 'https://gobang.kr/place/20897', '직A']);
+  assert.strictEqual(count(env, '완료 내역'), 2);
+});
+
+test('옛 건이라도 5일이 안 지났거나 현황에서 지운 건은 채우지 않는다', () => {
+  const recent = envPf({ [pfKey(daysAgo(1))]: 'x|' });
+  assert.strictEqual(recent.plain(recent.ctx.fillPending(fillReq)).reason, 'not_due');
+  const hidden = envPf({ PF_20897_202611061001: 'x|', PFX_20897_202611061001: '1' });
+  assert.strictEqual(hidden.plain(hidden.ctx.fillPending(fillReq)).reason, 'stale');
+  assert.strictEqual(count(hidden, '신청 내역'), 2);
+});
+
 console.log('\n' + pass + ' passed, ' + failures.length + ' failed');
 if (failures.length) process.exit(1);

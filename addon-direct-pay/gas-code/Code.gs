@@ -309,10 +309,38 @@ function toDate_(v) {
   return isNaN(d.getTime()) ? null : d;
 }
 
+// 이 지점번호의 가장 최근 알림톡 발송 기록(PF_). 현황에서 지운 건(PFX_)은 뺀다. 없으면 null.
+function latestPf_(no) {
+  var all = PropertiesService.getScriptProperties().getProperties();
+  var best = null;
+  Object.keys(all).forEach(function (k) {
+    var m = k.match(/^PF_(\d+)_(\d{4})(\d{2})(\d{2})(\d{2})(\d{2})$/);
+    if (!m || m[1] !== String(no)) return;
+    if (all['PFX_' + m[1] + '_' + m[2] + m[3] + m[4] + m[5] + m[6]]) return;
+    var paid = new Date(+m[2], +m[3] - 1, +m[4], +m[5], +m[6]);
+    if (!best || paid.getTime() > best.paid.getTime()) {
+      best = { paid: paid, name: String(all[k]).split('|').slice(1).join('|').trim() };
+    }
+  });
+  return best;
+}
+
 // 5일이 지난 직-대기 행 정보. 못 쓰면 이유(no_row·no_date·not_due)를 준다.
-function pendingForFill_(sheet, no) {
+// 대기 행이 없는 옛 건(11.23 대기 행 도입 전 알림톡, 휴식 교대점 20897)은 발송 기록으로 대신한다:
+// 미리보기(create 없음)는 시트를 쓰지 않고 row -1로 답하고, 채우기(create)는 그 자리에서 대기 행을 만든 뒤 이어 쓴다.
+function pendingForFill_(sheet, no, create) {
   var row = findPendingRow_(sheet, String(no || ''));
-  if (!row) return { reason: 'no_row' };
+  if (!row) {
+    var pf = latestPf_(no);
+    if (!pf) return { reason: 'no_row' };
+    var pfDays = Math.floor((new Date().getTime() - pf.paid.getTime()) / (24 * 60 * 60 * 1000));
+    if (pfDays < FILL_AFTER_DAYS) return { reason: 'not_due', days: pfDays };
+    var branch = pf.name || '지점번호';
+    if (!create) return { row: -1, name: branch + '(' + no + ')', phone: '', url: placeUrlOf_(no), days: pfDays };
+    addPendingRow_(branch, String(no), pf.paid, '');
+    row = findPendingRow_(sheet, String(no));
+    if (!row) return { reason: 'no_row' };
+  }
   var r = sheet.getRange(row, 1, 1, 14).getValues()[0];
   var paid = toDate_(r[1]) || toDate_(r[0]);
   if (!paid) return { reason: 'no_date' };
@@ -353,7 +381,7 @@ function fillPending(payload) {
   var description = String(payload.description || '').trim();
   if (['직A', '직B'].indexOf(type) < 0 || !kws[0] || !description) return { success: false, reason: 'bad_request' };
   var ss = SpreadsheetApp.openById(SPREADSHEET_ID);
-  var pend = pendingForFill_(ss.getSheetByName('신청 내역'), payload.no);
+  var pend = pendingForFill_(ss.getSheetByName('신청 내역'), payload.no, true);
   if (!pend.row) return { success: false, reason: pend.reason === 'no_row' ? 'stale' : pend.reason };
   return submitForm({
     templateType: type, name: pend.name, phone: pend.phone, placeUrl: pend.url,
@@ -640,7 +668,7 @@ function registerPremium(payload) {
 //   sent       = 고급형 완료 알림톡 보냄(완료 내역 H 발송완료)
 //   basic_done = 직-일반 N열 작성완료(현황 탭 체크로 바꾼다); 기존 폼 건은 결제완료일이 있고 시트 행이 주황이면 basic_done(읽기 전용)
 // 배포 확인용 표식: 배포 뒤 틀린 토큰으로 listStatus를 불러 이 값이 응답에 오는지 보면 새 코드가 올라간 것(배포.bat이 확인한다)
-var BUILD = '2026-12-01-one-submit';
+var BUILD = '2026-12-01-old-fill';
 function listStatus(token) {
   var props = PropertiesService.getScriptProperties();
   var saved = props.getProperty('INBOX_TOKEN');
