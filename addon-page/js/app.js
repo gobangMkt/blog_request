@@ -23,6 +23,44 @@
     // 기본 탭이 아닌 패널 블록은 바로 보인다(패널 fade와 겹치지 않게, §10.8)
     root.querySelectorAll('.ap-panel[hidden] .reveal').forEach((el) => el.classList.add('in'));
     watchReveal();
+    window.AddonMedia.init(root, { play: R.I.play, pause: R.I.pause });
+    root.querySelectorAll('.ap-shots-track').forEach((t) => {
+      t.addEventListener('scroll', () => updateShotNav(t), { passive: true });
+      updateShotNav(t);
+    });
+  }
+
+  const smooth = () => (matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth');
+
+  // 갤러리 이전·다음: 양 끝에서 비활성, 2장씩 이동(§10.5 .ap-shots)
+  function updateShotNav(track) {
+    const sec = track.closest('.ap-shots');
+    const max = track.scrollWidth - track.clientWidth - 2;
+    sec.querySelector('[data-act="shots-prev"]').disabled = track.scrollLeft <= 2;
+    sec.querySelector('[data-act="shots-next"]').disabled = track.scrollLeft >= max;
+  }
+
+  function moveShots(btn, dir) {
+    const track = btn.closest('.ap-shots').querySelector('.ap-shots-track');
+    const item = track.querySelector('.ap-shot');
+    const step = (item.getBoundingClientRect().width + 12) * 2;
+    track.scrollBy({ left: dir * step, behavior: smooth() });
+  }
+
+  function openZoom(btn) {
+    const tab = data.tabs.find((t) => t.id === btn.dataset.tab);
+    state.opener = btn;
+    state.sheet = { kind: 'zoom', shot: tab.gallery.items[Number(btn.dataset.i)], paying: false };
+    showSheet();
+  }
+
+  // 마무리 링크: 카드 위로 이동하고 첫 카드 이름에 포커스(§10.5 .ap-end)
+  function toCards(tabId) {
+    const cards = document.getElementById('cards-' + tabId);
+    cards.scrollIntoView({ behavior: smooth(), block: 'start' });
+    const name = cards.querySelector('h3');
+    setTimeout(() => name.focus({ preventScroll: true }), smooth() === 'smooth' ? 450 : 0);
+    api.track('addon_to_cards', { tab: tabId });
   }
 
   function watchReveal() {
@@ -66,10 +104,7 @@
     state.opener = opener || null;
     state.sheet = { kind: 'order', productId, product, branches: [], branchId: '', loading: true, paying: false };
     api.track('addon_buy_click', { product_id: productId, tier: product.tier, tab: product.tab });
-    wrap.hidden = false;
-    document.documentElement.style.overflow = 'hidden';
-    drawSheet();
-    requestAnimationFrame(() => requestAnimationFrame(() => wrap.classList.add('is-open')));
+    showSheet();
 
     const branches = await api.getMyBranches();
     if (!state.sheet || state.sheet.productId !== productId) return;
@@ -80,6 +115,14 @@
       branchId: branches.length === 1 ? branches[0].id : '',
     });
     drawSheet();
+  }
+
+  function showSheet() {
+    wrap.hidden = false;
+    wrap.classList.remove('is-closing');
+    document.documentElement.style.overflow = 'hidden';
+    drawSheet();
+    requestAnimationFrame(() => requestAnimationFrame(() => wrap.classList.add('is-open')));
   }
 
   function closeSheet() {
@@ -124,6 +167,11 @@
     const act = el.dataset.act;
     if (act === 'tab') selectTab(el.dataset.tab, false);
     else if (act === 'buy') openSheet(el.dataset.product, el);
+    else if (act === 'loop-toggle') window.AddonMedia.toggle(root, el.dataset.loop);
+    else if (act === 'shot-zoom') openZoom(el);
+    else if (act === 'shots-prev') moveShots(el, -1);
+    else if (act === 'shots-next') moveShots(el, 1);
+    else if (act === 'to-cards') toCards(el.dataset.tab);
     else if (act === 'reload') location.reload();
   });
 

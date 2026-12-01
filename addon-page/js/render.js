@@ -15,6 +15,12 @@
     chev: '<svg width="16" height="16" viewBox="0 0 20 20" aria-hidden="true"><path d="m10 13.4-5.7-5.7 1.4-1.4 4.3 4.3 4.3-4.3 1.4 1.4z"/></svg>',
     bigCheck: '<svg width="24" height="24" viewBox="0 0 20 20" aria-hidden="true"><path d="M8 15.2 3.2 10.4l1.5-1.5L8 12.2l7.3-7.3 1.5 1.5z"/></svg>',
     bang: '<svg width="24" height="24" viewBox="0 0 20 20" aria-hidden="true"><path d="M9 3h2v9H9zM9 14.5h2v2.5H9z"/></svg>',
+    zoom: '<svg width="16" height="16" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.5 2a6.5 6.5 0 0 1 5.2 10.4l4 4-1.4 1.4-4-4A6.5 6.5 0 1 1 8.5 2Zm0 2a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9Zm-1 1.5h2v2h2v2h-2v2h-2v-2h-2v-2h2z"/></svg>',
+    prev: '<svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="m12.3 15.7-5.7-5.7 5.7-5.7 1.4 1.4-4.3 4.3 4.3 4.3z"/></svg>',
+    next: '<svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="m7.7 15.7-1.4-1.4 4.3-4.3-4.3-4.3 1.4-1.4 5.7 5.7z"/></svg>',
+    up: '<svg width="16" height="16" viewBox="0 0 20 20" aria-hidden="true"><path d="m10 6.6 5.7 5.7-1.4 1.4-4.3-4.3-4.3 4.3-1.4-1.4z"/></svg>',
+    pause: '<svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 4h3.5v12H5zM11.5 4H15v12h-3.5z"/></svg>',
+    play: '<svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M6 3.5v13L16.5 10z"/></svg>',
     store: '<svg width="24" height="24" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 3h14l1 4.5c0 1.3-.9 2.3-2.2 2.4V17H4.2V9.9C2.9 9.8 2 8.8 2 7.5zm2.2 7v5h3.3v-3.5h3V15h3.3v-5c-.6-.1-1.1-.4-1.5-.8-.5.5-1.2.8-2 .8s-1.5-.3-2-.8c-.5.5-1.2.8-2 .8-.8 0-1.4-.3-2-.8-.3.4-.8.7-1.1.8z"/></svg>',
   };
 
@@ -46,16 +52,52 @@
     const incl = p.includes.map((t) => `<li>${I.check}<span>${esc(t)}</span></li>`).join('');
     const perk = p.perk ? `<p class="ap-perk">${I.checkCircle}<span>${esc(p.perk)}</span></p>` : '';
     return `<article class="ap-card${p.tier === 'premium' ? ' is-premium' : ''}" aria-labelledby="name-${id}">`
-      + `<div class="ap-card-top"><h3 id="name-${id}">${esc(p.name)}</h3>${price(p, vatLabel)}`
+      + `<div class="ap-card-top">${loop(id, p)}<h3 id="name-${id}" tabindex="-1">${esc(p.name)}</h3>${price(p, vatLabel)}`
       + `<p class="ap-line">${esc(p.line)}</p><ul class="ap-incl">${incl}</ul>${perk}</div>`
       + `<button type="button" class="ap-buy" data-act="buy" data-product="${id}"`
       + ` aria-label="${esc(p.fullName)} 구매하기">구매하기</button></article>`;
   }
 
+  // 영상 루프 미리보기(§10.5 .ap-loop). autoplay 없음: 재생은 media.js가 정한다
+  function loop(id, p) {
+    if (!p.media) return '';
+    const m = p.media;
+    return `<div class="ap-loop"><div class="ap-frame"><video class="ap-loop-v" data-loop="${id}" muted loop playsinline`
+      + ` preload="none" disablepictureinpicture poster="${esc(m.poster)}" src="${esc(m.src)}" aria-label="${esc(m.caption)}"></video></div>`
+      + `<div class="ap-loop-bar"><span>${esc(m.caption)}</span>`
+      + `<button type="button" class="ap-loop-tg" data-act="loop-toggle" data-loop="${id}" aria-label="예시 영상 재생">${I.play}</button></div></div>`;
+  }
+
+  function hook(tab) {
+    if (!tab.hook) return '';
+    return `<div class="ap-hook"><p class="ap-hook-q">${esc(tab.hook.q)}</p>`
+      + `${tab.hook.a ? `<p class="ap-hook-a">${esc(tab.hook.a)}</p>` : ''}</div>`;
+  }
+
+  function gallery(tab) {
+    if (!tab.gallery) return '';
+    const g = tab.gallery;
+    const items = g.items.map((it, i) => `<button type="button" class="ap-shot" data-act="shot-zoom" data-tab="${tab.id}" data-i="${i}"`
+      + ` aria-label="${esc(it.query)} 검색 화면 크게 보기"><img src="${esc(it.img)}" width="603" height="1024" loading="lazy" decoding="async"`
+      + ` alt="네이버 모바일에서 &quot;${esc(it.query)}&quot;를 검색한 결과 화면. 고방 공식 블로그 글이 올라와 있어요.">`
+      + `<span class="ap-shot-cap"><span>${esc(it.query)}</span>${I.zoom}</span></button>`).join('');
+    return `<section class="ap-sec ap-shots reveal" aria-label="${esc(g.title)}"><div class="ap-shots-head"><h2>${esc(g.title)}</h2>`
+      + `<div class="ap-shots-navs"><button type="button" class="ap-shots-nav" data-act="shots-prev" aria-label="이전 검색 화면" disabled>${I.prev}</button>`
+      + `<button type="button" class="ap-shots-nav" data-act="shots-next" aria-label="다음 검색 화면">${I.next}</button></div></div>`
+      + `<div class="ap-shots-track">${items}</div><p class="ap-src">${esc(g.note)}</p></section>`;
+  }
+
+  function end(tab) {
+    if (!tab.closing) return '';
+    return `<div class="ap-end">${tab.closing.text ? `<p>${esc(tab.closing.text)}</p>` : ''}`
+      + `<button type="button" class="ap-end-link" data-act="to-cards" data-tab="${tab.id}">${esc(tab.closing.link)}${I.up}</button></div>`;
+  }
+
   function stats(tab) {
     if (!tab.stats) return '';
     const cells = tab.stats.map((s) => `<div class="ap-stat"><b>${esc(s.value)}</b><span>${esc(s.label)}</span></div>`).join('');
-    return `<section class="ap-sec reveal" aria-label="고방 블로그 수치"><div class="ap-box ap-sec">`
+    const title = tab.statsTitle ? `<h2>${esc(tab.statsTitle)}</h2>` : '';
+    return `<section class="ap-sec reveal" aria-label="고방 블로그 수치">${title}<div class="ap-box ap-sec">`
       + `<div class="ap-stats">${cells}</div><p class="ap-src">${esc(tab.statsNote)}</p></div></section>`;
   }
 
@@ -107,11 +149,10 @@
   }
 
   function panel(tab, data, shown) {
-    const intro = tab.intro ? `<div class="ap-intro">${tab.intro.map((t) => `<p>${esc(t)}</p>`).join('')}</div>` : '';
     const cards = tab.products.map((id) => card(id, data.products[id], data.vatLabel)).join('');
     return `<section class="ap-panel" role="tabpanel" id="panel-${tab.id}" aria-labelledby="tab-${tab.id}"${shown ? '' : ' hidden'}>`
-      + `<div class="ap-sec">${intro}<div class="ap-cards">${cards}</div></div>`
-      + stats(tab) + links(tab) + video(tab) + steps(tab) + notes(tab) + faq(tab) + '</section>';
+      + `<div class="ap-sec ap-top">${hook(tab)}<div class="ap-cards" id="cards-${tab.id}">${cards}</div></div>`
+      + stats(tab) + gallery(tab) + links(tab) + video(tab) + steps(tab) + notes(tab) + faq(tab) + end(tab) + '</section>';
   }
 
   function loadFail() {
@@ -182,10 +223,20 @@
       + `<div class="ap-btns"><button type="button" class="ap-ghost" data-act="sheet-close">${esc(s.close)}</button></div>`;
   }
 
+  // 검색 화면 확대(§10.5 .ap-zoom). 주문 시트와 같은 그릇, 잠그지 않는다
+  function sheetZoom(v) {
+    const it = v.shot;
+    return `<h2 id="ap-sheet-title" tabindex="-1">${esc(it.query)}</h2>`
+      + `<p class="ap-zoom-sub">네이버 모바일 검색 · ${esc(it.caption)}</p>`
+      + `<img class="ap-zoom-img" src="${esc(it.img)}" width="603" height="1024"`
+      + ` alt="네이버 모바일에서 &quot;${esc(it.query)}&quot;를 검색한 결과 화면. 고방 공식 블로그 글이 올라와 있어요.">`
+      + `<div class="ap-btns"><button type="button" class="ap-ghost" data-act="sheet-close">닫기</button></div>`;
+  }
+
   function sheet(v, data) {
-    const map = { order: sheetOrder, done: sheetDone, fail: sheetFail, empty: sheetEmpty };
+    const map = { order: sheetOrder, done: sheetDone, fail: sheetFail, empty: sheetEmpty, zoom: sheetZoom };
     return map[v.kind](v, data);
   }
 
-  window.AddonRender = { head, tabs, panel, loadFail, sheet };
+  window.AddonRender = { head, tabs, panel, loadFail, sheet, I };
 })();

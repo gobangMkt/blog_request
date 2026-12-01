@@ -11,37 +11,26 @@ window.ADDON_DATA = {
     {
       id: 'blog',
       label: '블로그',
-      // 카드 위 훅: 실제 검색 화면 1장(위쪽만 잘라 보여 준다)
+      // 훅(§10.5 .ap-hook): 문제 줄 + 근거 줄. 근거 숫자는 수치 띠에 있는 것만
       hook: {
-        image: 'assets/blog/mockup-1.webp',
-        width: 603,
-        height: 1024,
-        alt: "네이버에서 '강남 고시원'을 검색한 블로그 결과. 고방 공식 블로그 글이 위쪽에 보임",
-        caption: "'강남 고시원' 검색 결과 · 고방 블로그 글",
-      },
-      // 카드 바로 아래 한 줄
-      after: ['발행은 대기 순서대로, 구매 후 약 1~2달 사이예요.'],
-      gallery: {
-        title: '이런 검색어에서 고방 글이 보였어요',
-        sub: '고급형은 이렇게 검색될 키워드를 1~3개 직접 정해요.',
-        note: '검색 결과는 시점마다 달라요. 내 글의 순위를 약속하는 화면은 아니에요.',
-        items: [
-          { img: 'assets/blog/mockup-8.webp', query: '신림역 고시원', caption: '집1972 신림점 · 2025.04.05 · 고방 글 3건 연속' },
-          { img: 'assets/blog/mockup-0.webp', query: '노량진 고시원', caption: '스테이몽쉘 노량진점 · 인기글 맨 위' },
-          { img: 'assets/blog/mockup-5.webp', query: '신길 고시원', caption: '위너하우스 신길역점 · 2026.05.17' },
-          { img: 'assets/blog/mockup-7.webp', query: '대방 고시원', caption: '레지던스 나우 · 2024.10.16' },
-          { img: 'assets/blog/mockup-2.webp', query: '노량진역 고시원', caption: '모먼트리 스테이 · 2025.09.11' },
-          { img: 'assets/blog/mockup-6.webp', query: '양재역 고시원', caption: '스테이아올 양재점 · 2026.01.19 · 두 번째 글' },
-          { img: 'assets/blog/mockup-4.webp', query: '목동 고시원', caption: '스테이 업 목동 · 2026.06.23 · 두 번째 글' },
-        ],
+        q: "방 구하는 사람은 네이버에 '동네 + 고시원'을 검색해요.",
+        a: '월 방문 17~18만 고방 블로그에 올려요.',
       },
       statsTitle: '이 블로그에 올라가요',
-      home: {
-        image: 'assets/blog/gobang-blog-home.webp',
-        width: 1200,
-        height: 1150,
-        alt: '고방 공식 네이버 블로그 홈 화면',
-        caption: '고방 공식 네이버 블로그 홈이에요.',
+      gallery: {
+        title: '이런 검색어에서 고방 글이 보였어요',
+        note: '검색 결과는 시점마다 달라요. 내 글의 순위를 약속하는 건 아니에요.',
+        // 고방 글이 첫 결과에 보이는 캡처를 앞에, 두 번째인 것을 뒤에. mockup-3은 고방 글인지 안 보여 뺀다(§10.5)
+        items: [
+          { img: 'assets/blog/mockup-0.webp', query: '노량진 고시원', caption: '스테이몽쉘 노량진점 · 인기글 맨 위' },
+          { img: 'assets/blog/mockup-1.webp', query: '강남 고시원', caption: '고방 공식 블로그 글' },
+          { img: 'assets/blog/mockup-2.webp', query: '노량진역 고시원', caption: '모먼트리 스테이 · 2025.09.11 게시' },
+          { img: 'assets/blog/mockup-5.webp', query: '신길 고시원', caption: '위너하우스 신길역점 · 2026.05.17 게시' },
+          { img: 'assets/blog/mockup-7.webp', query: '대방 고시원', caption: '레지던스 나우 · 2024.10.16 게시' },
+          { img: 'assets/blog/mockup-8.webp', query: '신림역 고시원', caption: '집1972 신림점 · 2025.04.05 게시 · 고방 글 3건 연속' },
+          { img: 'assets/blog/mockup-6.webp', query: '양재역 고시원', caption: '스테이아올 양재점 · 2026.01.19 게시 · 두 번째 글' },
+          { img: 'assets/blog/mockup-4.webp', query: '목동 고시원', caption: '스테이 업 목동 · 2026.06.23 게시 · 두 번째 글' },
+        ],
       },
       stats: [
         { value: '17~18만', label: '월 방문 · 고방 공식 블로그' },
@@ -93,12 +82,15 @@ window.ADDON_DATA = {
           a: '상위 노출은 보장하지 않아요. 고급형은 키워드를 정할 수 있지만 순위는 네이버가 정해요.',
         },
       ],
-      closing: { text: '고방 공식 블로그에 내 지점 글 1건. 지점별로 구매해요.', btn: '블로그 상품 고르기' },
+      closing: { text: '지점마다 1건씩 구매해요.', link: '상품 다시 보기' },
     },
     {
       id: 'video',
       label: '영상',
-      intro: ['방 사진만으론 분위기가 잘 안 전해져요.', '지점을 처음부터 끝까지 보여주는 영상이 있어요.'],
+      hook: {
+        q: '방 사진만으론 분위기가 잘 안 전해져요.',
+        a: '지점을 처음부터 끝까지 영상으로 보여줘요.',
+      },
       example: {
         label: '빌리투어 영상 전체 보기',
         youtubeId: 'fE1iJnV3DLE',
@@ -161,7 +153,7 @@ window.ADDON_DATA = {
           a: '빌리투어 유튜브 채널에 영구 게시돼요. 고방 지점에는 영상 마크와 함께 노출돼요.',
         },
       ],
-      closing: { text: '지점을 처음부터 끝까지 보여주는 영상 1편. 지점별로 구매해요.', btn: '영상 상품 고르기' },
+      closing: { text: '지점마다 1편씩 구매해요.', link: '상품 다시 보기' },
     },
   ],
 
@@ -192,7 +184,7 @@ window.ADDON_DATA = {
       price: 150000,
       listPrice: 200000,
       discountLabel: '25% 할인',
-      line: '위 검색어처럼, 내 지점이 검색될 키워드를 직접 정하는 포스팅이에요.',
+      line: '내 지점이 검색될 키워드를 직접 정하는 포스팅이에요.',
       includes: [
         '고방 공식 블로그 스페셜 포스팅 1건',
         '검색 키워드 1~3개를 사장님이 직접 지정',
@@ -215,7 +207,7 @@ window.ADDON_DATA = {
       listPrice: null,
       discountLabel: '',
       line: '촬영 없이, 올려 둔 지점 사진으로 소개 영상을 만들어요.',
-      media: { src: 'assets/video/billy-basic.mp4', poster: 'assets/video/billy-basic.webp', caption: '예시 영상 · 소리 없이 재생돼요' },
+      media: { src: 'assets/video/billy_basic.mp4', poster: 'assets/video/billy_basic-poster.webp', caption: '예시 영상 · 다른 지점 사진으로 만든 견본' },
       includes: [
         '지점 사진 약 18장으로 만드는 가로 약 1분 30초 영상',
         '외관, 복도, 주방, 방, 화장실 순서',
@@ -236,7 +228,7 @@ window.ADDON_DATA = {
       listPrice: 450000,
       discountLabel: '',
       line: '촬영 감독이 지점에 직접 와서 찍고 편집하는 영상이에요.',
-      media: { src: 'assets/video/billy-premium.mp4', poster: 'assets/video/billy-premium.webp', caption: '빌리투어 예시 · 소리 없이 재생돼요' },
+      media: { src: 'assets/video/billy_premium.mp4', poster: 'assets/video/billy_premium-poster.webp', caption: '예시 영상 · 다른 지점 빌리투어 견본' },
       includes: [
         '촬영 감독 직접 방문 촬영·편집, 프리미엄 공간 맞춤 템플릿',
         '성우 나레이션, 자막, 공간 중심 썸네일',

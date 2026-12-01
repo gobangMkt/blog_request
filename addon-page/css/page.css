@@ -39,13 +39,17 @@
 }
 
 /* 탭 패널 */
-.ap-panel { display: grid; gap: 32px; }
+.ap-panel { display: grid; grid-template-columns: minmax(0, 1fr); gap: 32px; }
 .ap-panel[hidden] { display: none; }
 .ap-panel.is-shown { animation: ap-fade 220ms var(--ease-reveal); }
-.ap-sec { display: grid; gap: 16px; }
+.ap-sec { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
 .ap-sec > h2 { font-size: 20px; font-weight: 700; line-height: 1.35; }
 .ap-box { background: var(--sur); border: 1px solid var(--bdr); border-radius: 16px; padding: 20px; }
-.ap-intro { display: grid; gap: 4px; font-size: 15px; line-height: 1.6; color: var(--g600); }
+
+/* 훅 (§10.5 .ap-hook): 바닥 위 글 두 줄, 카드 묶음 위 16 */
+.ap-hook { display: grid; gap: 4px; }
+.ap-hook-q { font-size: 18px; font-weight: 700; line-height: 1.4; color: var(--g900); }
+.ap-hook-a { font-size: 15px; line-height: 1.6; color: var(--g600); }
 
 /* 상품 카드 */
 .ap-cards { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
@@ -100,6 +104,18 @@
 }
 .ap-ghost:disabled { color: var(--g550); cursor: default; }
 
+/* 영상 루프 미리보기 (§10.5 .ap-loop) */
+.ap-loop { display: grid; }
+.ap-loop video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.ap-loop-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 44px; }
+.ap-loop-bar span { font-size: 13px; line-height: 1.5; color: var(--g600); }
+.ap-loop-tg {
+  flex: none; display: grid; place-items: center; width: 44px; height: 44px; margin-right: -12px;
+  border: 0; border-radius: 12px; background: transparent;
+}
+.ap-loop-tg svg { fill: var(--g600); }
+.ap-loop-tg[hidden] { display: none; }
+
 /* 수치 띠 */
 .ap-stats { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
 .ap-stat { display: grid; gap: 4px; align-content: start; padding: 0 16px; }
@@ -108,6 +124,35 @@
 .ap-stat b { font-size: 24px; font-weight: 700; line-height: 1.2; color: var(--pri-ink); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .ap-stat span { font-size: 14px; font-weight: 700; line-height: 1.4; }
 .ap-src { font-size: 13px; line-height: 1.5; color: var(--g600); }
+
+/* 검색 노출 갤러리 (§10.5 .ap-shots): 트랙만 가로 스크롤, 문서는 넘치지 않는다 */
+.ap-shots { min-width: 0; }
+.ap-shots-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.ap-shots-head h2 { font-size: 20px; font-weight: 700; line-height: 1.35; }
+.ap-shots-navs { display: none; gap: 8px; }
+.ap-shots-nav {
+  display: grid; place-items: center; width: 44px; height: 44px; border-radius: 12px;
+  border: 1.5px solid var(--bdr); background: var(--sur);
+}
+.ap-shots-nav svg { fill: var(--g900); }
+.ap-shots-nav:disabled { cursor: default; }
+.ap-shots-nav:disabled svg { fill: var(--bdr); }
+.ap-shots-track {
+  display: flex; gap: 12px; min-width: 0; overflow-x: auto; scroll-snap-type: x mandatory;
+  overscroll-behavior-x: contain; scrollbar-width: none; padding-bottom: 4px;
+}
+.ap-shots-track::-webkit-scrollbar { display: none; }
+.ap-shot {
+  flex: 0 0 72%; display: grid; gap: 8px; padding: 0; border: 0; background: none; text-align: left;
+  scroll-snap-align: start;
+}
+.ap-shot img {
+  display: block; width: 100%; height: auto; aspect-ratio: 603 / 1024; border-radius: 12px;
+  border: 1px solid var(--bdr); background: var(--bg);
+}
+.ap-shot-cap { display: grid; grid-template-columns: minmax(0, 1fr) 16px; gap: 8px; align-items: center; }
+.ap-shot-cap span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; font-weight: 700; color: var(--g900); }
+.ap-shot-cap svg { fill: var(--g600); }
 
 /* 예시 글 링크 */
 .ap-links { padding-top: 4px; padding-bottom: 4px; }
@@ -167,6 +212,18 @@
 .ap-faq details[open] summary svg { transform: rotate(180deg); }
 .ap-faq details p { padding-bottom: 16px; font-size: 15px; line-height: 1.6; color: var(--g600); }
 
+/* 마무리 링크 (§10.5 .ap-end) */
+.ap-end { display: grid; justify-items: start; gap: 4px; }
+.ap-end p { font-size: 15px; line-height: 1.6; color: var(--g600); }
+.ap-end-link {
+  display: inline-flex; align-items: center; gap: 4px; min-height: 52px; padding: 0;
+  border: 0; background: none; font-size: 15px; font-weight: 700; color: var(--pri-ink);
+}
+.ap-end-link svg { fill: var(--pri-ink); }
+.ap-cards { scroll-margin-top: 16px; }
+.ap-card h3:focus { outline: none; }
+.ap-card h3:focus-visible { outline: 2px solid var(--pri-ink); outline-offset: 2px; }
+
 /* 등장 애니메이션 (§10.8) */
 .ap-page .reveal {
   opacity: 0; transform: translateY(12px);
@@ -186,6 +243,11 @@
   .ap-head h1 { font-size: 28px; }
   .ap-panel { gap: 40px; }
   .ap-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ap-shots-track { scrollbar-width: thin; }
+  .ap-shots-track::-webkit-scrollbar { display: block; height: 6px; }
+  .ap-shots-track::-webkit-scrollbar-thumb { background: var(--bdr); border-radius: 3px; }
+  .ap-shot { flex-basis: 240px; }
+  .ap-shots-navs { display: flex; }
   .ap-card, .ap-box { padding: 24px; }
 }
 

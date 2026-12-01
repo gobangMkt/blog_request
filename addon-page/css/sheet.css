@@ -79,6 +79,13 @@
 .ap-quick svg { fill: var(--pri-ink); }
 .ap-result + .ap-btns { margin-top: 4px; }
 
+/* 검색 화면 확대 (§10.5 .ap-zoom) */
+.ap-zoom-sub { margin-top: -12px; font-size: 13px; line-height: 1.5; color: var(--g600); }
+.ap-zoom-img {
+  display: block; width: 100%; height: auto; aspect-ratio: 603 / 1024;
+  border-radius: 12px; border: 1px solid var(--bdr); background: var(--bg);
+}
+
 @media (min-width: 641px) {
   .ap-sheet-wrap { align-items: center; padding: 24px; }
   .ap-sheet {
