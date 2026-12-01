@@ -84,6 +84,35 @@ test('completePremium: URL도 다르고 사람도 다르면 stale(다른 건에 
   assert.deepStrictEqual(r, { success: false, reason: 'stale' });
 });
 
+// 시트에 번호가 없는 건(5일 지나 대신 시작·옛 건): 팝업에서 받은 번호로 시트를 채운 뒤 보낸다
+function noPhoneRows() {
+  const req = premRow(''); req[4] = 'https://gobang.kr/place/20897'; req[2] = '휴식 교대점(20897)';
+  const done = doneRow(false); done[1] = '휴식 교대점(20897)'; done[2] = ''; done[3] = 'https://gobang.kr/place/20897';
+  return [req, done];
+}
+test('completePremium: 시트에 번호가 없고 팝업 번호도 없으면 no_phone, 보내지 않는다', () => {
+  const [req, done] = noPhoneRows();
+  const env = env3([req], [done]);
+  env.ctx.sendAlimtalk = () => { throw new Error('보내면 안 됨'); };
+  const r = env.plain(env.ctx.completePremium({ token: 'tok', reqRow: 3, doneRow: 2, keyword: 'k',
+    blogUrl: 'https://blog.naver.com/x/2', paidAt: '2026-11-18 09:56' }));
+  assert.strictEqual(r.status, 'no_phone');
+  assert.strictEqual(env.plain(env.sheet('완료 내역').rows)[1][2], '');
+});
+
+test('completePremium: 팝업에서 받은 번호를 완료 내역 C·신청 내역 D에 적고 그 번호로 보낸다', () => {
+  const [req, done] = noPhoneRows();
+  const env = env3([req], [done]);
+  let to = null;
+  env.ctx.sendAlimtalk = (t) => { to = t; return { ok: true }; };
+  const r = env.plain(env.ctx.completePremium({ token: 'tok', reqRow: 3, doneRow: 2, keyword: '교대역 고시원',
+    blogUrl: 'https://blog.naver.com/x/2', paidAt: '2026-11-18 09:56', phone: '01012345678' }));
+  assert.strictEqual(r.status, 'sent');
+  assert.strictEqual(to, '01012345678');
+  assert.strictEqual(env.plain(env.sheet('완료 내역').rows)[1][2], '010-1234-5678');
+  assert.strictEqual(env.plain(env.sheet('신청 내역').rows)[2][3], '010-1234-5678');
+});
+
 // ── 1. 전화번호 ──
 test('addPendingRow_: 번호 없이 되살린 대기 행이 있으면 새 행 대신 그 행 D열에 번호를 채운다', () => {
   const pend = appRow('직-대기', kstDate(2026, 11, 18, 9, 56), NAME, 'https://gobang.kr/place/20973', '신청완료', 150000);

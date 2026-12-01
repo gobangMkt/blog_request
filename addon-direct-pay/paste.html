@@ -660,6 +660,10 @@
       <label for="cUrl">블로그 글 주소</label>
       <input id="cUrl" type="url" autocomplete="off" placeholder="https://blog.naver.com/...">
     </div>
+    <div class="fld" id="cPhoneFld" hidden>
+      <label for="cPhone">사장님 번호 (시트에 없어서 받아요)</label>
+      <input id="cPhone" type="tel" inputmode="numeric" autocomplete="off" placeholder="010-0000-0000">
+    </div>
     <p class="err" id="cErr" hidden></p>
     <div class="btns">
       <button class="no" id="cNo" type="button">취소</button>
@@ -1570,17 +1574,20 @@
 
   // ── 고급형 완료 알림 팝업: 되돌릴 수 없는 외부 발송이라 보내기 전 값 확인 + 기본 포커스는 입력 칸 ──
   var C_MSG = {
-    no_phone: '완료 내역에 사장님 번호가 없어요. 시트에서 번호를 넣어 주세요.',
+    no_phone: '사장님 번호를 확인해 주세요.',
     send_failed: '알림톡 발송에 실패했어요. 다시 눌러 주세요.',
     bad_url: '블로그 주소를 확인해 주세요.',
     bad_keyword: '장악 키워드를 확인해 주세요.',
     bad_request: '시트 행을 찾지 못했어요. 새로고침 뒤 다시 해 주세요.'
   };
   function completeBox(it) {
-    var kw = $('cKw'), url = $('cUrl'), yes = $('cYes'), cErr = $('cErr');
+    var kw = $('cKw'), url = $('cUrl'), yes = $('cYes'), cErr = $('cErr'), ph = $('cPhone');
+    // 시트에 번호가 없는 건(대신 시작·옛 건)은 이 팝업에서 번호를 받는다. 서버가 시트에 적은 뒤 보낸다
+    var needPhone = !it.tail;
+    $('cPhoneFld').hidden = !needPhone; ph.value = '';
     $('cTitle').textContent = it.label + ' 완료 알림을 보낼까요?';
     var info = $('cInfo'); info.innerHTML = '';
-    ['받는 분: 사장님' + (it.tail ? ' (번호 끝 ' + it.tail + ')' : ''), '완료일은 오늘로 적혀요. 보낸 뒤엔 되돌릴 수 없어요.'].forEach(function (l) {
+    ['받는 분: 사장님' + (it.tail ? ' (번호 끝 ' + it.tail + ')' : ' (번호는 아래에 넣기)'), '완료일은 오늘로 적혀요. 보낸 뒤엔 되돌릴 수 없어요.'].forEach(function (l) {
       var li = document.createElement('li'); li.textContent = l; info.appendChild(li);
     });
     var list = $('cKwList'); list.innerHTML = '';
@@ -1588,19 +1595,22 @@
     kw.value = it.kw || (it.kws && it.kws[0]) || '';
     url.value = it.blog || '';
     cErr.hidden = true;
-    function valid() { return !!kw.value.trim() && /^https?:\/\/\S+$/.test(url.value.trim()); }
+    function phoneOk() { return !needPhone || /^01[016789]\d{7,8}$/.test(ph.value.replace(/\D/g, '')); }
+    function urlOk() { return /^https?:\/\/\S+$/.test(url.value.trim()); }
+    function valid() { return !!kw.value.trim() && urlOk() && phoneOk(); }
     function sync() {
       yes.disabled = !valid();
-      yes.textContent = !kw.value.trim() ? '장악 키워드를 넣어 주세요' : !valid() ? '블로그 주소를 넣어 주세요' : '알림톡 보내기';
+      yes.textContent = !kw.value.trim() ? '장악 키워드를 넣어 주세요' : !urlOk() ? '블로그 주소를 넣어 주세요'
+        : !phoneOk() ? '사장님 번호를 넣어 주세요' : '알림톡 보내기';
     }
-    kw.oninput = url.oninput = sync; sync();
+    kw.oninput = url.oninput = ph.oninput = sync; sync();
     $('cModal').hidden = false; (url.value ? $('cNo') : url).focus();
     function close() { $('cModal').hidden = true; yes.onclick = $('cNo').onclick = null; document.onkeydown = null; }
     $('cNo').onclick = close;
     document.onkeydown = function (e) { if (e.key === 'Escape') close(); };
     yes.onclick = function () {
       yes.disabled = true; yes.textContent = '보내는 중이에요'; cErr.hidden = true;
-      post({ action: 'completePremium', reqRow: it.reqRow, doneRow: it.doneRow, paidAt: it.paidAt, keyword: kw.value.trim(), blogUrl: url.value.trim() })
+      post({ action: 'completePremium', reqRow: it.reqRow, doneRow: it.doneRow, paidAt: it.paidAt, keyword: kw.value.trim(), blogUrl: url.value.trim(), phone: needPhone ? ph.value.replace(/\D/g, '') : '' })
         .then(function (d) {
           if (d.reason === 'unauthorized') { close(); showGate('접근 코드가 바뀌었어요. 다시 입력해 주세요.'); return; }
           if (d.reason === 'stale') { close(); loadStatus('시트가 바뀌어서 다시 불러왔어요. 다시 체크해 주세요.'); return; }

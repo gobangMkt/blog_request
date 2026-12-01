@@ -668,7 +668,7 @@ function registerPremium(payload) {
 //   sent       = 고급형 완료 알림톡 보냄(완료 내역 H 발송완료)
 //   basic_done = 직-일반 N열 작성완료(현황 탭 체크로 바꾼다); 기존 폼 건은 결제완료일이 있고 시트 행이 주황이면 basic_done(읽기 전용)
 // 배포 확인용 표식: 배포 뒤 틀린 토큰으로 listStatus를 불러 이 값이 응답에 오는지 보면 새 코드가 올라간 것(배포.bat이 확인한다)
-var BUILD = '2026-12-01-old-fill';
+var BUILD = '2026-12-01-phone-in-popup';
 function listStatus(token) {
   var props = PropertiesService.getScriptProperties();
   var saved = props.getProperty('INBOX_TOKEN');
@@ -1074,7 +1074,15 @@ function completePremium(payload) {
     }
     if (String(d[7] || '').trim() === '발송완료' || d[8]) return { success: true, status: 'already_sent' };
     var phone = String(d[2] || '').replace(/\D/g, '');
-    if (!/^01[016789]\d{7,8}$/.test(phone)) return { success: true, status: 'no_phone' };
+    // 시트에 번호가 없으면(5일 지나 담당자가 대신 시작한 건 · 대기 행 없던 옛 건) 팝업에서 받은 번호를 완료 내역 C열에 먼저 적고,
+    // 신청 내역 D열이 비었으면 거기도 같은 번호를 넣는다(그래야 다음 대조·완료 알림이 같은 번호를 쓴다).
+    if (!/^01[016789]\d{7,8}$/.test(phone)) {
+      var given = String(payload.phone || '').replace(/\D/g, '');
+      if (!/^01[016789]\d{7,8}$/.test(given)) return { success: true, status: 'no_phone' };
+      phone = given;
+      doneSheet.getRange(doneRow, 3).setValue(fmtPhone_(phone));
+      if (!String(v[3] || '').trim()) req.getRange(reqRow, 4).setValue(fmtPhone_(phone));
+    }
     // 알림톡의 지점 링크는 완료 내역 URL(담당자가 고방 주소로 고친 값)을 먼저 쓴다
     var linkUrl = String(d[3] || '').trim() || url;
 
