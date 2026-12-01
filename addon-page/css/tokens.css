@@ -1,4 +1,4 @@
-/* 부가상품 페이지 토큰. 값은 docs/design-system.md §10.1(시트·탭)과 §10.13 2)(상세페이지 3판)가 정본이다.
+/* 부가상품 페이지 토큰. 값은 docs/design-system.md §10.1(시트·탭)과 §10.13 2)·§10.15(탭 키컬러·고급형 골드)가 정본이다.
    hex는 이 파일 한 곳에만 둔다. */
 :root {
   /* 시트·탭·결과 화면 (§10.1) */
@@ -16,27 +16,38 @@
   --dim: rgba(25, 31, 40, 0.45);
   --sheet-shadow: 0 12px 40px rgba(25, 31, 40, 0.18);
 
-  /* 상세페이지 3판 (§10.13 2): 레퍼런스 초록 자리에 민트를 같은 명도로 */
+  /* 상세페이지 탭 키컬러 (§10.13 2 + §10.15 1). 기본 = 블로그 민트 */
   --acc: #129F9F;
   --acc-d: #0D7373;
   --acc-br: #8EDFDF;
+  --acc-rgb: 18, 159, 159;
+  --acc-d-rgb: 13, 115, 115;
   --tint: #E9F8F8;
   --hl: #C9EFEF;
   --line: #D3EDED;
+  --hero-mid: #F4FBFB;
   --ink: #12201F;
   --ink2: #4E6A69;
+  --ink-rgb: 18, 32, 31;
   --dark-a: #0B3B3B;
   --dark-b: #082A2A;
   --dark: #0A2A2A;
   --on-d: #EFFCFC;
   --on-d2: #A8E0E0;
-  --grad: linear-gradient(135deg, var(--acc) 0%, var(--acc-d) 100%);
-  --dark-grad: linear-gradient(150deg, var(--dark-a) 0%, var(--dark-b) 55%, var(--dark) 100%);
+  --prem-top: #0D7373;
+  --prem-sub: #DDF3F3;
+
+  /* 고급형 골드 (§10.15 2, 두 탭 공통). 채움·선 전용, 흰 면 위 글자는 --gold-ink */
+  --gold: #E8B84B;
+  --gold-l: #F2CD6B;
+  --gold-on: #2A1F00;
+  --gold-bg: #FDF6E3;
+  --gold-ink: #7A5600;
+  --gold-rgb: 232, 184, 75;
+
   --sh-card: 0 8px 24px rgba(16, 43, 43, 0.05);
   --sh-card-h: 0 16px 38px rgba(16, 43, 43, 0.1);
   --sh-price: 0 24px 56px rgba(0, 0, 0, 0.26);
-  --sh-btn: 0 10px 22px rgba(13, 115, 115, 0.24), 0 2px 6px rgba(13, 115, 115, 0.16);
-  --sh-btn-h: 0 20px 42px rgba(13, 115, 115, 0.34), 0 4px 12px rgba(13, 115, 115, 0.22);
   --sh-phone: 0 20px 44px rgba(16, 37, 43, 0.18);
 
   /* 모션 */
@@ -46,4 +57,42 @@
   --ease-lift: cubic-bezier(.16, 1, .3, 1);
 
   --font: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+}
+
+/* 영상 탭 = 빌리투어 BI 네이비 (§10.15 1). 값 출처 빌리투어-상품화/colors_and_type.css */
+[data-tone="video"] {
+  --pri-bg: #EEF6FF;
+  --pri-bg-h: #DCEBFC;
+  --pri-ink: #2563A8;
+  --pri-line: #2B85CC;
+  --acc: #2B85CC;
+  --acc-d: #2563A8;
+  --acc-br: #9CC8EE;
+  --acc-rgb: 43, 133, 204;
+  --acc-d-rgb: 37, 99, 168;
+  --tint: #EEF6FF;
+  --hl: #D6E6FB;
+  --line: #D6E4F5;
+  --hero-mid: #F5F9FF;
+  --ink: #1A202C;
+  --ink2: #4A5568;
+  --ink-rgb: 26, 32, 44;
+  --dark-a: #1A3A6B;
+  --dark-b: #12305C;
+  --dark: #0F2548;
+  --on-d: #EEF4FC;
+  --on-d2: #A9C1E3;
+  --prem-top: #1E4E8C;
+  --prem-sub: #C9D8EE;
+}
+
+/* 다른 토큰을 참조하는 값: 탭 범위에서 다시 계산되도록 data-tone 요소에도 선언한다 */
+:root, [data-tone] {
+  --grad: linear-gradient(135deg, var(--acc) 0%, var(--acc-d) 100%);
+  --grad-gold: linear-gradient(135deg, var(--gold-l) 0%, var(--gold) 100%);
+  --dark-grad: linear-gradient(150deg, var(--dark-a) 0%, var(--dark-b) 55%, var(--dark) 100%);
+  --sh-btn: 0 10px 22px rgba(var(--acc-d-rgb), 0.24), 0 2px 6px rgba(var(--acc-d-rgb), 0.16);
+  --sh-btn-h: 0 20px 42px rgba(var(--acc-d-rgb), 0.34), 0 4px 12px rgba(var(--acc-d-rgb), 0.22);
+  --sh-gold: 0 10px 22px rgba(var(--gold-rgb), 0.34), 0 2px 6px rgba(var(--gold-rgb), 0.22);
+  --sh-gold-h: 0 20px 42px rgba(var(--gold-rgb), 0.44), 0 4px 12px rgba(var(--gold-rgb), 0.28);
 }

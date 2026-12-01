@@ -197,15 +197,20 @@
 
   function benefits(tab, data) {
     const b = tab.benefits;
-    const sum = b.summary.map((s) => `<div class="ap-box ap-sum"><span class="ap-sum-l">${esc(s.label)}</span>`
+    const sum = b.summary.map((s) => `<div class="ap-box ap-sum"><span class="ap-sum-l${isPrem(s.label) ? ' is-prem' : ''}">`
+      + `${esc(s.label)}</span>`
       + `<b class="ap-sum-a">${fmt(s.a)}</b></div>`).join('');
     const blocks = b.blocks.map((blk, i) => `<article class="ap-box ap-ben reveal"><span class="ap-ben-n">혜택 ${i + 1}`
-      + `${blk.tag ? `<span class="ap-tag">${esc(blk.tag)}</span>` : ''}</span>`
+      + `${blk.tag ? `<span class="${tagCls(blk.tag)}">${esc(blk.tag)}</span>` : ''}</span>`
       + `<h3 class="ap-h3">${fmt(blk.title)}</h3><p class="ap-sub">${fmt(blk.body)}</p>`
       + `<div class="ap-ben-scene">${visual(blk.visual, data)}</div></article>`).join('');
     return band('ap-tint ap-ben-sec', `<div class="reveal">${secHead(b)}<div class="ap-grid3">${sum}</div></div>`
       + `<div class="ap-bens">${blocks}</div>`);
   }
+
+  // "고급형"으로 시작하는 태그·라벨 = 고급형 골드(§10.15 2, "+ " 접두어와 같은 방식)
+  function isPrem(t) { return String(t).startsWith('고급형'); }
+  function tagCls(t) { return isPrem(t) ? 'ap-tag is-prem' : 'ap-tag'; }
 
   // ---- 가격 ----
   function price(p, vatLabel) {
@@ -226,8 +231,8 @@
       : `<li><span class="ap-tick">${I.check}</span><span>${esc(t)}</span></li>`)).join('');
     const perk = p.perk ? `<p class="ap-perk">${I.checkCircle}<span>${esc(p.perk)}</span></p>` : '';
     return `<article class="ap-card${p.tier === 'premium' ? ' is-premium' : ''}" aria-labelledby="name-${id}">`
-      + `<div class="ap-card-top"><h3 id="name-${id}" tabindex="-1">${esc(p.name)}</h3>${price(p, vatLabel)}`
-      + `<p class="ap-line">${esc(p.line)}</p><ul class="ap-incl">${incl}</ul>${perk}</div>`
+      + `<div class="ap-card-top"><div class="ap-card-head"><h3 id="name-${id}" tabindex="-1">${esc(p.name)}</h3>`
+      + `${price(p, vatLabel)}</div><p class="ap-line">${esc(p.line)}</p><ul class="ap-incl">${incl}</ul>${perk}</div>`
       + `<button type="button" class="ap-buy" data-act="buy" data-product="${id}"`
       + ` aria-label="${esc(p.fullName)} 구매하기">구매하기</button></article>`;
   }
@@ -257,7 +262,7 @@
   function timeline(items) {
     return '<ol class="ap-tl">' + items.map((s, i) => `<li><span class="ap-tl-n">${i + 1}</span>`
       + `<div class="ap-tl-t"><div class="ap-tl-h"><h3>${esc(s.name)}</h3>${s.who ? `<span class="ap-tag">${esc(s.who)}</span>` : ''}`
-      + `${s.tag ? `<span class="ap-tag is-line">${esc(s.tag)}</span>` : ''}</div>`
+      + `${s.tag ? `<span class="${isPrem(s.tag) ? 'ap-tag is-prem' : 'ap-tag is-line'}">${esc(s.tag)}</span>` : ''}</div>`
       + `<p>${esc(s.text)}</p></div></li>`).join('') + '</ol>';
   }
 

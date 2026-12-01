@@ -16,8 +16,15 @@
   };
 
   // ---------- 페이지 ----------
+  // 탭 = 상품 라인 = 키컬러 1세트(§10.15 1). 본문·시트가 같은 탭 색을 따른다
+  function setTone(id) {
+    root.dataset.tone = id;
+    wrap.dataset.tone = id;
+  }
+
   function renderPage() {
     if (!data) { root.innerHTML = R.loadFail(); return; }
+    setTone(state.tab);
     root.innerHTML = R.tabs(data.tabs, state.tab)
       + data.tabs.map((t) => R.panel(t, data, t.id === state.tab)).join('');
     // 기본 탭이 아닌 패널 블록은 바로 보인다(패널 fade와 겹치지 않게, §10.8)
@@ -141,6 +148,7 @@
   function selectTab(id, focus) {
     if (id === state.tab) return;
     state.tab = id;
+    setTone(id);
     root.querySelectorAll('.ap-tab').forEach((b) => {
       const on = b.dataset.tab === id;
       b.setAttribute('aria-selected', String(on));

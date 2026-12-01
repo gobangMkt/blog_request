@@ -56,7 +56,7 @@
 .ap-head { display: grid; justify-items: center; text-align: center; }
 .ap-eye {
   display: inline-block; margin-bottom: 18px; padding: 7px 15px; border-radius: 8px;
-  border: 1px solid rgba(13, 115, 115, .34); background: rgba(13, 115, 115, .07);
+  border: 1px solid rgba(var(--acc-d-rgb), .34); background: rgba(var(--acc-d-rgb), .07);
   font-size: 14px; font-weight: 800; letter-spacing: .3px; line-height: 1.3; color: var(--acc-d);
 }
 .ap-h1 { font-size: 34px; font-weight: 900; line-height: 1.16; letter-spacing: -1px; color: var(--ink); }
@@ -74,6 +74,7 @@
   font-size: 13px; font-weight: 800; line-height: 1.3; letter-spacing: 0; color: var(--acc-d); vertical-align: middle;
 }
 .ap-tag.is-line { background: var(--sur); box-shadow: inset 0 0 0 1px var(--acc); }
+.ap-tag.is-prem { background: var(--gold-bg); color: var(--gold-ink); }
 
 /* 공용 카드 그릇(수치·요약·혜택) */
 .ap-box {
@@ -101,7 +102,7 @@
 .ap-float > * { position: relative; top: -112px; }
 .ap-float-note {
   margin-bottom: 9px; padding: 6px 14px; border-radius: 8px; border: 1px solid var(--line); background: var(--sur);
-  font-size: 13px; font-weight: 800; line-height: 1.4; color: var(--acc-d); box-shadow: 0 6px 16px rgba(13, 115, 115, .14);
+  font-size: 13px; font-weight: 800; line-height: 1.4; color: var(--acc-d); box-shadow: 0 6px 16px rgba(var(--acc-d-rgb), .14);
 }
 .ap-float .ap-cta { box-shadow: var(--sh-btn-h); }
 .ap-float.is-on { opacity: 1; transform: none; pointer-events: auto; }
@@ -109,12 +110,12 @@
 /* ---------- 히어로 ---------- */
 .ap-hero {
   overflow: hidden; padding-top: 56px; padding-bottom: 64px;
-  background: linear-gradient(180deg, #E9F8F8 0%, #F4FBFB 56%, #FFFFFF 100%);
+  background: linear-gradient(180deg, var(--tint) 0%, var(--hero-mid) 56%, var(--sur) 100%);
 }
 .ap-hero-glow {
   position: absolute; left: 8%; top: -220px; width: 820px; height: 580px; pointer-events: none;
-  background: radial-gradient(60% 100% at 38% 50%, rgba(18, 159, 159, .14) 0%, rgba(18, 159, 159, 0) 60%),
-    radial-gradient(60% 100% at 66% 46%, rgba(13, 115, 115, .1) 0%, rgba(13, 115, 115, 0) 62%);
+  background: radial-gradient(60% 100% at 38% 50%, rgba(var(--acc-rgb), .14) 0%, rgba(var(--acc-rgb), 0) 60%),
+    radial-gradient(60% 100% at 66% 46%, rgba(var(--acc-d-rgb), .1) 0%, rgba(var(--acc-d-rgb), 0) 62%);
 }
 .ap-hero .ap-in { max-width: 816px; }
 .ap-hero-grid { gap: 44px; align-items: center; }
@@ -131,7 +132,7 @@
 /* 폰 캐러셀 (§10.13 .ap-proof) */
 .ap-proof { display: grid; justify-items: center; width: 100%; }
 .ap-phone {
-  position: relative; display: block; width: min(100%, 260px); aspect-ratio: 603 / 1024; padding: 12px;
+  position: relative; display: block; width: min(100%, 260px); padding: 12px;
   border: 0; border-radius: 34px; background: var(--ink); box-shadow: var(--sh-phone);
   touch-action: pan-y; -webkit-user-select: none; user-select: none;
 }
@@ -140,7 +141,7 @@
   position: absolute; z-index: 2; top: 12px; left: 50%; width: 74px; height: 18px;
   transform: translateX(-50%); border-radius: 999px; background: var(--ink);
 }
-.ap-phone-screen { position: relative; display: block; width: 100%; height: 100%; border-radius: 24px; overflow: hidden; background: var(--sur); }
+.ap-phone-screen { position: relative; display: block; width: 100%; aspect-ratio: 603 / 1024; border-radius: 24px; overflow: hidden; background: var(--sur); }
 .ap-phone-img {
   position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: top;
   opacity: 0; transition: opacity 500ms ease;
@@ -148,7 +149,7 @@
 .ap-phone-img.is-on { opacity: 1; }
 .ap-phone-zoom {
   position: absolute; z-index: 2; right: 22px; bottom: 22px; display: grid; place-items: center;
-  width: 36px; height: 36px; border-radius: 50%; background: rgba(18, 32, 31, .72);
+  width: 36px; height: 36px; border-radius: 50%; background: rgba(var(--ink-rgb), .72);
 }
 .ap-phone-zoom svg { fill: var(--sur); }
 .ap-pdots { display: flex; align-items: center; gap: 2px; margin-top: 14px; }
@@ -182,7 +183,7 @@
 .ap-stat { display: grid; justify-items: start; padding: 28px 24px; }
 .ap-ico-box {
   display: grid; place-items: center; width: 48px; height: 48px; margin-bottom: 16px;
-  border-radius: 13px; background: rgba(18, 159, 159, .1);
+  border-radius: 13px; background: rgba(var(--acc-rgb), .1);
 }
 .ap-ico-box svg { fill: var(--acc); }
 .ap-num { font-size: 36px; font-weight: 900; line-height: 1.05; letter-spacing: -1px; color: var(--acc-d); font-variant-numeric: tabular-nums; white-space: nowrap; }
@@ -195,6 +196,7 @@
 .ap-ben-sec .ap-head { margin-bottom: 40px; }
 .ap-sum { display: grid; justify-items: center; gap: 12px; padding: 28px 20px; text-align: center; }
 .ap-sum-l { font-size: 14px; font-weight: 700; line-height: 1.4; color: var(--ink2); }
+.ap-sum-l.is-prem { color: var(--gold-ink); font-weight: 800; }
 .ap-sum-a { font-size: 22px; font-weight: 900; line-height: 1.3; letter-spacing: -.6px; color: var(--ink); }
 .ap-bens { display: grid; gap: 24px; max-width: 640px; width: 100%; margin: 0 auto; }
 .ap-ben { display: grid; justify-items: center; padding: 28px 22px; border-radius: 16px; text-align: center; }
@@ -266,8 +268,20 @@
   padding: 34px 22px; border-radius: 26px; background: var(--sur); color: var(--ink);
   text-align: center; box-shadow: var(--sh-price);
 }
-.ap-card.is-premium { box-shadow: 0 0 0 2px var(--acc), var(--sh-price); }
+.ap-card.is-premium { box-shadow: 0 0 0 2px var(--gold), var(--sh-price); }
 .ap-card-top { display: grid; gap: 16px; align-content: start; }
+.ap-card-head {
+  display: grid; gap: 16px; margin: -34px -22px 0; padding: 26px 22px;
+  border-radius: 26px 26px 0 0; background: var(--tint);
+}
+.ap-card.is-premium .ap-card-head { background: var(--prem-top); }
+.ap-card.is-premium h3 { color: var(--gold-l); }
+.ap-card.is-premium h3:focus-visible { outline-color: var(--gold-l); }
+.ap-card.is-premium .ap-sale b, .ap-card.is-premium .ap-sale > span:not(.ap-chip), .ap-card.is-premium .ap-off { color: var(--sur); }
+.ap-card.is-premium .ap-list s, .ap-card.is-premium .ap-vat { color: var(--prem-sub); }
+.ap-card.is-premium .ap-perk { background: var(--gold-bg); color: var(--gold-ink); }
+.ap-card.is-premium .ap-perk svg { fill: var(--gold-ink); }
+.ap-card.is-premium .ap-buy:not(:disabled) { background: var(--grad-gold); color: var(--gold-on); box-shadow: var(--sh-gold); }
 .ap-card h3 { font-size: 20px; font-weight: 900; line-height: 1.3; letter-spacing: -.4px; }
 .ap-card h3:focus { outline: none; }
 .ap-card h3:focus-visible { outline: 2px solid var(--acc-d); outline-offset: 2px; }
@@ -280,7 +294,7 @@
 .ap-off { font-size: 14px; font-weight: 800; color: var(--acc-d); }
 .ap-sale { display: flex; align-items: baseline; justify-content: center; flex-wrap: wrap; gap: 4px 6px; }
 .ap-sale b { font-size: 38px; font-weight: 800; line-height: 1; letter-spacing: -1.5px; color: var(--acc-d); font-variant-numeric: tabular-nums; }
-.ap-sale > span { font-size: 19px; font-weight: 800; color: var(--acc-d); }
+.ap-sale > span:not(.ap-chip) { font-size: 19px; font-weight: 800; color: var(--acc-d); }
 .ap-vat { font-size: 15px; line-height: 1.5; color: var(--ink2); }
 .ap-chip {
   align-self: center; padding: 2px 8px; border-radius: 4px; background: var(--bg);
@@ -320,12 +334,12 @@
 .ap-tl li:last-child { padding-bottom: 0; }
 .ap-tl li:not(:last-child)::before {
   content: ''; position: absolute; left: 22px; top: 46px; bottom: 0; width: 2px;
-  background: linear-gradient(180deg, var(--acc), rgba(18, 159, 159, .18));
+  background: linear-gradient(180deg, var(--acc), rgba(var(--acc-rgb), .18));
 }
 .ap-tl-n {
   display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%;
   background: var(--acc); color: var(--sur); font-size: 20px; font-weight: 800; font-variant-numeric: tabular-nums;
-  box-shadow: 0 6px 16px rgba(13, 115, 115, .28);
+  box-shadow: 0 6px 16px rgba(var(--acc-d-rgb), .28);
 }
 .ap-tl-t { display: grid; gap: 8px; padding-top: 10px; }
 .ap-tl-h { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; }
@@ -342,7 +356,7 @@
 }
 .ap-faq summary::-webkit-details-marker { display: none; }
 .ap-q {
-  margin-top: 1px; padding: 3px 9px; border-radius: 7px; background: rgba(18, 159, 159, .12);
+  margin-top: 1px; padding: 3px 9px; border-radius: 7px; background: rgba(var(--acc-rgb), .12);
   font-size: 13px; font-weight: 900; line-height: 1.5; color: var(--acc-d);
 }
 .ap-faq summary svg { margin-top: 4px; fill: var(--acc); transition: transform 200ms var(--ease-reveal); }
@@ -382,6 +396,7 @@
 
 /* ---------- 마우스가 있는 화면: 올림 ---------- */
 @media (hover: hover) {
+  .ap-card.is-premium .ap-buy:not(:disabled):hover { box-shadow: var(--sh-gold-h); }
   .ap-cta:hover, .ap-buy:not(:disabled):hover { transform: translateY(-3px); box-shadow: var(--sh-btn-h); }
   .ap-box.ap-stat:hover, .ap-box.ap-sum:hover { transform: translateY(-4px); box-shadow: var(--sh-card-h); }
 }
@@ -410,8 +425,9 @@
   .ap-types { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .ap-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .ap-card { padding: 44px 32px; }
+  .ap-card-head { margin: -44px -32px 0; padding: 32px; }
   .ap-sale b { font-size: 46px; }
-  .ap-sale > span { font-size: 22px; }
+  .ap-sale > span:not(.ap-chip) { font-size: 22px; }
   .ap-tl-h h3 { font-size: 21px; }
   .ap-faq summary { font-size: 18px; }
   .ap-sheetbox { padding: 4px 26px; }
@@ -472,7 +488,7 @@
 }
 .ap-ring {
   position: absolute; z-index: 1; left: 2.5%; right: 2.5%; border: 3px solid var(--acc); border-radius: 10px;
-  box-shadow: 0 0 0 4px rgba(18, 159, 159, .2); pointer-events: none;
+  box-shadow: 0 0 0 4px rgba(var(--acc-rgb), .2); pointer-events: none;
   opacity: 0; transform: scale(.97);
   transition: opacity 250ms var(--ease-out-strong), transform 250ms var(--ease-out-strong);
 }
@@ -548,8 +564,9 @@
 }
 
 /* 7. 일반형·고급형 비교 (§10.14 7) */
-.ap-incl li.is-add { color: var(--acc-d); font-weight: 800; }
-.ap-incl li.is-add .ap-tick { background: var(--acc-d); }
+.ap-incl li.is-add { color: var(--gold-ink); font-weight: 800; }
+.ap-incl li.is-add .ap-tick { background: var(--gold); }
+.ap-incl li.is-add .ap-tick svg { fill: var(--gold-on); }
 .ap-cmp { width: 100%; max-width: 720px; justify-self: center; }
 .ap-cmp table {
   width: 100%; border-collapse: separate; border-spacing: 0; table-layout: fixed;
@@ -561,9 +578,10 @@
 .ap-cmp thead th small { display: block; margin-top: 2px; font-size: 13px; font-weight: 700; color: var(--ink2); }
 .ap-cmp tbody th { width: 28%; padding-left: 16px; font-size: 14px; font-weight: 800; line-height: 1.4; color: var(--ink2); text-align: left; }
 .ap-cmp td { font-size: 15px; font-weight: 700; line-height: 1.4; color: var(--ink); }
-.ap-cmp tr > :nth-child(3) { background: var(--tint); }
-.ap-cmp tr.is-add td:last-child { color: var(--acc-d); font-weight: 800; }
-.ap-cmp tr.is-add td:last-child svg { width: 14px; height: 14px; margin-right: 2px; vertical-align: -1px; fill: var(--acc); }
+.ap-cmp tr > :nth-child(3) { background: var(--gold-bg); }
+.ap-cmp thead th:nth-child(3) { box-shadow: inset 0 -3px 0 var(--gold); }
+.ap-cmp tr.is-add td:last-child { color: var(--gold-ink); font-weight: 800; }
+.ap-cmp tr.is-add td:last-child svg { width: 14px; height: 14px; margin-right: 2px; vertical-align: -1px; fill: var(--gold-ink); }
 .ap-cmp-note { margin-top: 12px; font-size: 13px; line-height: 1.5; color: var(--on-d2); text-align: center; }
 @container (min-width: 640px) {
   .ap-cmp th, .ap-cmp td { padding: 16px 14px; }
