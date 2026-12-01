@@ -112,14 +112,18 @@
   function video(tab) {
     if (!tab.example) return '';
     const ex = tab.example;
+    // 임베드가 막힌 곳(검수용 아티팩트)은 같은 칸에 포스터 + 유튜브 링크를 둔다
+    const frame = window.AP_NO_EMBED
+      ? `<a class="ap-frame ap-frame-link" href="${esc(ex.url)}" target="_blank" rel="noopener" data-act="example-video">`
+        + `${ex.poster ? `<img src="${esc(ex.poster)}" alt="" loading="lazy">` : ''}<span>유튜브에서 보기${I.out}</span></a>`
+      : `<div class="ap-frame"><iframe src="https://www.youtube-nocookie.com/embed/${esc(ex.youtubeId)}"`
+        + ` title="${esc(ex.label)}" loading="lazy" allow="encrypted-media; picture-in-picture" allowfullscreen></iframe></div>`;
     const fit = tab.fit
       ? `<div class="ap-fit"><h3>${esc(tab.fit.title)}</h3><ul class="ap-dots">`
         + tab.fit.items.map((t) => `<li>${esc(t)}</li>`).join('') + '</ul></div>'
       : '';
     return `<section class="ap-sec reveal"><h2>${esc(ex.label)}</h2><div class="ap-box ap-video">`
-      + `<div class="ap-frame"><iframe src="https://www.youtube-nocookie.com/embed/${esc(ex.youtubeId)}"`
-      + ` title="${esc(ex.label)}" loading="lazy" allow="encrypted-media; picture-in-picture" allowfullscreen></iframe></div>`
-      + `${fit}</div></section>`;
+      + `${frame}${fit}</div></section>`;
   }
 
   function stepList(steps) {

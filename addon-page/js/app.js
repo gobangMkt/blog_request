@@ -10,7 +10,7 @@
   const tabIds = data ? data.tabs.map((t) => t.id) : [];
   const params = new URLSearchParams(location.search);
   const state = {
-    tab: tabIds.includes(params.get('tab')) ? params.get('tab') : tabIds[0],
+    tab: [params.get('tab'), location.hash.slice(1)].find((t) => tabIds.includes(t)) || tabIds[0],
     sheet: null, // { kind, productId, product, branches, branchId, loading, paying }
     opener: null,
   };
@@ -65,7 +65,8 @@
 
   function watchReveal() {
     const els = root.querySelectorAll('.reveal:not(.in)');
-    if (!('IntersectionObserver' in window)) { els.forEach((el) => el.classList.add('in')); return; }
+    // 검수용 아티팩트는 썸네일·첫 화면에 다 보여야 해서 등장 효과를 끈다
+    if (window.AP_STATIC || !('IntersectionObserver' in window)) { els.forEach((el) => el.classList.add('in')); return; }
     const io = new IntersectionObserver((ents) => {
       ents.forEach((en) => {
         if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); }
@@ -176,6 +177,13 @@
   });
 
   root.addEventListener('keydown', (e) => {
+    const shot = e.target.closest('.ap-shot');
+    if (shot && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) {
+      e.preventDefault();
+      const sib = e.key === 'ArrowRight' ? shot.nextElementSibling : shot.previousElementSibling;
+      if (sib) { sib.focus(); sib.scrollIntoView({ behavior: smooth(), block: 'nearest', inline: 'start' }); }
+      return;
+    }
     const el = e.target.closest('[data-act="tab"]');
     if (!el || !['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) return;
     e.preventDefault();

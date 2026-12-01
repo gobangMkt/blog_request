@@ -1,0 +1,4 @@
+/* Spoqa Han Sans Neo 400·500·700 동봉(외부 CDN 없이 단독 미리보기·검수용 아티팩트에서 같은 글꼴이 나오게) */
+@font-face { font-family: 'Spoqa Han Sans Neo'; font-weight: 400; font-display: swap; src: url('../assets/fonts/SpoqaHanSansNeo-Regular.woff2') format('woff2'); }
+@font-face { font-family: 'Spoqa Han Sans Neo'; font-weight: 500; font-display: swap; src: url('../assets/fonts/SpoqaHanSansNeo-Medium.woff2') format('woff2'); }
+@font-face { font-family: 'Spoqa Han Sans Neo'; font-weight: 700; font-display: swap; src: url('../assets/fonts/SpoqaHanSansNeo-Bold.woff2') format('woff2'); }

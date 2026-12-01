@@ -257,3 +257,12 @@
   }
   .ap-page .reveal { opacity: 1; transform: none; }
 }
+
+/* 유튜브 임베드가 막힌 곳의 대체 칸: 포스터 + 링크(규칙 ④ 텍스트 + 화살표) */
+.ap-frame-link { display: block; text-decoration: none; }
+.ap-frame-link img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.ap-frame-link span {
+  position: absolute; left: 12px; bottom: 12px; display: inline-flex; align-items: center; gap: 4px;
+  padding: 8px 12px; border-radius: 10px; background: var(--sur); font-size: 14px; font-weight: 700; color: var(--pri-ink);
+}
+.ap-frame-link span svg { fill: var(--pri-ink); }

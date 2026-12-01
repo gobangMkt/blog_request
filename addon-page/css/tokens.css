@@ -1,0 +1,31 @@
+/* 부가상품 페이지 토큰. 값은 docs/design-system.md §10.1~10.3이 정본이다.
+   hex는 이 파일 한 곳에만 둔다. */
+:root {
+  /* 1차 색 (U사장님 민트 톤, 12.01 디자인 게이트 A안) */
+  --pri-bg: #E9F8F8;
+  --pri-bg-h: #D8F1F1;
+  --pri-ink: #0D7373;
+  --pri-line: #129F9F;
+
+  /* 글자 */
+  --g900: #191F28;
+  --g600: #4E5968;
+  --g550: #6B7684;
+
+  /* 면 */
+  --bg: #F3F5F7;
+  --sur: #FFFFFF;
+  --bdr: #E5E8EB;
+
+  /* 오류·팝업 바탕 */
+  --err-str: #D92B2B;
+  --dim: rgba(25, 31, 40, 0.45);
+  --sheet-shadow: 0 12px 40px rgba(25, 31, 40, 0.18);
+
+  /* 모션 */
+  --ease-reveal: cubic-bezier(.2, .7, .2, 1);
+  --ease-sheet: cubic-bezier(.23, 1, .32, 1);
+
+  --font: 'Spoqa Han Sans Neo', 'Noto Sans KR', -apple-system, BlinkMacSystemFont,
+    'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+}

@@ -95,6 +95,7 @@ window.ADDON_DATA = {
         label: '빌리투어 영상 전체 보기',
         youtubeId: 'fE1iJnV3DLE',
         url: 'https://www.youtube.com/watch?v=fE1iJnV3DLE',
+        poster: 'assets/video/billy_premium-poster.webp',
       },
       products: ['billy_basic', 'billy_premium'],
       fit: {

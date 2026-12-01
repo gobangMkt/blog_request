@@ -4,7 +4,8 @@
 // 시험용 주소 값: ?mock=empty (지점 0개) · ?mock=fail (결제 실패)
 (function () {
   const params = new URLSearchParams(location.search);
-  const mock = params.get('mock') || '';
+  // 검수 화면(아티팩트)은 주소 뒤 값을 못 넘겨서 window.AP_MOCK으로도 받는다
+  const mockMode = () => window.AP_MOCK || params.get('mock') || '';
 
   // 가짜 지점(승인된 지점만 목록에 둔다는 기획 전제). 실제 지점명 아님.
   const DEMO_BRANCHES = [
@@ -18,14 +19,14 @@
   // 내 지점 목록. 실제: 로그인한 사장님의 승인된 지점 [{ id, name }]
   async function getMyBranches() {
     await wait(300);
-    return mock === 'empty' ? [] : DEMO_BRANCHES.slice();
+    return mockMode() === 'empty' ? [] : DEMO_BRANCHES.slice();
   }
 
   // 주문 생성 + 결제. 금액은 넘기지 않는다(서버가 productId로 정한다).
   // 실제: { ok: true, orderId } 또는 { ok: false, reason }
   async function createAddonOrder(payload) {
     await wait(900);
-    if (mock === 'fail') return { ok: false, reason: 'demo_fail' };
+    if (mockMode() === 'fail') return { ok: false, reason: 'demo_fail' };
     return { ok: true, orderId: 'DEMO-' + Date.now(), productId: payload.productId };
   }
 
