@@ -113,6 +113,22 @@ test('completePremium: 팝업에서 받은 번호를 완료 내역 C·신청 내
   assert.strictEqual(env.plain(env.sheet('신청 내역').rows)[2][3], '010-1234-5678');
 });
 
+test('completePremium: 팝업에서 고친 고방 주소로 보내고 완료 내역 D에 남긴다, 고방 주소 모양이 아니면 거절', () => {
+  const [req, done] = noPhoneRows();
+  const env = env3([req], [done]);
+  let vars = null;
+  env.ctx.sendAlimtalk = (t, tm, v) => { vars = v; return { ok: true }; };
+  const base = { token: 'tok', reqRow: 3, doneRow: 2, keyword: 'k', blogUrl: 'https://blog.naver.com/x/2',
+    paidAt: '2026-11-18 09:56', phone: '01012345678' };
+  const bad = env.plain(env.ctx.completePremium(Object.assign({}, base, { link: 'https://evil.example/x' })));
+  assert.strictEqual(bad.reason, 'bad_link');
+  assert.strictEqual(vars, null);
+  const r = env.plain(env.ctx.completePremium(Object.assign({}, base, { link: 'https://gobang.kr/place/27009' })));
+  assert.strictEqual(r.status, 'sent');
+  assert.strictEqual(vars['#{지점URL}'], 'https://gobang.kr/place/27009');
+  assert.strictEqual(env.plain(env.sheet('완료 내역').rows)[1][3], 'https://gobang.kr/place/27009');
+});
+
 // ── 1. 전화번호 ──
 test('addPendingRow_: 번호 없이 되살린 대기 행이 있으면 새 행 대신 그 행 D열에 번호를 채운다', () => {
   const pend = appRow('직-대기', kstDate(2026, 11, 18, 9, 56), NAME, 'https://gobang.kr/place/20973', '신청완료', 150000);

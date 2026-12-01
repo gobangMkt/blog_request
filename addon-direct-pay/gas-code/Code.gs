@@ -668,7 +668,7 @@ function registerPremium(payload) {
 //   sent       = 고급형 완료 알림톡 보냄(완료 내역 H 발송완료)
 //   basic_done = 직-일반 N열 작성완료(현황 탭 체크로 바꾼다); 기존 폼 건은 결제완료일이 있고 시트 행이 주황이면 basic_done(읽기 전용)
 // 배포 확인용 표식: 배포 뒤 틀린 토큰으로 listStatus를 불러 이 값이 응답에 오는지 보면 새 코드가 올라간 것(배포.bat이 확인한다)
-var BUILD = '2026-12-01-phone-in-popup';
+var BUILD = '2026-12-01-link-in-popup';
 function listStatus(token) {
   var props = PropertiesService.getScriptProperties();
   var saved = props.getProperty('INBOX_TOKEN');
@@ -714,7 +714,8 @@ function listStatus(token) {
       var dd = asDate(r[0]);
       var rec = {
         row: di + 2, dDay: dd ? ymd(dd) : '', doneAt: r[6], sent: String(r[7] || '').trim(), sentAt: r[8],
-        kw: String(r[4] || '').trim(), blog: String(r[5] || '').trim(), tail: String(r[2] || '').replace(/\D/g, '').slice(-4)
+        kw: String(r[4] || '').trim(), blog: String(r[5] || '').trim(), tail: String(r[2] || '').replace(/\D/g, '').slice(-4),
+        link: String(r[3] || '').trim()
       };
       if (u) (done[u] = done[u] || []).push(rec);
       if (pk) (doneByPerson[pk] = doneByPerson[pk] || []).push(rec);
@@ -797,6 +798,8 @@ function listStatus(token) {
         item.kw = ps.hit.kw;
         item.blog = ps.hit.blog;
         item.tail = ps.hit.tail;
+        // 알림톡에 들어갈 지점 링크(완료 내역 D가 먼저). 결제 알림 번호와 고방 주소 번호가 다른 지점이 있어 팝업에서 확인·수정한다
+        item.link = ps.hit.link || String(r[4] || '').trim();
       }
     }
     items.push(item);
@@ -1083,8 +1086,15 @@ function completePremium(payload) {
       doneSheet.getRange(doneRow, 3).setValue(fmtPhone_(phone));
       if (!String(v[3] || '').trim()) req.getRange(reqRow, 4).setValue(fmtPhone_(phone));
     }
-    // 알림톡의 지점 링크는 완료 내역 URL(담당자가 고방 주소로 고친 값)을 먼저 쓴다
+    // 알림톡의 지점 링크는 완료 내역 URL(담당자가 고방 주소로 고친 값)을 먼저 쓴다.
+    // 팝업에서 고방 지점 주소를 고쳐 보냈으면 그 값을 쓰고 완료 내역 D열에도 남긴다(결제 알림 번호 ≠ 고방 주소 번호인 지점).
     var linkUrl = String(d[3] || '').trim() || url;
+    var givenLink = String(payload.link || '').trim();
+    if (givenLink && givenLink !== linkUrl) {
+      if (!/^https:\/\/gobang\.kr\/place\/\d+$/.test(givenLink)) return { success: false, reason: 'bad_link' };
+      linkUrl = givenLink;
+      doneSheet.getRange(doneRow, 4).setValue(givenLink);
+    }
 
     // 다시 열었을 때 그대로 보이게 먼저 적는다. 완료일(G)은 보낸 뒤에 적는다(키워드 선점 90일이 완료일 기준).
     doneSheet.getRange(doneRow, 5, 1, 2).setValues([[kw, blog]]);
