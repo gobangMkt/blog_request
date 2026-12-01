@@ -546,3 +546,28 @@
   .ap-phone-h { padding: 12px 12px 12px 22px; }
   .ap-phone-h-notch { left: 8px; }
 }
+
+/* 7. 일반형·고급형 비교 (§10.14 7) */
+.ap-incl li.is-add { color: var(--acc-d); font-weight: 800; }
+.ap-incl li.is-add .ap-tick { background: var(--acc-d); }
+.ap-cmp { width: 100%; max-width: 720px; justify-self: center; }
+.ap-cmp table {
+  width: 100%; border-collapse: separate; border-spacing: 0; table-layout: fixed;
+  border-radius: 20px; overflow: hidden; background: var(--sur); box-shadow: var(--sh-price);
+}
+.ap-cmp th, .ap-cmp td { padding: 14px 8px; border-bottom: 1px solid var(--line); text-align: center; vertical-align: middle; word-break: keep-all; }
+.ap-cmp tbody tr:last-child > * { border-bottom: 0; }
+.ap-cmp thead th { padding-top: 20px; font-size: 16px; font-weight: 900; line-height: 1.3; color: var(--ink); }
+.ap-cmp thead th small { display: block; margin-top: 2px; font-size: 13px; font-weight: 700; color: var(--ink2); }
+.ap-cmp tbody th { width: 28%; padding-left: 16px; font-size: 14px; font-weight: 800; line-height: 1.4; color: var(--ink2); text-align: left; }
+.ap-cmp td { font-size: 15px; font-weight: 700; line-height: 1.4; color: var(--ink); }
+.ap-cmp tr > :nth-child(3) { background: var(--tint); }
+.ap-cmp tr.is-add td:last-child { color: var(--acc-d); font-weight: 800; }
+.ap-cmp tr.is-add td:last-child svg { width: 14px; height: 14px; margin-right: 2px; vertical-align: -1px; fill: var(--acc); }
+.ap-cmp-note { margin-top: 12px; font-size: 13px; line-height: 1.5; color: var(--on-d2); text-align: center; }
+@container (min-width: 640px) {
+  .ap-cmp th, .ap-cmp td { padding: 16px 14px; }
+  .ap-cmp tbody th { padding-left: 24px; font-size: 15px; }
+  .ap-cmp td { font-size: 16px; }
+  .ap-cmp thead th { font-size: 18px; }
+}

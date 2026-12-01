@@ -18,6 +18,7 @@
   // 아이콘: viewBox 20, fill 전용 단색(스킬 icon-design)
   const I = {
     check: '<svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.2 14.6 3.9 10.3l1.4-1.4 2.9 2.9 6.5-6.5 1.4 1.4z"/></svg>',
+    plus: '<svg width="16" height="16" viewBox="0 0 20 20" aria-hidden="true"><path d="M9 3h2v6h6v2h-6v6H9v-6H3V9h6z"/></svg>',
     checkCircle: '<svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1.5a8.5 8.5 0 1 1 0 17 8.5 8.5 0 0 1 0-17Zm3.6 5.2-4.7 4.7-2.5-2.5-1.2 1.2 3.7 3.7 5.9-5.9z"/></svg>',
     out: '<svg width="16" height="16" viewBox="0 0 20 20" aria-hidden="true"><path d="M11 3h6v6h-2V6.4l-6.3 6.3-1.4-1.4L13.6 5H11zM4 5h5v2H5v8h8v-4h2v6H3V5z"/></svg>',
     chev: '<svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><path d="m10 13.4-5.7-5.7 1.4-1.4 4.3 4.3 4.3-4.3 1.4 1.4z"/></svg>',
@@ -219,7 +220,10 @@
   }
 
   function card(id, p, vatLabel) {
-    const incl = p.includes.map((t) => `<li><span class="ap-tick">${I.check}</span><span>${esc(t)}</span></li>`).join('');
+    // "+ "로 시작하는 줄 = 아래 등급에 더해지는 것(§10.14 7, U사장님 상품안내 "프라임의 모든 혜택 +" 방식)
+    const incl = p.includes.map((t) => (t.startsWith('+ ')
+      ? `<li class="is-add"><span class="ap-tick">${I.plus}</span><span>${esc(t.slice(2))}</span></li>`
+      : `<li><span class="ap-tick">${I.check}</span><span>${esc(t)}</span></li>`)).join('');
     const perk = p.perk ? `<p class="ap-perk">${I.checkCircle}<span>${esc(p.perk)}</span></p>` : '';
     return `<article class="ap-card${p.tier === 'premium' ? ' is-premium' : ''}" aria-labelledby="name-${id}">`
       + `<div class="ap-card-top"><h3 id="name-${id}" tabindex="-1">${esc(p.name)}</h3>${price(p, vatLabel)}`
@@ -228,11 +232,24 @@
       + ` aria-label="${esc(p.fullName)} 구매하기">구매하기</button></article>`;
   }
 
+  // 일반형·고급형 1:1 비교표(§10.14 7, U사장님 상품 상세 비교와 같은 표). 더해지는 칸은 add
+  function compare(tab, data) {
+    const c = tab.compare;
+    if (!c) return '';
+    const [a, b] = tab.products.map((id) => data.products[id]);
+    const head = (p) => `${esc(p.name)}<small>${won(p.price)}원${p.priceTentative ? ' · 임시' : ''}</small>`;
+    const rows = c.rows.map((r) => `<tr${r.add ? ' class="is-add"' : ''}><th scope="row">${esc(r.k)}</th>`
+      + `<td>${esc(r.a)}</td><td>${r.add ? I.plus : ''}<span>${esc(r.b)}</span></td></tr>`).join('');
+    return `<div class="ap-cmp reveal"><table><caption class="ap-sr">${esc(c.caption)}</caption>`
+      + `<thead><tr><td></td><th scope="col">${head(a)}</th><th scope="col">${head(b)}</th></tr></thead>`
+      + `<tbody>${rows}</tbody></table>${c.note ? `<p class="ap-cmp-note">${esc(c.note)}</p>` : ''}</div>`;
+  }
+
   function pricing(tab, data) {
     const pr = tab.pricing;
     const cards = tab.products.map((id) => card(id, data.products[id], data.vatLabel)).join('');
     return `<section class="ap-band ap-dark ap-pricing" id="price-${tab.id}"><div class="ap-in">`
-      + `${secHead(pr)}<div class="ap-cards" id="cards-${tab.id}">${cards}</div>`
+      + `${secHead(pr)}${compare(tab, data)}<div class="ap-cards" id="cards-${tab.id}">${cards}</div>`
       + `${pr.note ? `<p class="ap-dark-note">${esc(pr.note)}</p>` : ''}</div></section>`;
   }
 
