@@ -1,38 +1,48 @@
-/* 부가상품 페이지 토큰. 값은 docs/design-system.md §10.1~10.3이 정본이다.
+/* 부가상품 페이지 토큰. 값은 docs/design-system.md §10.1(시트·탭)과 §10.13 2)(상세페이지 3판)가 정본이다.
    hex는 이 파일 한 곳에만 둔다. */
 :root {
-  /* 1차 색 (U사장님 민트 톤, 12.01 디자인 게이트 A안) */
+  /* 시트·탭·결과 화면 (§10.1) */
   --pri-bg: #E9F8F8;
   --pri-bg-h: #D8F1F1;
   --pri-ink: #0D7373;
   --pri-line: #129F9F;
-
-  /* 글자 */
   --g900: #191F28;
   --g600: #4E5968;
   --g550: #6B7684;
-
-  /* 면 */
   --bg: #F3F5F7;
   --sur: #FFFFFF;
   --bdr: #E5E8EB;
-
-  /* 상세페이지 띠 (§10.13 바탕 교대) */
-  --hero-top: #E6F6F6;
-  --dark: #0B3A3A;
-  --on-dark: #F2FBFB;
-  --on-dark2: #A9D6D6;
-  --float-shadow: 0 10px 28px rgba(11, 58, 58, 0.28);
-
-  /* 오류·팝업 바탕 */
   --err-str: #D92B2B;
   --dim: rgba(25, 31, 40, 0.45);
   --sheet-shadow: 0 12px 40px rgba(25, 31, 40, 0.18);
 
+  /* 상세페이지 3판 (§10.13 2): 레퍼런스 초록 자리에 민트를 같은 명도로 */
+  --acc: #129F9F;
+  --acc-d: #0D7373;
+  --acc-br: #8EDFDF;
+  --tint: #E9F8F8;
+  --hl: #C9EFEF;
+  --line: #D3EDED;
+  --ink: #12201F;
+  --ink2: #4E6A69;
+  --dark-a: #0B3B3B;
+  --dark-b: #082A2A;
+  --dark: #0A2A2A;
+  --on-d: #EFFCFC;
+  --on-d2: #A8E0E0;
+  --grad: linear-gradient(135deg, var(--acc) 0%, var(--acc-d) 100%);
+  --dark-grad: linear-gradient(150deg, var(--dark-a) 0%, var(--dark-b) 55%, var(--dark) 100%);
+  --sh-card: 0 8px 24px rgba(16, 43, 43, 0.05);
+  --sh-card-h: 0 16px 38px rgba(16, 43, 43, 0.1);
+  --sh-price: 0 24px 56px rgba(0, 0, 0, 0.26);
+  --sh-btn: 0 10px 22px rgba(13, 115, 115, 0.24), 0 2px 6px rgba(13, 115, 115, 0.16);
+  --sh-btn-h: 0 20px 42px rgba(13, 115, 115, 0.34), 0 4px 12px rgba(13, 115, 115, 0.22);
+  --sh-phone: 0 20px 44px rgba(16, 37, 43, 0.18);
+
   /* 모션 */
   --ease-reveal: cubic-bezier(.2, .7, .2, 1);
   --ease-sheet: cubic-bezier(.23, 1, .32, 1);
+  --ease-lift: cubic-bezier(.16, 1, .3, 1);
 
-  --font: 'Spoqa Han Sans Neo', 'Noto Sans KR', -apple-system, BlinkMacSystemFont,
-    'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+  --font: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
 }

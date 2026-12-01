@@ -25,33 +25,76 @@
     watchReveal();
     watchFloat();
     window.AddonMedia.init(root, { play: R.I.play, pause: R.I.pause });
-    root.querySelectorAll('.ap-shots-track').forEach((t) => {
-      t.addEventListener('scroll', () => updateShotNav(t), { passive: true });
-      updateShotNav(t);
+    initProof();
+  }
+
+  const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const smooth = () => (reduced() ? 'auto' : 'smooth');
+
+  // ---------- 히어로 폰 캐러셀 (§10.13 .ap-proof) ----------
+  const PROOF_MS = 3200;
+  const PROOF_REST_MS = 6000;
+  const proofItems = (fig) => data.tabs.find((t) => t.id === fig.dataset.tab).hero.proof.items;
+
+  function setProof(fig, i) {
+    const items = proofItems(fig);
+    const n = (i + items.length) % items.length;
+    fig.dataset.i = String(n);
+    fig.querySelectorAll('.ap-phone-img').forEach((img, k) => img.classList.toggle('is-on', k === n));
+    fig.querySelectorAll('.ap-dot').forEach((d, k) => {
+      d.classList.toggle('is-on', k === n);
+      d.setAttribute('aria-current', String(k === n));
     });
+    const cap = fig.querySelector('.ap-proof-cap');
+    cap.innerHTML = `<b>"${R.esc(items[n].query)}" 검색</b><span>${R.esc(items[n].caption)}</span>`;
   }
 
-  const smooth = () => (matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth');
+  // 손으로 넘기면 잠시 자동 넘김을 쉰다
+  const restProof = (fig) => { fig.dataset.rest = String(Date.now() + PROOF_REST_MS); };
+  const stepProof = (fig, dir) => { setProof(fig, Number(fig.dataset.i) + dir); restProof(fig); };
 
-  // 갤러리 이전·다음: 양 끝에서 비활성, 2장씩 이동(§10.5 .ap-shots)
-  function updateShotNav(track) {
-    const sec = track.closest('.ap-shots');
-    const max = track.scrollWidth - track.clientWidth - 2;
-    sec.querySelector('[data-act="shots-prev"]').disabled = track.scrollLeft <= 2;
-    sec.querySelector('[data-act="shots-next"]').disabled = track.scrollLeft >= max;
-  }
-
-  function moveShots(btn, dir) {
-    const track = btn.closest('.ap-shots').querySelector('.ap-shots-track');
-    const item = track.querySelector('.ap-shot');
-    const step = (item.getBoundingClientRect().width + 12) * 2;
-    track.scrollBy({ left: dir * step, behavior: smooth() });
+  function initProof() {
+    const figs = root.querySelectorAll('.ap-proof');
+    const seen = new Set();
+    if ('IntersectionObserver' in window) {
+      const io = new IntersectionObserver((ents) => {
+        ents.forEach((en) => { if (en.isIntersecting) seen.add(en.target); else seen.delete(en.target); });
+      }, { threshold: 0.3 });
+      figs.forEach((f) => io.observe(f));
+    }
+    figs.forEach((fig) => {
+      const phone = fig.querySelector('.ap-phone');
+      let x0 = null;
+      phone.addEventListener('pointerdown', (e) => { x0 = e.clientX; });
+      phone.addEventListener('pointerup', (e) => {
+        if (x0 === null) return;
+        const dx = e.clientX - x0;
+        x0 = null;
+        if (Math.abs(dx) > 40) { fig.dataset.swiped = '1'; stepProof(fig, dx < 0 ? 1 : -1); }
+      });
+      phone.addEventListener('keydown', (e) => {
+        if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+        e.preventDefault();
+        stepProof(fig, e.key === 'ArrowRight' ? 1 : -1);
+      });
+    });
+    // 자동 넘김: 움직임 줄이기·숨은 탭·화면 밖·쉬는 중이면 멈춘다
+    if (reduced()) return;
+    setInterval(() => {
+      if (document.hidden) return;
+      figs.forEach((fig) => {
+        const visible = !fig.closest('.ap-panel').hidden && (!('IntersectionObserver' in window) || seen.has(fig));
+        if (visible && Date.now() > Number(fig.dataset.rest || 0)) setProof(fig, Number(fig.dataset.i) + 1);
+      });
+    }, PROOF_MS);
   }
 
   function openZoom(btn) {
-    const tab = data.tabs.find((t) => t.id === btn.dataset.tab);
+    const fig = btn.closest('.ap-proof');
+    if (fig.dataset.swiped) { delete fig.dataset.swiped; return; }
+    restProof(fig);
     state.opener = btn;
-    state.sheet = { kind: 'zoom', shot: tab.gallery.items[Number(btn.dataset.i)], paying: false };
+    state.sheet = { kind: 'zoom', shot: proofItems(fig)[Number(fig.dataset.i)], paying: false };
     showSheet();
   }
 
@@ -190,21 +233,13 @@
     if (act === 'tab') selectTab(el.dataset.tab, false);
     else if (act === 'buy') openSheet(el.dataset.product, el);
     else if (act === 'loop-toggle') window.AddonMedia.toggle(root, el.dataset.loop);
-    else if (act === 'shot-zoom') openZoom(el);
-    else if (act === 'shots-prev') moveShots(el, -1);
-    else if (act === 'shots-next') moveShots(el, 1);
+    else if (act === 'proof-zoom') openZoom(el);
+    else if (act === 'proof-dot') { const f = el.closest('.ap-proof'); setProof(f, Number(el.dataset.i)); restProof(f); }
     else if (act === 'to-price') toPrice(el.dataset.tab, el.dataset.where);
     else if (act === 'reload') location.reload();
   });
 
   root.addEventListener('keydown', (e) => {
-    const shot = e.target.closest('.ap-shot');
-    if (shot && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) {
-      e.preventDefault();
-      const sib = e.key === 'ArrowRight' ? shot.nextElementSibling : shot.previousElementSibling;
-      if (sib) { sib.focus(); sib.scrollIntoView({ behavior: smooth(), block: 'nearest', inline: 'start' }); }
-      return;
-    }
     const el = e.target.closest('[data-act="tab"]');
     if (!el || !['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) return;
     e.preventDefault();
