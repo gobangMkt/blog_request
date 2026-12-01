@@ -1044,6 +1044,8 @@
       Array.prototype.forEach.call(document.querySelectorAll('.ptab'), function (x) { x.setAttribute('aria-selected', x === b ? 'true' : 'false'); });
       $('fKind').hidden = pTab === 'billy'; // 빌리투어 탭은 유형이 하나라 유형 조건을 숨긴다
       if (pTab === 'billy' && fKind !== 'all') { fKind = 'all'; ddKind.setValue('all'); }
+      // 빌리투어는 글이 아니라 투어영상이라 상태 이름을 영상에 맞춘다(값은 같고 글자만 다름)
+      ddState.setLabels(pTab === 'billy' ? { writing: '제작 전', basic_done: '완료' } : null);
       page = 1;
       // 결제 추이 구분도 고른 상품으로 맞춘다(그 뒤 추이 드롭다운에서 따로 바꿀 수 있다)
       var tk = $('trKind'); if (tk.value !== pTab) { tk.value = pTab; tk.dispatchEvent(new Event('change')); }
@@ -1445,7 +1447,7 @@
     $('statTitle').textContent = '시트 DB';
     var hid = items.filter(function (it) { return WRITTEN[it.stage]; }).length;
     var due = items.filter(isDue).length;
-    if (pTab === 'billy') $('statSum').textContent = '할 일 ' + w + '건 · 진행 전 ' + w + (hideDone && hid ? ' · 완료 ' + hid + '건 숨김' : '');
+    if (pTab === 'billy') $('statSum').textContent = '할 일 ' + w + '건 · 제작 전 ' + w + (hideDone && hid ? ' · 완료 ' + hid + '건 숨김' : '');
     else $('statSum').textContent = '할 일 ' + (w + sw + due) + '건 · 작성 전 ' + w + ' · 완료 알림 전 ' + sw + (due ? ' · 작성 가능 ' + due : '') + (hideDone && hid ? ' · 작성 완료 ' + hid + '건 숨김' : '');
     syncReset();
     var box = $('statList'); box.innerHTML = '';
@@ -1506,7 +1508,7 @@
     var pv = priceOf(it); price.textContent = pv > 0 ? won(pv) : '-';
     var st = document.createElement('span'); st.className = 'c-st';
     var chip = document.createElement('span'); chip.className = 'chip ' + it.stage; chip.textContent = ST_TEXT[it.stage] || it.stage;
-    if (it.billy) { chip.textContent = it.stage === 'basic_done' ? '완료' : '진행 전'; kind.title = it.product || it.kind; }
+    if (it.billy) { chip.textContent = it.stage === 'basic_done' ? '완료' : '제작 전'; kind.title = it.product || it.kind; }
     var wt = waitOf(it);
     if (wt) { // 응답 대기: 5일까지 D-day, 지나면 작성 가능(주황 = 내가 할 일)
       chip.className = 'chip ' + (wt.due ? 'sendwait' : 'notified');

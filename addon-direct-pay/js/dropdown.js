@@ -83,7 +83,16 @@
     paint();
     return {
       get value() { return value; },
-      setValue: function (v) { value = v; paint(); }
+      setValue: function (v) { value = v; paint(); },
+      // 같은 값에 다른 글자를 붙인다(map에 없는 값은 처음 글자로 돌아간다). 상품 탭마다 상태 이름이 다를 때 쓴다
+      setLabels: function (map) {
+        opts.forEach(function (o, k) {
+          if (o.t0 == null) o.t0 = o.t;
+          o.t = map && map[o.v] ? map[o.v] : o.t0;
+          lis[k].lastChild.textContent = o.t;
+        });
+        paint();
+      }
     };
   }
 
