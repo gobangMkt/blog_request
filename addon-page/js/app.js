@@ -38,7 +38,7 @@
   function openZoom(btn) {
     const tab = data.tabs.find((t) => t.id === btn.dataset.tab);
     state.opener = btn;
-    state.sheet = { kind: 'zoom', shot: tab.shots.items[Number(btn.dataset.i)], paying: false };
+    state.sheet = { kind: 'zoom', shot: tab.proof.items[Number(btn.dataset.i)], paying: false };
     showSheet();
   }
 
@@ -51,12 +51,41 @@
     api.track('addon_to_price', { tab: tabId, from: where });
   }
 
-  // 떠 있는 CTA: 머리·가격·마무리 중 하나라도 보이면 숨긴다(§10.16 .ap-float)
+  // 보조 버튼: 같은 탭의 다른 구간(검색 화면·견본 영상)으로 이동(§10.17 히어로 버튼)
+  function toSec(id) {
+    const sec = document.getElementById(id);
+    if (sec) sec.scrollIntoView({ behavior: smooth(), block: 'start' });
+  }
+
+  // 캡처 벽 펼치기: 처음 두 줄 + 흐림 → 전부(§10.17 .ap-wall)
+  function openWall(btn) {
+    const wall = document.getElementById('wall-' + btn.dataset.tab);
+    wall.classList.add('is-open');
+    btn.setAttribute('aria-expanded', 'true');
+    btn.hidden = true;
+    const next = wall.querySelectorAll('.ap-wall-img')[4];
+    if (next) next.focus({ preventScroll: true });
+    api.track('addon_wall_more', { tab: btn.dataset.tab });
+  }
+
+  // 견본 글 토글: 고른 편만 보인다(§10.17 .ap-toggles)
+  function showMock(btn) {
+    const box = btn.closest('.ap-in');
+    box.querySelectorAll('.ap-toggle').forEach((b) => {
+      const on = b === btn;
+      b.setAttribute('aria-selected', String(on));
+      b.tabIndex = on ? 0 : -1;
+    });
+    box.querySelectorAll('.ap-mock').forEach((m) => { m.hidden = m.id !== btn.getAttribute('aria-controls'); });
+    api.track('addon_sample_type', { tab: btn.dataset.tab, i: Number(btn.dataset.i) });
+  }
+
+  // 하단 고정 바: 히어로·가격·마무리 중 하나라도 보이면 숨긴다(§10.17 .ap-float)
   function watchFloat() {
     if (!('IntersectionObserver' in window)) return;
     root.querySelectorAll('.ap-panel').forEach((panel) => {
       const fl = panel.querySelector('.ap-float');
-      const targets = panel.querySelectorAll('.ap-top, .ap-pricing, .ap-final');
+      const targets = panel.querySelectorAll('.ap-hero, .ap-pricing, .ap-final');
       const seen = new Set();
       const io = new IntersectionObserver((ents) => {
         ents.forEach((en) => { if (en.isIntersecting) seen.add(en.target); else seen.delete(en.target); });
@@ -168,6 +197,9 @@
     else if (act === 'loop-toggle') window.AddonMedia.toggle(root, el.dataset.loop);
     else if (act === 'shot-zoom') openZoom(el);
     else if (act === 'to-price') toPrice(el.dataset.tab, el.dataset.where);
+    else if (act === 'to-sec') toSec(el.dataset.to);
+    else if (act === 'wall-more') openWall(el);
+    else if (act === 'mock-tab') showMock(el);
     else if (act === 'reload') location.reload();
   });
 

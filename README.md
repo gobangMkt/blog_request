@@ -12,7 +12,7 @@
 |------|------|------|------|
 | `15만원-여름특가/` | 여름특가 15만원 (정가 30만 · 50%) | 신규 포함 | 일반 공개 신청폼 |
 | `addon-direct-pay/` | 고급형 150,000원 직접결제 | 원장 전용 | 결제 뒤 제출. 상세 `addon-direct-pay/README.md` |
-| `addon-page/` | 부가상품 전용 페이지(블로그·영상 탭, 4상품) | 고객용 상품 상세페이지 프로토타입(12.01 6판) | U사장님 센터에 들어갈 화면. 탭마다 머리(조건 줄) → 실제 검색 화면·실제 글(블로그) 또는 실제 영상 견본 → 기준 붙은 숫자 → 가격·비교표 → 진행 방식 순. 외부 출시작 4곳 값(흰 바탕 왼쪽 정렬, 장식 없음), 색은 탭별 BI(§10.15·§10.16). 결제 API 자리만 비어 있음. 남은 결정: 캡처·영상 견본 공개 여부(HANDOVER 5절). 상세 `addon-page/HANDOVER.md` |
+| `addon-page/` | 부가상품 전용 페이지(블로그·영상 탭, 4상품) | 고객용 상품 상세페이지 프로토타입(12.02 7판, 토미 검수 대기) | U사장님 센터에 들어갈 화면. 서비스 대행 판매형 문법(디자인팀장 지식, 원본 브랜드잇다·에이트믹스·블로그메이트·FitCL영상·팀업힐): 어두운 히어로 → 실제 검색 캡처 벽 → 실제 발행 글 → 다른 방법 비교 → 가격·1:1 비교 → 진행 단계 → 결제 전 확인 → 질문 → 마무리. 규율 `docs/design-system.md` §10.17. 결제 API 자리만 비어 있음. 남은 결정: 캡처·영상 견본 공개 여부(HANDOVER 5절). 상세 `addon-page/HANDOVER.md` |
 
 - 11.26 삭제: 10만원 CRM 폼(`10만원-CRM판매/`·`r10/`, 마지막 접수 07.07)과 옛 상세 랜딩(`15만원-여름특가/landing/`, landing-two-tau-94.vercel.app). 코드는 git 이력에 있다.
 - 상품 소개 페이지는 `https://blog-gobangposting-detail.vercel.app`(이 repo 밖).
@@ -44,5 +44,5 @@
 | 대상 | URL |
 |------|-----|
 | 신청 폼(루트→15만원) | https://gobangmkt.github.io/blog_request/ |
-| 부가상품 페이지(프로토타입) | 검수본(비공개 아티팩트, 12.01 6판, 아티팩트 9번째 버전) https://claude.ai/artifact/1E2i3XeHXm5tYRDpBwDkDq · 로컬 http://localhost:4321/addon-page/ · 공개 주소 https://gobangmkt.github.io/blog_request/addon-page/ 는 코드만(캡처·영상 견본 공개 여부 결정 전) |
+| 부가상품 페이지(프로토타입) | 검수본(비공개 아티팩트, 12.02 7판, 아티팩트 10번째 버전) https://claude.ai/artifact/1E2i3XeHXm5tYRDpBwDkDq · 로컬 http://localhost:4321/addon-page/ · 공개 주소 https://gobangmkt.github.io/blog_request/addon-page/ 는 코드만(캡처·영상 견본 공개 여부 결정 전) |
 | GitHub repo | https://github.com/gobangMkt/blog_request |
