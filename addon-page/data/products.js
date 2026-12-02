@@ -180,7 +180,7 @@ window.ADDON_DATA = {
               { img: 'assets/photo/comma-p-lobby.webp', tag: '입구' },
               { img: 'assets/photo/comma-p-room.webp', tag: '방' },
             ],
-            youtube: { label: '유튜브에서 전체 영상 보기', url: 'https://www.youtube.com/watch?v=fE1iJnV3DLE' },
+            youtube: { label: '유튜브에서 전체 영상 보기', url: 'https://www.youtube.com/watch?v=nGz1eSAIyVs' },
           },
         ],
       },
