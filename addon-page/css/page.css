@@ -71,6 +71,7 @@
   display: inline-block; margin-bottom: 12px; padding: 5px 12px; border-radius: 999px;
   background: var(--tint); color: var(--acc-d); font-size: 14px; font-weight: 800; line-height: 1.4;
 }
+.ap-lbl b { margin-right: 6px; padding: 1px 7px; border-radius: 6px; background: var(--acc); color: #fff; font-weight: 800; }
 .ap-points { display: grid; gap: 8px; margin-top: 14px; }
 .ap-points li { display: flex; gap: 8px; font-size: 16px; line-height: 1.5; color: var(--ink2); }
 .ap-points svg { margin-top: 3px; fill: var(--acc); }
@@ -162,11 +163,26 @@
 .ap-hero-price { font-size: 14px; font-weight: 600; line-height: 1.5; color: var(--ink3); }
 
 .ap-hero-stage { position: relative; height: 290px; margin: 28px auto 0; max-width: 760px; }
-.ap-hero-photo { position: absolute; left: 0; top: 44px; width: 70%; margin: 0; }
-.ap-hero-photo img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; object-position: 50% 85%; border-radius: 16px; box-shadow: 0 16px 36px rgba(17, 24, 39, .16); }
-.ap-hero-photo .ap-fcard { left: 10px; top: -16px; font-size: 13px; padding: 8px 12px; }
-.ap-hero-phone { position: absolute; right: 0; top: 12px; }
-.ap-hero-phone .ap-phone { width: 140px; padding: 6px; border-radius: 26px; }
+.ap-hero-deco { position: absolute; inset: 0; pointer-events: none; }
+.ap-hero-deco i:first-child { position: absolute; right: -36px; top: 6px; width: 240px; height: 240px; border-radius: 50%; background: rgba(var(--acc-rgb), .14); }
+.ap-hero-deco i:last-child {
+  position: absolute; left: -8px; top: 26px; width: 84px; height: 84px;
+  background: radial-gradient(circle, var(--acc-br) 2px, transparent 2.6px) 0 0 / 14px 14px;
+}
+.ap-hero-photo { position: absolute; left: 0; top: 0; width: 58%; height: 100%; margin: 0; }
+.ap-hero-photo .ap-ph {
+  position: absolute; width: 76%; aspect-ratio: 4 / 5; object-fit: cover; border: 5px solid #fff; border-radius: 16px;
+  box-shadow: 0 12px 28px rgba(17, 24, 39, .16); transition: rotate .7s var(--ease-reveal) .3s, translate .7s var(--ease-reveal) .3s;
+}
+.ap-ph.is-0 { left: 0; top: 74px; rotate: -10deg; object-position: 8% 90%; }
+.ap-ph.is-2 { left: 26%; top: 60px; rotate: 8deg; }
+.ap-ph.is-1 { left: 10%; top: 82px; rotate: -1deg; z-index: 1; }
+.ap-page [data-reveal]:not(.is-in) .ap-ph { rotate: 0deg; translate: 0 0; }
+.ap-hero-photo .ap-fcard { z-index: 3; left: 2%; top: 246px; font-size: 13px; padding: 8px 12px; }
+.ap-hero-arrow { position: absolute; left: 24%; top: 10px; width: 64px; height: 45px; fill: none; stroke: var(--acc); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.ap-hero-arrow path:first-child { stroke-dasharray: 5 7; }
+.ap-hero-phone { position: absolute; right: 0; top: 12px; z-index: 2; }
+.ap-hero-phone .ap-phone { width: 148px; padding: 6px; border-radius: 26px; }
 .ap-hero-phone .ap-phone-scr { border-radius: 22px; }
 .ap-hero-phone .ap-mark em { font-size: 13px; top: -12px; padding: 1px 6px; }
 .ap-hero-phone .ap-fcard.is-rank { display: none; }
@@ -174,7 +190,7 @@
 .ap-fcard.is-rank i { display: inline-flex; align-items: center; gap: 4px; font-style: normal; font-size: 13px; font-weight: 600; color: var(--ink3); }
 .ap-fcard.is-rank i svg { fill: var(--ink3); }
 .ap-fcard.is-rank b { font-size: 17px; font-weight: 800; color: var(--acc-d); }
-.ap-hero-stage .ap-tilt { left: 40%; top: 0; }
+.ap-hero-stage .ap-tilt { left: auto; right: 34%; top: 72px; }
 
 .ap-hero-video { position: relative; max-width: 600px; margin: 28px auto 0; padding-bottom: 32px; }
 .ap-hero-video .ap-tilt { right: -6px; top: -12px; }
@@ -229,6 +245,27 @@
 .ap-why3 li { padding: 22px 4px; text-align: center; }
 .ap-why3 li + li { border-top: 1px solid var(--bdr); }
 .ap-why3 .ap-body { margin-top: 6px; }
+.ap-wfig { display: flex; align-items: center; justify-content: center; gap: 10px; height: 116px; margin-bottom: 14px; }
+.ap-wcard { padding: 12px 16px; border-radius: 14px; background: #fff; box-shadow: var(--float-shadow); text-align: left; }
+.ap-wk { font-size: 13px; font-weight: 600; color: var(--ink3); }
+.ap-wv { display: flex; align-items: center; gap: 4px; margin-top: 2px; font-size: 20px; font-weight: 900; color: var(--ink); }
+.ap-wv svg { width: 20px; height: 20px; fill: var(--acc); }
+.ap-wtag { display: inline-flex; align-items: center; gap: 2px; margin-top: 8px; padding: 2px 8px; border-radius: 6px; background: var(--tint); color: var(--acc-d); font-size: 13px; font-weight: 700; }
+.ap-wtag svg { width: 14px; height: 14px; fill: var(--acc-d); }
+.ap-wcard.is-level { rotate: -3deg; }
+.ap-wcard.is-receipt { position: relative; rotate: 3deg; border-top: 4px solid var(--acc); }
+.ap-wcard.is-receipt::after { content: ''; position: absolute; left: 10px; right: 10px; bottom: -6px; height: 6px; background: radial-gradient(circle at 6px 0, #fff 5px, transparent 5.5px) 0 0 / 12px 6px; }
+.ap-wphotos { position: relative; width: 88px; height: 84px; }
+.ap-wphotos img { position: absolute; width: 58px; height: 58px; object-fit: cover; border: 3px solid #fff; border-radius: 10px; box-shadow: 0 6px 14px rgba(17, 24, 39, .14); }
+.ap-wphotos .is-0 { left: 0; top: 0; rotate: -8deg; }
+.ap-wphotos .is-1 { left: 26px; top: 14px; rotate: 4deg; z-index: 1; }
+.ap-wphotos .is-2 { left: 8px; top: 30px; rotate: -2deg; z-index: 2; }
+.ap-warrow { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--acc); }
+.ap-warrow svg { fill: #fff; }
+.ap-wcard.is-doc { display: grid; gap: 6px; width: 84px; }
+.ap-wcard.is-doc .ap-wk { font-weight: 800; color: var(--acc-d); }
+.ap-wcard.is-doc i { display: block; height: 6px; border-radius: 3px; background: var(--pan-n); }
+.ap-wcard.is-doc i:last-child { width: 60%; }
 
 /* ---------- 비트 4. 작동 3컷(당근 smb 단계) ---------- */
 .ap-steps3 { display: grid; gap: 40px; }
@@ -246,6 +283,13 @@
 .ap-step-pan .ap-phone-scr { border-radius: 23px 23px 0 0; }
 .ap-step-pan .ap-fcard.is-tag { top: 22px; left: 50%; transform: translateX(-50%); }
 .ap-step-pan.is-order { align-items: center; }
+.ap-step-pan.is-post { align-items: flex-start; justify-content: flex-start; padding: 24px 0 0 12%; }
+.ap-step-pan.is-post .ap-phone { margin-bottom: 0; }
+.ap-step-pan.is-post .ap-fcard.is-tag { top: auto; bottom: 34px; left: auto; right: 6%; transform: none; }
+.ap-post-src { position: absolute; right: 8%; top: 30px; width: 112px; height: 110px; }
+.ap-post-src img { position: absolute; width: 92px; aspect-ratio: 4 / 3; object-fit: cover; border: 4px solid #fff; border-radius: 12px; box-shadow: var(--float-shadow); }
+.ap-post-src .is-0 { right: 0; top: 0; rotate: 6deg; }
+.ap-post-src .is-1 { right: 18px; top: 46px; rotate: -5deg; }
 .ap-fcard.is-order {
   position: relative; display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 8px 14px;
   width: min(270px, 86%); padding: 18px; white-space: normal; text-align: left;
@@ -334,7 +378,7 @@
 .ap-pnotes li::before { content: '※'; position: absolute; left: 0; }
 
 /* 상품 상세 비교(U period) */
-.ap-spec { max-width: 760px; margin: 72px auto 0; }
+.ap-spec { max-width: 760px; margin: 0 auto 48px; }
 .ap-spec .ap-h3 { margin-bottom: 20px; font-size: 22px; }
 .ap-spec table { width: 100%; border-collapse: collapse; table-layout: fixed; }
 .ap-spec th, .ap-spec td { padding: 14px 8px; font-size: 15px; line-height: 1.45; text-align: center; vertical-align: middle; }
@@ -350,10 +394,6 @@
 .ap-spec td.is-b svg { fill: var(--tier-b); }
 .ap-spec td.is-no svg { fill: #C4C9D0; }
 .ap-spec td svg { vertical-align: middle; }
-.ap-spec tfoot td { padding-top: 18px; }
-.ap-buy.is-s { min-height: 44px; margin: 0; font-size: 15px; border-radius: 10px; }
-.ap-buy.is-a { --t: var(--tier-a); --t-d: var(--tier-a-d); }
-.ap-buy.is-b { --t: var(--tier-b); --t-d: var(--tier-b-d); }
 
 /* ---------- 질문(U period) ---------- */
 .ap-faq { max-width: 760px; margin: 28px auto 0; display: grid; gap: 8px; }
@@ -373,6 +413,7 @@
 .ap-close-t { padding: 36px 24px 8px; }
 .ap-close-t .ap-sub { font-size: 15px; }
 .ap-close-t .ap-pill { margin-top: 22px; }
+.ap-close-price { margin-top: 10px; font-size: 14px; font-weight: 600; line-height: 1.5; color: var(--ink3); }
 .ap-close-fig { display: flex; justify-content: center; align-items: flex-end; height: 260px; padding-top: 24px; overflow: hidden; }
 .ap-close-fig .ap-phone { width: 210px; }
 .ap-close-fig.is-video { align-items: center; height: auto; padding: 24px; }
@@ -434,7 +475,11 @@ html.no-js .ap-page [data-reveal], html.no-js .ap-page [data-reveal] > *, html.n
   .ap-hero-pan { padding: 40px 40px 0; }
   .ap-hero-act { margin-top: 24px; }
   .ap-hero-stage { height: 300px; margin-top: 28px; }
-  .ap-hero-photo { left: 0; top: 36px; width: 56%; }
+  .ap-hero-photo { left: 0; top: 36px; width: 56%; height: auto; }
+  .ap-hero-photo .ap-ph.is-0 { position: static; width: 100%; aspect-ratio: 16 / 10; border: 0; rotate: none; object-position: 50% 85%; box-shadow: 0 16px 36px rgba(17, 24, 39, .16); }
+  .ap-hero-photo .ap-ph.is-1, .ap-hero-photo .ap-ph.is-2, .ap-hero-arrow { display: none; }
+  .ap-hero-deco i:first-child { right: 8%; top: -24px; width: 320px; height: 320px; }
+  .ap-hero-deco i:last-child { left: auto; right: 2%; top: 190px; width: 112px; height: 112px; }
   .ap-hero-photo .ap-fcard { left: 20px; top: -20px; font-size: 14px; padding: 10px 14px; }
   .ap-hero-phone { right: 15%; top: 0; }
   .ap-hero-phone .ap-phone { width: 210px; padding: 8px; border-radius: 36px; }
@@ -486,6 +531,7 @@ html.no-js .ap-page [data-reveal], html.no-js .ap-page [data-reveal] > *, html.n
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .ap-hero-photo .ap-ph { transition: none; }
   .ap-page *, .ap-sheet-wrap * { animation-duration: .001ms !important; transition-duration: .001ms !important; transition-delay: 0s !important; }
   .ap-page [data-reveal], .ap-page [data-reveal="seq"] > *, .ap-page .ap-fcard, .ap-page .ap-tilt { opacity: 1; transform: none; translate: 0 0; }
 }

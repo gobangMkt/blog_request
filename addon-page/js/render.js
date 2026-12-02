@@ -110,9 +110,11 @@
     }
     const s = tab.proof.items[h.shot];
     return sec('ap-hero', `<div class="ap-hero-pan">${heroText(tab, data, h)}`
-      + '<div class="ap-hero-stage" data-reveal="stage">'
-      + `<figure class="ap-hero-photo"><img src="${esc(h.photo.img)}" width="960" height="540" alt="지점 방 사진 예시" decoding="async">`
+      + '<div class="ap-hero-stage" data-reveal="stage"><span class="ap-hero-deco" aria-hidden="true"><i></i><i></i></span>'
+      + `<figure class="ap-hero-photo"><img class="ap-ph is-0" src="${esc(h.photo.img)}" width="960" height="540" alt="지점 방 사진 예시" decoding="async">`
+      + (h.photo.more || []).map((src, i) => `<img class="ap-ph is-${i + 1}" src="${esc(src)}" width="960" height="540" alt="" decoding="async">`).join('')
       + `<span class="ap-fcard is-photo">${I.photo}${esc(h.photo.chip)}</span></figure>`
+      + '<svg class="ap-hero-arrow" viewBox="0 0 80 56" aria-hidden="true"><path d="M4 50C14 16 42 6 70 14"/><path d="m62 6 10 8-11 6"/></svg>'
       + `<div class="ap-hero-phone">${shotPhone(s)}<span class="ap-fcard is-rank"><i>${I.search}${esc(s.query)}</i><b>${esc(h.shotChip)}</b></span></div>`
       + `<span class="ap-tilt">${esc(h.badge)}</span></div></div>`, { ref: 'b-hero' });
   }
@@ -141,13 +143,29 @@
       + `<p class="ap-note">${esc(pr.note)}</p>`, { id: `proof-${tab.id}`, ref: 'b-proof' });
   }
 
-  // ---- 비트 3. 고민 → 답(U care 말풍선 + 당근 smb 왜 필요할까요 3칸) ----
+  // ---- 비트 3. 고민 → 답(U care 말풍선 + 당근 smb 왜 필요할까요 3칸). 칸마다 작은 그림 ----
+  function wfig(kind) {
+    if (kind === 'level') {
+      return '<div class="ap-wfig" aria-hidden="true"><div class="ap-wcard is-level"><p class="ap-wk">고방 공식 블로그</p>'
+        + `<p class="ap-wv">${I.spark}최적화 2+</p><p class="ap-wtag">블덱스 조회</p></div></div>`;
+    }
+    if (kind === 'photos') {
+      return '<div class="ap-wfig" aria-hidden="true"><div class="ap-wphotos">'
+        + ['desk', 'kitchen', 'hall'].map((n, i) => `<img class="is-${i}" src="assets/photo/${n}.webp" width="960" height="540" alt="" loading="lazy">`).join('')
+        + `</div><span class="ap-warrow">${I.right}</span><div class="ap-wcard is-doc"><p class="ap-wk">글 1건</p><i></i><i></i><i></i></div></div>`;
+    }
+    if (kind === 'receipt') {
+      return '<div class="ap-wfig" aria-hidden="true"><div class="ap-wcard is-receipt"><p class="ap-wk">블로그 포스팅</p>'
+        + `<p class="ap-wv">결제 1회</p><p class="ap-wtag is-ok">${I.check}월 결제 없음</p></div></div>`;
+    }
+    return '';
+  }
   function worry(tab) {
     const w = tab.worry;
     if (!w) return '';
     const bubs = w.bubbles.map((t, i) => `<li class="ap-bub${i % 2 ? ' is-r' : ''}" style="--i:${i}">`
       + `<span class="ap-bub-ico">${I.store}</span><p>${esc(t)}</p></li>`).join('');
-    const cols = w.items.map((it) => `<li><h3 class="ap-h3">${esc(it.t)}</h3><p class="ap-body">${esc(it.d)}</p></li>`).join('');
+    const cols = w.items.map((it) => `<li>${wfig(it.fig)}<h3 class="ap-h3">${esc(it.t)}</h3><p class="ap-body">${esc(it.d)}</p></li>`).join('');
     return sec('ap-white', `<div class="ap-tpan"><ul class="ap-bubs" data-reveal="seq">${bubs}</ul></div>`
       + `<div class="ap-head is-c" data-reveal><h2 class="ap-h2">${fmt(w.title)}</h2></div>`
       + `<ul class="ap-why3" data-reveal>${cols}</ul>`, { ref: 'b-worry' });
@@ -167,7 +185,11 @@
     const items = hw.items.map((it, i) => {
       let fig = '';
       if (it.kind === 'order') fig = miniOrder(tab, data);
-      else if (it.kind === 'post') fig = `${phone(it.img, 390, 898, '', null, 'is-pan')}<span class="ap-fcard is-tag">${esc(it.chip)}</span>`;
+      else if (it.kind === 'post') {
+        fig = `${phone(it.img, 390, 898, '', null, 'is-pan')}<div class="ap-post-src" aria-hidden="true">`
+          + (it.photos || []).map((src, k) => `<img class="is-${k}" src="${esc(src)}" width="960" height="540" alt="" loading="lazy">`).join('')
+          + `</div><span class="ap-fcard is-tag">${I.photo}${esc(it.chip)}</span>`;
+      }
       else fig = `<div class="ap-frag-card">${frag(tab.proof.items[it.shot])}</div><span class="ap-fcard is-tag">${esc(it.chip)}</span>`;
       return `<li class="ap-stepc"><p class="ap-num">${i + 1}</p><h3 class="ap-h3">${esc(it.t)}</h3>`
         + `<p class="ap-body">${esc(it.d)}</p><div class="ap-step-pan is-${it.kind}">${fig}</div></li>`;
@@ -179,7 +201,7 @@
   function types(tab) {
     const t = tab.types;
     if (!t) return '';
-    const cols = t.items.map((it) => `<article class="ap-type" data-reveal><p class="ap-lbl">${esc(it.label)}</p>`
+    const cols = t.items.map((it) => `<article class="ap-type" data-reveal><p class="ap-lbl">${it.tag ? `<b>${esc(it.tag)}</b>` : ''}${esc(it.label)}</p>`
       + `<h3 class="ap-h3 is-big">${fmt(it.head)}</h3>${points(it.points)}`
       + `<div class="ap-type-pan">${phone(it.img, 390, 898, `${it.label} 실제 발행 글 첫 화면`, null, 'is-pan')}</div>`
       + `<p class="ap-cap">${esc(it.src)} · <a href="${esc(it.url)}" target="_blank" rel="noopener" data-act="example-link">실제 글 보기${I.out}</a></p></article>`).join('');
@@ -246,17 +268,16 @@
       : v === false ? `<td class="is-no">${I.x}<span class="ap-sr">없음</span></td>` : `<td>${esc(v)}</td>`);
     const body = sp.groups.map((g) => `<tr class="ap-spec-g"><th scope="rowgroup" colspan="3">${esc(g.name)}</th></tr>`
       + g.rows.map((r) => `<tr><th scope="row">${esc(r.k)}</th>${cell(r.a, 'a')}${cell(r.b, 'b')}</tr>`).join('')).join('');
-    const buy = (id, p, t) => `<td><button type="button" class="ap-buy is-s is-${t}" data-act="buy" data-product="${id}" aria-label="${esc(p.fullName)} 구매하기">구매하기</button></td>`;
     return `<div class="ap-spec" data-reveal><h3 class="ap-h3 is-c">${esc(sp.title)}</h3><table>`
       + `<thead><tr><td></td><th scope="col"><i class="is-a"></i>${esc(a.name)}</th><th scope="col"><i class="is-b"></i>${esc(b.name)}</th></tr></thead>`
-      + `<tbody>${body}</tbody><tfoot><tr><td></td>${buy(tab.products[0], a, 'a')}${buy(tab.products[1], b, 'b')}</tr></tfoot></table></div>`;
+      + `<tbody>${body}</tbody></table></div>`;
   }
   function pricing(tab, data) {
     const pr = tab.pricing;
     const cards = tab.products.map((id) => card(id, data.products[id], data.vatLabel)).join('');
     const notes = `<ul class="ap-pnotes">${pr.notes.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>`;
-    return sec('ap-white ap-pricing', `${head(pr, true)}<div class="ap-tcards" data-reveal>${cards}</div>${notes}`
-      + spec(tab, data), { id: `price-${tab.id}`, ref: 'price' });
+    return sec('ap-white ap-pricing', `${head(pr, true)}${spec(tab, data)}<div class="ap-tcards" data-reveal>${cards}</div>${notes}`,
+      { id: `price-${tab.id}`, ref: 'price' });
   }
 
   // ---- 자주 묻는 질문(U period 접기 목록) ----
@@ -278,8 +299,8 @@
       fig = `<div class="ap-close-fig">${shotPhone(tab.proof.items[f.shot], 'is-pan')}</div>`;
     }
     return sec('ap-white ap-final', `<div class="ap-close" data-reveal><div class="ap-close-t"><h2 class="ap-h2">${fmt(f.title)}</h2>`
-      + `<p class="ap-sub">${esc(f.sub)} · ${esc(priceLine(tab, data))} · ${esc(data.vatLabel)}</p>`
-      + `${pill(tab.id, f.cta, 'final')}</div>${fig}</div>`, { ref: 'close' });
+      + `<p class="ap-sub">${esc(f.sub)}</p>${pill(tab.id, f.cta, 'final')}`
+      + `<p class="ap-close-price">${esc(priceLine(tab, data))} · ${esc(data.vatLabel)}</p></div>${fig}</div>`, { ref: 'close' });
   }
 
   // 떠 있는 알약(U사장님 "제작 문의하기"). 보일지는 app.js가 정한다
