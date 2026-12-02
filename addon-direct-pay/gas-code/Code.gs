@@ -668,7 +668,14 @@ function registerPremium(payload) {
 //   sent       = 고급형 완료 알림톡 보냄(완료 내역 H 발송완료)
 //   basic_done = 직-일반 N열 작성완료(현황 탭 체크로 바꾼다); 기존 폼 건은 결제완료일이 있고 시트 행이 주황이면 basic_done(읽기 전용)
 // 배포 확인용 표식: 배포 뒤 틀린 토큰으로 listStatus를 불러 이 값이 응답에 오는지 보면 새 코드가 올라간 것(배포.bat이 확인한다)
-var BUILD = '2026-12-01-link-in-popup';
+var BUILD = '2026-12-02-applicant-name';
+
+// 지점명 뒤에 붙일 신청자 이름. 이름이 지점명을 이미 담고 있거나(이레고시원) 그 반대면 붙이지 않는다.
+function withApplicant_(branch, applicant) {
+  var a = String(applicant || '').trim(), b = String(branch || '').trim();
+  if (!a || a.indexOf(b) >= 0 || b.indexOf(a) >= 0) return '';
+  return ' · ' + a;
+}
 function listStatus(token) {
   var props = PropertiesService.getScriptProperties();
   var saved = props.getProperty('INBOX_TOKEN');
@@ -773,6 +780,7 @@ function listStatus(token) {
       // 폼의 지점 URL(gobang.kr/place/<지점번호>)에서 지점번호를 읽어 알림톡 발송 기록과 짝짓는다
       item.no = placeNo_(r[4]);
       // 직-대기 행의 신청자 칸은 이미 `지점명(번호)`라 번호를 또 붙이지 않는다
+      if (type !== PENDING_TYPE) item.applicant = name; // 시트 신청자 칸(오보연 등). 지점명으로 바꿔 보여도 이름이 남게
       if (item.no && type !== PENDING_TYPE) item.label = item.label + '(' + item.no + ')';
       if (type === PENDING_TYPE) {
         // 알림톡만 보내고 폼은 아직인 건. 발송 기록(PF_)과 같은 건이라 아래 발송 기록 줄은 이 행으로 대신한다.
@@ -853,7 +861,8 @@ function listStatus(token) {
     }
     if (form) {
       form.paired = true;
-      if (pf.name) form.label = pf.name + '(' + pf.no + ')';
+      // 결제 알림 지점명으로 바꿔도 시트 신청자 이름은 남긴다(시트는 이름, 화면은 지점명이라 같은 건을 못 찾음, 12.02)
+      if (pf.name) form.label = pf.name + '(' + pf.no + ')' + withApplicant_(pf.name, form.applicant);
       return;
     }
     if (pf.hidden) return; // 시트 DB에서 지운 응답 대기 건

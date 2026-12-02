@@ -985,7 +985,7 @@
   function passes(it) {
     if (fKind !== 'all' && it.kind !== fKind) return false;
     // 완료건 숨김(기본 켬): 작성 완료·완료 알림 보낸 건을 가린다. 그 상태를 직접 고르면 보여 준다
-    if (fQuery && normQ(String(it.label) + (it.no || '')).indexOf(fQuery) < 0) return false;
+    if (fQuery && normQ(String(it.label) + (it.no || '') + (it.applicant || '')).indexOf(fQuery) < 0) return false;
     if (hideDone && !fQuery && WRITTEN[it.stage] && fState !== 'sent' && fState !== 'basic_done') return false; // 검색 중엔 완료 건도 찾는다
     if (fState === 'all') return true;
     if (fState === 'todo') return it.stage === 'writing' || it.stage === 'sendwait' || isDue(it);
