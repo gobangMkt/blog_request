@@ -189,7 +189,7 @@
 .ap-hero-stage .ap-tilt { left: auto; right: -2px; top: -12px; }
 
 .ap-hero-video { position: relative; max-width: 600px; margin: 28px auto 0; padding-bottom: 32px; }
-.ap-hero-video .ap-tilt { right: -6px; top: -12px; }
+.ap-hero-video .ap-tilt { right: -6px; top: -12px; background: var(--acc); }
 
 /* ---------- 비트 2. 결과 먼저(토스 리뷰 카드 + 당근 마퀴) ---------- */
 .ap-proofs { display: grid; gap: 16px; }
@@ -486,7 +486,7 @@ html.no-js .ap-extras > li, html.no-js .ap-xyt, html.no-js .ap-xlist, html.no-js
 .ap-spec thead th { padding: 16px 8px; font-size: 18px; font-weight: 800; color: #fff; }
 .ap-spec thead th.is-a { background: var(--tier-a); }
 .ap-spec thead th.is-b { background: var(--tier-b); }
-.ap-spec tbody td.is-a { background: rgba(37, 185, 185, .05); }
+.ap-spec tbody td.is-a { background: rgba(var(--tier-a-rgb), .05); }
 .ap-spec tbody td.is-b { background: var(--tier-b-bg); }
 .ap-spec tbody tr:last-child > * { border-bottom: 0; }
 .ap-spec td svg { width: 24px; height: 24px; }

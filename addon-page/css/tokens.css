@@ -53,6 +53,7 @@
   --tier-a: #25B9B9;
   --tier-a-d: #138E8E;
   --tier-a-bg: #E6F7F7;
+  --tier-a-rgb: 37, 185, 185;
   --tier-b: #722ED1;
   --tier-b-d: #5B22AD;
   --tier-b-bg: #F3EDFC;
@@ -94,4 +95,9 @@
   --on-d2: #A9B8E3;
   --prem-top: #1326A5;
   --prem-sub: #C9D3EE;
+  /* 일반형 등급색 = 탭 키컬러 계열 (§10.19 1, 청록이 블로그 민트로 섞여 보여서 12.02) */
+  --tier-a: #1326A5;
+  --tier-a-d: #0F1E86;
+  --tier-a-bg: #EBF1FF;
+  --tier-a-rgb: 19, 38, 165;
 }
