@@ -127,7 +127,7 @@
       return `<article class="ap-proof" data-reveal><div class="ap-proof-t"><p class="ap-proof-line">${fmt(s.line)}</p>`
         + `<div class="ap-proof-who"><p><b>네이버 모바일 검색 화면</b><span>고방 공식 블로그 글</span></p>`
         + `<button type="button" class="ap-round" ${zoomAttr(i, s)}>${I.right}</button></div></div>`
-        + `<div class="ap-proof-fig">${frag(s)}</div></article>`;
+        + `<div class="ap-proof-fig"><div class="ap-proof-shot"><p class="ap-proof-q"><i>N</i>${esc(s.query)}</p>${frag(s, 0)}</div></div></article>`;
     }).join('');
     const rest = pr.items.map((s, i) => ({ s, i })).filter((x) => !pr.featured.includes(x.i));
     const chip = ({ s, i }) => `<button type="button" class="ap-mchip" ${zoomAttr(i, s)}>`
