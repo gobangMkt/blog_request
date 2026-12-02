@@ -112,9 +112,7 @@
     return sec('ap-hero', `<div class="ap-hero-pan">${heroText(tab, data, h)}`
       + '<div class="ap-hero-stage" data-reveal="stage"><span class="ap-hero-deco" aria-hidden="true"><i></i><i></i></span>'
       + `<figure class="ap-hero-photo"><img class="ap-ph is-0" src="${esc(h.photo.img)}" width="960" height="540" alt="지점 방 사진 예시" decoding="async">`
-      + (h.photo.more || []).map((src, i) => `<img class="ap-ph is-${i + 1}" src="${esc(src)}" width="960" height="540" alt="" decoding="async">`).join('')
       + `<span class="ap-fcard is-photo">${I.photo}${esc(h.photo.chip)}</span></figure>`
-      + '<svg class="ap-hero-arrow" viewBox="0 0 80 56" aria-hidden="true"><path d="M4 50C14 16 42 6 70 14"/><path d="m62 6 10 8-11 6"/></svg>'
       + `<div class="ap-hero-phone">${shotPhone(s)}<span class="ap-fcard is-rank"><i>${I.search}${esc(s.query)}</i><b>${esc(h.shotChip)}</b></span></div>`
       + `<span class="ap-tilt">${esc(h.badge)}</span></div></div>`, { ref: 'b-hero' });
   }
