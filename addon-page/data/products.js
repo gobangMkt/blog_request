@@ -141,7 +141,7 @@ window.ADDON_DATA = {
         sub: '외관, 복도, 주방, 방이 어떻게 이어지는지 영상으로 보여 줘요.',
         video: 'billy_premium',
         badge: '고급형 견본',
-        videoCaption: '고급형 빌리투어 실제 영상 · 다른 지점',
+        videoCaption: '고급형 빌리투어 실제 영상 · 성우 나레이션과 자막, 위치 안내까지',
         cta: '20만원부터 구매하기',
       },
       // 비트 2. 이런 지점에(U villy 2x2)
@@ -177,8 +177,8 @@ window.ADDON_DATA = {
             points: ['지점 방문 촬영과 편집', '성우 나레이션, 자막, 공간 중심 썸네일', '빌리투어 유튜브에 영구 게시'],
             how: '빌리투어 실제 영상 · 다른 지점',
             stills: [
-              { img: 'assets/photo/desk.webp', tag: '방 안 책상' },
-              { img: 'assets/photo/hall.webp', tag: '복도' },
+              { img: 'assets/photo/prem-loc.webp', tag: '위치 안내' },
+              { img: 'assets/photo/prem-room.webp', tag: '방 소개 자막' },
             ],
             youtube: { label: '유튜브에서 전체 영상 보기', url: 'https://www.youtube.com/watch?v=fE1iJnV3DLE' },
           },
