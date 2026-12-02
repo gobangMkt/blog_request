@@ -149,7 +149,7 @@
     }
     if (kind === 'photos') {
       return '<div class="ap-wfig" aria-hidden="true"><div class="ap-wphotos">'
-        + ['blog-mong-room', 'blog-yeon-room', 'blog-yeon-kitchen'].map((n, i) => `<img class="is-${i}" src="assets/photo/${n}.webp" width="966" height="725" alt="" loading="lazy">`).join('')
+        + ['blog-moment-bed', 'blog-yeon-room', 'blog-yeon-kitchen'].map((n, i) => `<img class="is-${i}" src="assets/photo/${n}.webp" width="966" height="725" alt="" loading="lazy">`).join('')
         + `</div><span class="ap-warrow">${I.right}</span><div class="ap-wcard is-doc"><p class="ap-wk">글 1건</p><i></i><i></i><i></i></div></div>`;
     }
     if (kind === 'receipt') {

@@ -171,7 +171,7 @@
 }
 .ap-hero-photo { position: absolute; left: 3%; top: 30px; z-index: 1; width: 54%; margin: 0; }
 .ap-hero-photo .ap-ph {
-  display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; object-position: 42% 50%;
+  display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; object-position: 75% 50%;
   border: 5px solid #fff; border-radius: 16px; box-shadow: 0 12px 28px rgba(17, 24, 39, .16);
   rotate: -6deg; transition: rotate .7s var(--ease-reveal) .3s;
 }
@@ -507,7 +507,7 @@ html.no-js .ap-page [data-reveal], html.no-js .ap-page [data-reveal] > *, html.n
   .ap-hero-act { margin-top: 24px; }
   .ap-hero-stage { height: 300px; margin-top: 28px; }
   .ap-hero-photo { left: 0; top: 36px; width: 56%; height: auto; }
-  .ap-hero-photo .ap-ph.is-0 { position: static; width: 100%; aspect-ratio: 16 / 10; border: 0; rotate: none; object-position: 50% 55%; box-shadow: 0 16px 36px rgba(17, 24, 39, .16); }
+  .ap-hero-photo .ap-ph.is-0 { position: static; width: 100%; aspect-ratio: 16 / 10; border: 0; rotate: none; object-position: 50% 60%; box-shadow: 0 16px 36px rgba(17, 24, 39, .16); }
   .ap-hero-deco i:first-child { right: 8%; top: -24px; width: 320px; height: 320px; }
   .ap-hero-deco i:last-child { left: auto; right: 2%; top: 190px; width: 112px; height: 112px; }
   .ap-hero-photo .ap-fcard { left: 20px; top: -20px; bottom: auto; font-size: 14px; padding: 10px 14px; }
