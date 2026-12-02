@@ -112,7 +112,7 @@
     return sec('ap-hero', `<div class="ap-hero-pan">${heroText(tab, data, h)}`
       + '<div class="ap-hero-stage" data-reveal="stage"><span class="ap-hero-deco" aria-hidden="true"><i></i><i></i></span>'
       + `<figure class="ap-hero-photo"><img class="ap-ph is-0" src="${esc(h.photo.img)}" width="966" height="725" alt="검색 화면 속 글에 쓴 지점 방 사진" decoding="async">`
-      + `<span class="ap-fcard is-photo">${I.photo}${esc(h.photo.chip)}</span></figure>`
+      + (h.photo.chip ? `<span class="ap-fcard is-photo">${I.photo}${esc(h.photo.chip)}</span>` : '') + '</figure>'
       + `<div class="ap-hero-phone">${shotPhone(s)}<span class="ap-fcard is-rank"><i>${I.search}${esc(s.query)}</i><b>${esc(h.shotChip)}</b></span></div>`
       + `<span class="ap-tilt">${esc(h.badge)}</span></div></div>`, { ref: 'b-hero' });
   }

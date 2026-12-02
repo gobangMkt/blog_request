@@ -14,7 +14,7 @@ window.ADDON_DATA = {
         eye: '네이버 블로그 포스팅',
         title: '네이버에서 검색하면 보이는\n**내 지점 소개 글**',
         sub: '등록한 사진으로 고방이 대신 써 드려요.',
-        photo: { img: 'assets/photo/blog-moment-room.webp', chip: '이 지점 등록 사진' },
+        photo: { img: 'assets/photo/blog-moment-room.webp' },
         shot: 2,
         shotChip: '검색하면 첫 글',
         badge: '실제 검색 화면',
@@ -45,7 +45,7 @@ window.ADDON_DATA = {
           '블로그를 직접 쓸 시간이 없어요',
           '새로 만든 블로그는 검색에 안 걸려요',
         ],
-        title: '고방 블로그에 올리면\n**검색에 잘 걸리는 이유**',
+        title: '직접 쓰는 것보다\n**고방에 맡기면 좋은 이유**',
         items: [
           { fig: 'level', t: '블로그를 새로 키우지 않아도', d: '블덱스 기준 최적화 2+ 고방 공식 블로그에 올라가서 **새 블로그보다 검색에 걸리기 쉬워요.**' },
           { fig: 'photos', t: '글 쓸 시간이 없어도', d: 'U사장님에 등록한 사진과 지점 정보로 **고방이 대신 써요.** 따로 준비할 건 없어요.' },
