@@ -44,5 +44,5 @@
 | 대상 | URL |
 |------|-----|
 | 신청 폼(루트→15만원) | https://gobangmkt.github.io/blog_request/ |
-| 부가상품 페이지(프로토타입) | 검수본(비공개 아티팩트, 12.02 9판 수정2 + 코멘트 2차 반영 + 히어로 예시글 교체 + 결과 캡처 카드 정리 + 이유 구간 제목 + 영상 고급형 혜택 재디자인 + 영상 탭 일반형 등급색 네이비, 아티팩트 22번째 버전, 구간마다 참고 레퍼런스 표시) https://claude.ai/artifact/1E2i3XeHXm5tYRDpBwDkDq · 로컬 http://localhost:4321/addon-page/ · 공개 주소 https://gobangmkt.github.io/blog_request/addon-page/ 는 코드만(캡처·영상 견본 공개 여부 결정 전) |
+| 부가상품 페이지(프로토타입) | 검수본(비공개 아티팩트, 12.02 9판 수정2 + 코멘트 2차 반영 + 히어로 예시글 교체 + 결과 캡처 카드 정리 + 이유 구간 제목 + 영상 고급형 혜택 재디자인 + 영상 탭 일반형 등급색 네이비 + 고급형 혜택 판 옅게·고급형 견본 유튜브 원본 자막 구간, 아티팩트 23번째 버전, 구간마다 참고 레퍼런스 표시) https://claude.ai/artifact/1E2i3XeHXm5tYRDpBwDkDq · 로컬 http://localhost:4321/addon-page/ · 공개 주소 https://gobangmkt.github.io/blog_request/addon-page/ 는 코드만(캡처·영상 견본 공개 여부 결정 전) |
 | GitHub repo | https://github.com/gobangMkt/blog_request |
