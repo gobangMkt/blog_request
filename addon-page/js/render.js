@@ -243,7 +243,7 @@
     }
     if (kind === 'mark') {
       return '<div class="ap-xfig" aria-hidden="true"><div class="ap-xlist"><div class="ap-xlist-img">'
-        + '<img src="assets/photo/kitchen.webp" alt="" loading="lazy">'
+        + '<img src="assets/photo/comma-p-room.webp" alt="" loading="lazy">'
         + `<span class="ap-xvmark">${I.play}영상</span></div><p class="ap-xlist-t"><b></b><i></i><i></i></p></div></div>`;
     }
     return '<div class="ap-xfig" aria-hidden="true"><div class="ap-xsig">'

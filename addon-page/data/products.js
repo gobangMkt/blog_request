@@ -141,7 +141,7 @@ window.ADDON_DATA = {
         sub: '외관, 복도, 주방, 방이 어떻게 이어지는지 영상으로 보여 줘요.',
         video: 'billy_premium',
         badge: '고급형 견본',
-        videoCaption: '고급형 빌리투어 실제 영상 · 성우 나레이션, 자막, 체크포인트 그래픽',
+        videoCaption: '고급형 빌리투어 실제 영상 · 촬영 감독이 걸으며 찍은 동선, 성우 나레이션, 자막',
         cta: '20만원부터 구매하기',
       },
       // 비트 2. 이런 지점에(U villy 2x2)
@@ -164,10 +164,10 @@ window.ADDON_DATA = {
             label: '일반형',
             head: '올려 둔 사진으로 만드는 영상',
             points: ['U사장님에 등록한 사진 약 18장 사용', '가로 약 1분 30초, 자막과 배경음', '지점명·안심번호가 화면에 계속 보여요'],
-            how: '견본 · 다른 지점 사진으로 만든 영상',
+            how: '견본 · 아래 고급형과 같은 지점 사진으로 만든 영상',
             stills: [
-              { img: 'assets/photo/kitchen.webp', tag: '공용 주방' },
-              { img: 'assets/video/billy_basic-poster.webp', tag: '복도' },
+              { img: 'assets/photo/comma-b-kitchen.webp', tag: '공용 주방' },
+              { img: 'assets/photo/comma-b-room.webp', tag: '방' },
             ],
           },
           {
@@ -175,10 +175,10 @@ window.ADDON_DATA = {
             label: '고급형 빌리투어',
             head: '촬영 감독이 와서 찍고 편집하는 영상',
             points: ['지점 방문 촬영과 편집', '성우 나레이션, 자막, 공간 중심 썸네일', '빌리투어 유튜브에 영구 게시'],
-            how: '빌리투어 실제 영상 · 다른 지점',
+            how: '빌리투어 실제 영상 · 위 일반형과 같은 지점',
             stills: [
-              { img: 'assets/photo/prem-loc.webp', tag: '위치 안내' },
-              { img: 'assets/photo/prem-hall.webp', tag: '복도 동선' },
+              { img: 'assets/photo/comma-p-lobby.webp', tag: '입구' },
+              { img: 'assets/photo/comma-p-room.webp', tag: '방' },
             ],
             youtube: { label: '유튜브에서 전체 영상 보기', url: 'https://www.youtube.com/watch?v=fE1iJnV3DLE' },
           },
@@ -292,7 +292,7 @@ window.ADDON_DATA = {
       listPrice: null,
       discountLabel: '',
       line: '촬영 없이 올려 둔 사진으로',
-      media: { src: 'assets/video/billy_basic.mp4', poster: 'assets/video/billy_basic-poster.webp', caption: '예시 영상 · 다른 지점 사진으로 만든 견본' },
+      media: { src: 'assets/video/billy_basic.mp4', poster: 'assets/video/billy_basic-poster.webp', caption: '예시 영상 · 사진으로 만든 견본' },
       includes: [
         '지점 사진 약 18장으로 가로 약 1분 30초',
         '외관, 복도, 주방, 방, 화장실 순서',
@@ -314,7 +314,7 @@ window.ADDON_DATA = {
       discountLabel: '',
       badge: '방문 촬영',
       line: '촬영 감독이 와서 찍고 편집해요',
-      media: { src: 'assets/video/billy_premium.mp4', poster: 'assets/video/billy_premium-poster.webp', caption: '예시 영상 · 다른 지점 빌리투어 견본' },
+      media: { src: 'assets/video/billy_premium.mp4', poster: 'assets/video/billy_premium-poster.webp', caption: '예시 영상 · 빌리투어 실제 영상' },
       includes: [
         '촬영 감독 방문 촬영·편집',
         '성우 나레이션, 자막, 공간 중심 썸네일',
