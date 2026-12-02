@@ -2,3 +2,4 @@ node_modules/
 .claude/
 uploads/
 .playwright-mcp/
+addon-page/review-refs/*.webp

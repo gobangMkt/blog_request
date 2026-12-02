@@ -27,11 +27,30 @@
     height: 40px; padding: 0 12px; border-radius: 10px; border: 1.5px solid var(--bdr); background: var(--sur);
     font: inherit; font-size: 14px; font-weight: 700; color: var(--g900);
   }
+  /* 레퍼런스 표시(검수 전용): 구간 앞에 "참고한 레퍼런스" 상자 */
+  .rr { padding: 20px 16px 0; background: transparent; font-family: var(--font); }
+  body.rr-off .rr { display: none; }
+  .rr-in { max-width: 1120px; margin: 0 auto; padding: 14px 16px; border: 1.5px dashed #E0B800; border-radius: 14px; background: #FFFBEA; }
+  .rr-h { margin: 0 0 10px; font-size: 13px; font-weight: 800; color: #7A5C00; }
+  .rr-ths { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 4px; }
+  .rr-th { flex: none; width: 220px; padding: 0; border: 1px solid #EADFB0; border-radius: 10px; background: #fff; text-align: left; cursor: zoom-in; font: inherit; }
+  .rr-th img { display: block; width: 100%; height: 120px; object-fit: cover; object-position: top; border-radius: 9px 9px 0 0; }
+  .rr-th span { display: block; padding: 6px 8px; font-size: 13px; font-weight: 700; color: #3B3200; line-height: 1.4; }
+  .rr dl { display: grid; gap: 4px; margin: 10px 0 0; }
+  .rr dl div { display: flex; gap: 8px; }
+  .rr dt { flex: none; width: 76px; font-size: 13px; font-weight: 800; color: #7A5C00; }
+  .rr dd { margin: 0; font-size: 14px; line-height: 1.5; color: #3B3200; }
+  #rr-lb { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; padding: 24px; background: rgba(0,0,0,.72); cursor: zoom-out; }
+  #rr-lb[hidden] { display: none; }
+  #rr-lb figure { margin: 0; max-width: min(900px, 100%); max-height: 100%; overflow: auto; }
+  #rr-lb img { display: block; width: 100%; border-radius: 10px; }
+  #rr-lb p { margin: 8px 0 0; color: #fff; font-size: 14px; font-weight: 700; text-align: center; }
 </style>
 
 <div class="rv">
   <div class="rv-in">
-    <p><b>검수용 화면</b> · 결제는 가짜예요. 이 막대는 실제 페이지에 없어요.</p>
+    <p><b>검수용 화면 9판</b> · 노란 상자 = 구간마다 참고한 레퍼런스(실제 페이지엔 없음). 결제는 가짜예요.</p>
+    <label><input type="checkbox" id="rv-refs" checked> 레퍼런스 표시</label>
     <label for="rv-mock">결제 시험 결과
       <select id="rv-mock">
         <option value="">성공</option>
@@ -63,3 +82,9 @@
 <script src="js/media.js"></script>
 <script src="js/reveal.js"></script>
 <script src="js/app.js"></script>
+<script src="review-refs/refs.js"></script>
+<div id="rr-lb" hidden><figure><img alt=""><p></p></figure></div>
+<script>
+  window.ReviewRefs.mount();
+  document.getElementById('rv-refs').addEventListener('change', function (e) { document.body.classList.toggle('rr-off', !e.target.checked); });
+</script>

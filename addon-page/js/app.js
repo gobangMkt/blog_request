@@ -35,11 +35,11 @@
   const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
   const smooth = () => (reduced() ? 'auto' : 'smooth');
 
-  // ---------- 검색 화면 확대 (§10.18 .ap-scene → §10.5 확대 시트) ----------
+  // ---------- 검색 화면 확대 (§10.19 .ap-proof·.ap-mchip → §10.5 확대 시트) ----------
   function openZoom(btn) {
     const tab = data.tabs.find((t) => t.id === btn.dataset.tab);
     state.opener = btn;
-    state.sheet = { kind: 'zoom', shot: tab.scene.items[Number(btn.dataset.i)], paying: false };
+    state.sheet = { kind: 'zoom', shot: tab.proof.items[Number(btn.dataset.i)], paying: false };
     showSheet();
   }
 
@@ -47,7 +47,7 @@
   function toPrice(tabId, where) {
     const sec = document.getElementById('price-' + tabId);
     sec.scrollIntoView({ behavior: smooth(), block: 'start' });
-    const name = sec.querySelector('.ap-card h3');
+    const name = sec.querySelector('.ap-tcard h3');
     setTimeout(() => name.focus({ preventScroll: true }), smooth() === 'smooth' ? 450 : 0);
     api.track('addon_to_price', { tab: tabId, from: where });
   }
@@ -58,12 +58,12 @@
     if (sec) sec.scrollIntoView({ behavior: smooth(), block: 'start' });
   }
 
-  // 떠 있는 바: 히어로·동네 장면·가격·마무리 중 하나라도 보이면 숨긴다(§10.18 5, 장면의 폰을 가리지 않게)
+  // 떠 있는 알약: 히어로·가격·마무리 중 하나라도 보이면 숨긴다(§10.19 5)
   function watchFloat() {
     if (!('IntersectionObserver' in window)) return;
     root.querySelectorAll('.ap-panel').forEach((panel) => {
       const fl = panel.querySelector('.ap-float');
-      const targets = panel.querySelectorAll('.ap-hero, .ap-scene, .ap-pricing, .ap-final');
+      const targets = panel.querySelectorAll('.ap-hero, .ap-pricing, .ap-final');
       const seen = new Set();
       const io = new IntersectionObserver((ents) => {
         ents.forEach((en) => { if (en.isIntersecting) seen.add(en.target); else seen.delete(en.target); });

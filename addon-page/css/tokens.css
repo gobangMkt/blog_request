@@ -1,4 +1,4 @@
-/* 부가상품 페이지 토큰. 값은 docs/design-system.md §10.1(시트·탭), §10.15(탭 키컬러·고급형 골드), §10.16(6판 면·글자)이 정본이다.
+/* 부가상품 페이지 토큰. 값은 docs/design-system.md §10.1(시트·탭), §10.15(탭 키컬러·고급형 골드), §10.16(6판 면·글자), §10.19(9판 등급색·영상 탭 네이비)가 정본이다.
    hex는 이 파일 한 곳에만 둔다. */
 :root {
   /* 시트·탭·결과 화면 (§10.1) */
@@ -49,6 +49,17 @@
   --gold-ink: #7A5600;
   --gold-rgb: 232, 184, 75;
 
+  /* 9판 U사장님 상품 페이지 값(§10.19 1). 등급색 = period 베이직 청록 · 프라임 보라 */
+  --tier-a: #25B9B9;
+  --tier-a-d: #138E8E;
+  --tier-a-bg: #E6F7F7;
+  --tier-b: #722ED1;
+  --tier-b-d: #5B22AD;
+  --tier-b-bg: #F3EDFC;
+  --pan-n: #F5F6F8;
+  --soft: #F9FAFB;
+  --float-shadow: 0 8px 24px rgba(17, 24, 39, .10);
+
   /* 모션 */
   --ease-reveal: cubic-bezier(.2, .7, .2, 1);
   --ease-out-strong: cubic-bezier(.23, 1, .32, 1);
@@ -58,29 +69,29 @@
   --font: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
 }
 
-/* 영상 탭 = 빌리투어 BI 네이비 (§10.15 1). 값 출처 빌리투어-상품화/colors_and_type.css */
+/* 영상 탭 = U사장님 villy 네이비 (§10.19 1, 빌리투어 BI #2B85CC 대체). 값 출처 u-ceo.kr/home/product/villy 실측 */
 [data-tone="video"] {
-  --pri-bg: #EEF6FF;
-  --pri-bg-h: #DCEBFC;
-  --pri-ink: #2563A8;
-  --pri-line: #2B85CC;
-  --acc: #2B85CC;
-  --acc-d: #2563A8;
-  --acc-br: #9CC8EE;
-  --acc-rgb: 43, 133, 204;
-  --acc-d-rgb: 37, 99, 168;
-  --tint: #EEF6FF;
-  --hl: #D6E6FB;
-  --line: #D6E4F5;
-  --hero-mid: #F5F9FF;
+  --pri-bg: #EBF1FF;
+  --pri-bg-h: #DCE6FF;
+  --pri-ink: #1326A5;
+  --pri-line: #1326A5;
+  --acc: #1326A5;
+  --acc-d: #0F1E86;
+  --acc-br: #9DB1F5;
+  --acc-rgb: 19, 38, 165;
+  --acc-d-rgb: 15, 30, 134;
+  --tint: #EBF1FF;
+  --hl: #D6E0FF;
+  --line: #D6E0F7;
+  --hero-mid: #F4F7FF;
   --ink: #1A202C;
   --ink2: #4A5568;
   --ink-rgb: 26, 32, 44;
-  --dark-a: #1A3A6B;
-  --dark-b: #12305C;
-  --dark: #0F2548;
-  --on-d: #EEF4FC;
-  --on-d2: #A9C1E3;
-  --prem-top: #1E4E8C;
-  --prem-sub: #C9D8EE;
+  --dark-a: #16246B;
+  --dark-b: #101C58;
+  --dark: #0E1848;
+  --on-d: #EEF2FC;
+  --on-d2: #A9B8E3;
+  --prem-top: #1326A5;
+  --prem-sub: #C9D3EE;
 }
