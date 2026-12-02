@@ -57,6 +57,7 @@
   --tier-b: #722ED1;
   --tier-b-d: #5B22AD;
   --tier-b-bg: #F3EDFC;
+  --tier-b-rgb: 114, 46, 209;
   --pan-n: #F5F6F8;
   --soft: #F9FAFB;
   --float-shadow: 0 8px 24px rgba(17, 24, 39, .10);
@@ -95,9 +96,13 @@
   --on-d2: #A9B8E3;
   --prem-top: #1326A5;
   --prem-sub: #C9D3EE;
-  /* 일반형 등급색 = 탭 키컬러 계열 (§10.19 1, 청록이 블로그 민트로 섞여 보여서 12.02) */
-  --tier-a: #1326A5;
-  --tier-a-d: #0F1E86;
-  --tier-a-bg: #EBF1FF;
-  --tier-a-rgb: 19, 38, 165;
+  /* 영상 탭 등급색 = 네이비 + 회색만 (§10.19 1, 12.02). 보라는 네이비와 색상이 가까워 섞여 보이고 청록은 블로그 민트라 뺀다 */
+  --tier-a: #4E5968;
+  --tier-a-d: #333D4B;
+  --tier-a-bg: #F2F4F6;
+  --tier-a-rgb: 78, 89, 104;
+  --tier-b: #1326A5;
+  --tier-b-d: #0F1E86;
+  --tier-b-bg: #EBF1FF;
+  --tier-b-rgb: 19, 38, 165;
 }

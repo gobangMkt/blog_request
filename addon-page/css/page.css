@@ -365,7 +365,7 @@ html.no-js .ap-why3 .ap-wcard.is-receipt { clip-path: none; }
   position: relative; overflow: hidden; padding: 48px 16px 20px; border-radius: var(--pan-r);
   background: linear-gradient(180deg, var(--tint) 0%, #F7F9FF 100%);
 }
-.ap-xpan::before { content: ''; position: absolute; right: -80px; top: -60px; width: 260px; height: 260px; border-radius: 50%; background: rgba(114, 46, 209, .08); filter: blur(40px); pointer-events: none; }
+.ap-xpan::before { content: ''; position: absolute; right: -80px; top: -60px; width: 260px; height: 260px; border-radius: 50%; background: rgba(var(--tier-b-rgb), .08); filter: blur(40px); pointer-events: none; }
 .ap-xpan .ap-head { position: relative; z-index: 1; }
 .ap-xpan .ap-eye { display: inline-block; padding: 5px 14px; border-radius: 999px; background: var(--tier-b-bg); color: var(--tier-b-d); }
 .ap-xpan .ap-h2 b { color: var(--tier-b); }
@@ -390,9 +390,9 @@ html.no-js .ap-why3 .ap-wcard.is-receipt { clip-path: none; }
 .ap-xyt-t b { font-size: 14px; font-weight: 800; color: var(--ink); }
 .ap-xbadge {
   position: absolute; right: calc(50% - 128px); top: 22px; display: inline-flex; align-items: center; gap: 4px; padding: 6px 12px;
-  border-radius: 999px; background: #FFD66B; color: #3B2A00; font-size: 14px; font-weight: 900; rotate: 8deg; box-shadow: 0 6px 14px rgba(17, 24, 39, .14);
+  border-radius: 999px; background: var(--acc); color: #fff; font-size: 14px; font-weight: 900; rotate: 8deg; box-shadow: 0 6px 14px rgba(17, 24, 39, .14);
 }
-.ap-xbadge svg { width: 14px; height: 14px; fill: #3B2A00; }
+.ap-xbadge svg { width: 14px; height: 14px; fill: #fff; }
 /* 2 고방 지점 카드 + 영상 마크 */
 .ap-xlist { width: 200px; overflow: hidden; border-radius: 14px; background: #fff; box-shadow: 0 10px 24px rgba(17, 24, 39, .12); }
 .ap-xlist-img { position: relative; aspect-ratio: 4 / 3; }
@@ -402,7 +402,7 @@ html.no-js .ap-why3 .ap-wcard.is-receipt { clip-path: none; }
   border-radius: 999px; background: var(--acc); color: #fff; font-size: 13px; font-weight: 800;
 }
 .ap-xvmark svg { width: 13px; height: 13px; fill: #fff; }
-.ap-xvmark::after { content: ''; position: absolute; inset: -4px; border: 2px solid #FFD66B; border-radius: 999px; opacity: 0; }
+.ap-xvmark::after { content: ''; position: absolute; inset: -4px; border: 2px solid var(--acc-br); border-radius: 999px; opacity: 0; }
 .ap-xlist-t { display: grid; gap: 6px; padding: 12px; }
 .ap-xlist-t b, .ap-xlist-t i { display: block; height: 7px; border-radius: 4px; background: #E6E8EC; }
 .ap-xlist-t b { width: 70%; height: 9px; background: #C9CDD4; }
@@ -411,14 +411,14 @@ html.no-js .ap-why3 .ap-wcard.is-receipt { clip-path: none; }
 .ap-xsig {
   position: relative; overflow: hidden; display: grid; justify-items: center; gap: 2px; width: 210px; padding: 20px 16px 18px;
   border: 2px solid transparent; border-radius: 18px;
-  background: linear-gradient(160deg, #FFFDF5, #FFFFFF) padding-box, linear-gradient(135deg, #FFD66B, #B98AF0, #FFD66B) border-box;
+  background: linear-gradient(#fff, #fff) padding-box, linear-gradient(135deg, var(--acc-br), var(--acc), var(--acc-br)) border-box;
   box-shadow: 0 10px 24px rgba(17, 24, 39, .12);
 }
 .ap-xsig::after { content: ''; position: absolute; top: 0; bottom: 0; left: -60%; width: 40%; background: linear-gradient(100deg, transparent, rgba(255, 255, 255, .85), transparent); translate: 0 0; }
-.ap-xsig-ico { display: grid; place-items: center; width: 46px; height: 46px; margin-bottom: 6px; border-radius: 50%; background: linear-gradient(135deg, #FFE28F, #F5B83D); }
-.ap-xsig-ico svg { width: 24px; height: 24px; fill: #6B4500; }
+.ap-xsig-ico { display: grid; place-items: center; width: 46px; height: 46px; margin-bottom: 6px; border-radius: 50%; background: var(--tint); }
+.ap-xsig-ico svg { width: 24px; height: 24px; fill: var(--acc); }
 .ap-xsig-k { font-size: 13px; font-weight: 700; color: var(--ink3); }
-.ap-xsig-v { font-size: 28px; font-weight: 900; letter-spacing: -0.02em; background: linear-gradient(90deg, #B07A00, #722ED1); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.ap-xsig-v { font-size: 28px; font-weight: 900; letter-spacing: -0.02em; color: var(--acc); }
 .ap-xsig-ok { display: inline-flex; align-items: center; gap: 3px; margin-top: 8px; padding: 3px 10px; border-radius: 999px; background: var(--tier-b); color: #fff; font-size: 13px; font-weight: 800; }
 .ap-xsig-ok svg { width: 13px; height: 13px; fill: #fff; }
 /* 등장: 카드 차례로 → 장면 튀어나옴 → 배지·마크·반짝임 */
@@ -440,7 +440,7 @@ html.no-js .ap-extras > li, html.no-js .ap-xyt, html.no-js .ap-xlist, html.no-js
   --t: var(--tier-a); --t-d: var(--tier-a-d); --t-bg: var(--tier-a-bg);
   position: relative; padding: 26px 22px 24px; border: 1.5px solid var(--bdr); border-radius: 20px; background: #fff;
 }
-.ap-tcard.is-b { --t: var(--tier-b); --t-d: var(--tier-b-d); --t-bg: var(--tier-b-bg); border: 2px solid var(--t); box-shadow: 0 12px 32px rgba(114, 46, 209, .12); }
+.ap-tcard.is-b { --t: var(--tier-b); --t-d: var(--tier-b-d); --t-bg: var(--tier-b-bg); border: 2px solid var(--t); box-shadow: 0 12px 32px rgba(var(--tier-b-rgb), .12); }
 .ap-tbadge {
   position: absolute; top: -14px; left: 22px; padding: 4px 12px; border-radius: 999px; background: var(--t); color: #fff;
   font-size: 13px; font-weight: 800; line-height: 1.4;
@@ -481,7 +481,7 @@ html.no-js .ap-extras > li, html.no-js .ap-xyt, html.no-js .ap-xlist, html.no-js
 .ap-spec tbody tr:last-child td.is-b { box-shadow: inset 2px 0 0 var(--tier-b), inset -2px 0 0 var(--tier-b), inset 0 -2px 0 var(--tier-b); }
 .ap-spec thead th em { display: inline-block; margin-left: 6px; padding: 1px 8px; border-radius: 999px; background: #fff; color: var(--tier-b-d); font-size: 13px; font-style: normal; font-weight: 800; vertical-align: 2px; }
 .ap-spec tr.ap-spec-g td { background: var(--pan-n); }
-.ap-spec tr.ap-spec-g td.is-b { background: #E9DDFB; }
+.ap-spec tr.ap-spec-g td.is-b { background: rgba(var(--tier-b-rgb), .16); }
 .ap-spec thead th { padding: 16px 8px; font-size: 18px; font-weight: 800; color: #fff; }
 .ap-spec thead th.is-a { background: var(--tier-a); }
 .ap-spec thead th.is-b { background: var(--tier-b); }

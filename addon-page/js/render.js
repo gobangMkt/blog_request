@@ -237,7 +237,7 @@
   function xfig(kind) {
     if (kind === 'yt') {
       return '<div class="ap-xfig" aria-hidden="true"><div class="ap-xyt"><div class="ap-xyt-th">'
-        + '<img src="assets/video/billy_premium-poster.webp" alt="" loading="lazy">'
+        + '<img src="assets/photo/prem-yt-thumb.webp" alt="" loading="lazy">'
         + `<span class="ap-xyt-play">${I.play}</span></div><p class="ap-xyt-t"><b>빌리투어</b>지점 소개 영상</p></div>`
         + `<span class="ap-xbadge">${I.check}영구 게시</span></div>`;
     }
