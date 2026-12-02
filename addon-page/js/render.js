@@ -125,7 +125,7 @@
     const cards = pr.featured.map((i) => {
       const s = pr.items[i];
       return `<article class="ap-proof" data-reveal><div class="ap-proof-t"><p class="ap-proof-line">${fmt(s.line)}</p>`
-        + `<div class="ap-proof-who"><p><b>${esc(s.branch)}</b><span>네이버 모바일 · 고방 공식 블로그</span></p>`
+        + `<div class="ap-proof-who"><p><b>네이버 모바일 검색 화면</b><span>고방 공식 블로그 글</span></p>`
         + `<button type="button" class="ap-round" ${zoomAttr(i, s)}>${I.right}</button></div></div>`
         + `<div class="ap-proof-fig">${frag(s)}</div></article>`;
     }).join('');
