@@ -73,7 +73,7 @@ function span(cls, text) {
 
 const SHEET_URL = 'https://docs.google.com/spreadsheets/d/1lgAsrtoeqv1-g3Nh3D21zTyuGLdAZuP5jSXxftlIxh0/edit';
 
-/** 이 결제가 부가상품 페이지에서 어떻게 보이는지 한 칸으로: 바뀜(파랑 칩 + 지점) · 이미 있음 · 없음 */
+/** 이 결제가 주문 관리에서 어떻게 보이는지 한 칸으로: 바뀜(파랑 칩 + 지점) · 이미 있음 · 없음 */
 function pageCell(pg, isNew) {
   const cell = document.createElement('span');
   cell.className = 'c-page';
@@ -102,7 +102,7 @@ function pageCell(pg, isNew) {
 function verdictOf(blogCount, added, pageChanged) {
   const changes = [];
   if (added) changes.push(`시트에 새 결제 ${added}건 추가`);
-  if (pageChanged) changes.push(`부가상품 페이지 ${pageChanged}건 결제 완료로 바뀜`);
+  if (pageChanged) changes.push(`주문 관리 ${pageChanged}건 결제 완료로 바뀜`);
   if (changes.length) return changes.join(' · ');
   if (!blogCount) return '바뀐 것 없음. 기간 안에 블로그 결제가 없습니다.';
   return `바뀐 것 없음. 블로그 결제 ${blogCount}건이 모두 이미 시트에 있던 건입니다.`;
