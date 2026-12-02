@@ -192,7 +192,7 @@
 .ap-hero-video .ap-tilt { right: -6px; top: -12px; }
 
 /* ---------- 비트 2. 결과 먼저(토스 리뷰 카드 + 당근 마퀴) ---------- */
-.ap-proofs { display: grid; gap: 16px; max-width: 920px; margin: 0 auto; }
+.ap-proofs { display: grid; gap: 16px; }
 .ap-proof { display: grid; overflow: hidden; border-radius: 24px; background: #fff; }
 .ap-proof-t { display: flex; flex-direction: column; justify-content: space-between; gap: 24px; padding: 26px 24px 22px; }
 .ap-proof-line { font-size: 21px; font-weight: 700; line-height: 1.45; letter-spacing: -0.02em; }
@@ -226,14 +226,14 @@
 
 /* ---------- 비트 3. 고민 → 답(U care 말풍선 + 당근 3칸) ---------- */
 .ap-tpan { padding: 32px 18px; border-radius: var(--pan-r); background: var(--tint); }
-.ap-bubs { display: grid; gap: 14px; max-width: 680px; margin: 0 auto; }
+.ap-bubs { display: grid; gap: 16px; max-width: 760px; margin: 0 auto; }
 .ap-bub { display: flex; align-items: center; gap: 10px; max-width: 90%; }
 .ap-bub.is-r { flex-direction: row-reverse; margin-left: auto; }
-.ap-bub-ico { display: grid; place-items: center; flex: none; width: 40px; height: 40px; border-radius: 50%; background: #fff; }
-.ap-bub-ico svg { width: 22px; height: 22px; fill: var(--acc); }
+.ap-bub-ico { display: grid; place-items: center; flex: none; width: 46px; height: 46px; border-radius: 50%; background: var(--acc); }
+.ap-bub-ico svg { width: 24px; height: 24px; fill: #fff; }
 .ap-bub p {
-  padding: 13px 18px; border-radius: 18px 18px 18px 4px; background: #fff; box-shadow: 0 4px 14px rgba(17, 24, 39, .06);
-  font-size: 16px; font-weight: 600; line-height: 1.5;
+  padding: 15px 20px; border-radius: 20px 20px 20px 4px; background: #fff; box-shadow: 0 8px 22px rgba(17, 24, 39, .10);
+  font-size: 17px; font-weight: 700; line-height: 1.5; color: var(--ink);
 }
 .ap-bub.is-r p { border-radius: 18px 18px 4px 18px; }
 .ap-tpan + .ap-head { margin-top: 56px; }
@@ -375,17 +375,19 @@
 
 /* 상품 상세 비교(U period) */
 .ap-spec { max-width: 760px; margin: 0 auto 48px; }
-.ap-spec .ap-h3 { margin-bottom: 20px; font-size: 22px; }
-.ap-spec table { width: 100%; border-collapse: collapse; table-layout: fixed; }
-.ap-spec th, .ap-spec td { padding: 14px 8px; font-size: 15px; line-height: 1.45; text-align: center; vertical-align: middle; }
-.ap-spec thead th { font-size: 16px; font-weight: 800; }
-.ap-spec thead i { display: inline-block; width: 10px; height: 10px; margin-right: 6px; border-radius: 3px; vertical-align: 1px; }
-.ap-spec thead i.is-a { background: var(--tier-a); }
-.ap-spec thead i.is-b { background: var(--tier-b); }
-.ap-spec tbody th { font-weight: 600; color: var(--ink2); text-align: left; padding-left: 12px; }
-.ap-spec tbody tr { border-bottom: 1px solid var(--bdr); }
-.ap-spec tr.ap-spec-g { border-bottom: 0; }
-.ap-spec tr.ap-spec-g th { padding: 8px 12px; background: var(--pan-n); font-size: 14px; font-weight: 800; color: var(--ink); text-align: left; }
+.ap-spec .ap-h3 { margin-bottom: 20px; font-size: 24px; }
+.ap-spec table { width: 100%; border-collapse: separate; border-spacing: 0; table-layout: fixed; overflow: hidden; border: 1.5px solid var(--bdr); border-radius: 20px; background: #fff; }
+.ap-spec th, .ap-spec td { padding: 14px 8px; font-size: 15px; line-height: 1.45; text-align: center; vertical-align: middle; border-bottom: 1px solid var(--bdr); }
+.ap-spec td { font-weight: 700; color: var(--ink); }
+.ap-spec thead th { padding: 16px 8px; font-size: 18px; font-weight: 800; color: #fff; }
+.ap-spec thead th.is-a { background: var(--tier-a); }
+.ap-spec thead th.is-b { background: var(--tier-b); }
+.ap-spec tbody td.is-a { background: rgba(37, 185, 185, .05); }
+.ap-spec tbody td.is-b { background: var(--tier-b-bg); }
+.ap-spec tbody tr:last-child > * { border-bottom: 0; }
+.ap-spec td svg { width: 24px; height: 24px; }
+.ap-spec tbody th { font-weight: 600; color: var(--ink2); text-align: left; padding-left: 14px; }
+.ap-spec tr.ap-spec-g th { padding: 8px 14px; background: var(--pan-n); font-size: 14px; font-weight: 800; color: var(--ink); text-align: left; }
 .ap-spec td.is-a svg { fill: var(--tier-a); }
 .ap-spec td.is-b svg { fill: var(--tier-b); }
 .ap-spec td.is-no svg { fill: #C4C9D0; }
@@ -410,7 +412,7 @@
 .ap-close-t .ap-sub { font-size: 15px; }
 .ap-close-t .ap-pill { margin-top: 22px; }
 .ap-close-price { margin-top: 10px; font-size: 14px; font-weight: 600; line-height: 1.5; color: var(--ink3); }
-.ap-close-fig { display: flex; justify-content: center; align-items: flex-end; height: 260px; padding-top: 24px; overflow: hidden; }
+.ap-close-fig { display: flex; justify-content: center; align-items: flex-start; height: 260px; padding-top: 24px; overflow: hidden; }
 .ap-close-fig .ap-phone { width: 210px; }
 .ap-close-fig.is-video { align-items: center; height: auto; padding: 24px; }
 .ap-close-fig.is-video .ap-vcard { width: 100%; }
@@ -491,7 +493,7 @@ html.no-js .ap-page [data-reveal], html.no-js .ap-page [data-reveal] > *, html.n
   .ap-marq { margin-inline: 0; }
 
   .ap-tpan { padding: 48px 40px; }
-  .ap-bub p { font-size: 17px; }
+  .ap-bub p { font-size: 20px; padding: 18px 24px; }
   .ap-why3 { grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 12px 8px; }
   .ap-why3 li { padding: 28px 24px; }
   .ap-why3 li + li { border-top: 0; position: relative; }

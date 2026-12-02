@@ -263,11 +263,11 @@
     const sp = tab.spec;
     const [a, b] = tierProducts(tab, data);
     const cell = (v, t) => (v === true ? `<td class="is-${t}">${I.checkC}<span class="ap-sr">있음</span></td>`
-      : v === false ? `<td class="is-no">${I.x}<span class="ap-sr">없음</span></td>` : `<td>${esc(v)}</td>`);
+      : v === false ? `<td class="is-${t} is-no">${I.x}<span class="ap-sr">없음</span></td>` : `<td class="is-${t}">${esc(v)}</td>`);
     const body = sp.groups.map((g) => `<tr class="ap-spec-g"><th scope="rowgroup" colspan="3">${esc(g.name)}</th></tr>`
       + g.rows.map((r) => `<tr><th scope="row">${esc(r.k)}</th>${cell(r.a, 'a')}${cell(r.b, 'b')}</tr>`).join('')).join('');
     return `<div class="ap-spec" data-reveal><h3 class="ap-h3 is-c">${esc(sp.title)}</h3><table>`
-      + `<thead><tr><td></td><th scope="col"><i class="is-a"></i>${esc(a.name)}</th><th scope="col"><i class="is-b"></i>${esc(b.name)}</th></tr></thead>`
+      + `<thead><tr><td></td><th scope="col" class="is-a">${esc(a.name)}</th><th scope="col" class="is-b">${esc(b.name)}</th></tr></thead>`
       + `<tbody>${body}</tbody></table></div>`;
   }
   function pricing(tab, data) {
