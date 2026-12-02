@@ -14,7 +14,7 @@ window.ADDON_DATA = {
         eye: '네이버 블로그 포스팅',
         title: '네이버에서 검색하면 보이는\n**내 지점 소개 글**',
         sub: '등록한 사진으로 고방이 대신 써 드려요.',
-        photo: { img: 'assets/photo/kitchen.webp', chip: '등록한 지점 사진' },
+        photo: { img: 'assets/photo/blog-mong-room.webp', chip: '이 지점 등록 사진' },
         shot: 0,
         shotChip: '검색하면 첫 글',
         badge: '실제 검색 화면',
@@ -47,9 +47,9 @@ window.ADDON_DATA = {
         ],
         title: '고방 블로그에 올리면\n**검색에 잘 걸리는 이유**',
         items: [
-          { fig: 'level', t: '블로그를 새로 키우지 않아도', d: '블덱스 기준 최적화 2+ 등급인 고방 공식 블로그에 올라가요.' },
-          { fig: 'photos', t: '글 쓸 시간이 없어도', d: 'U사장님에 등록한 사진과 지점 정보만 있으면 고방이 써요.' },
-          { fig: 'receipt', t: '매달 나가는 돈 없이', d: '월 결제가 아니에요. 지점당 한 번 결제하면 글 1건이 올라가요.' },
+          { fig: 'level', t: '블로그를 새로 키우지 않아도', d: '블덱스 기준 최적화 2+ 고방 공식 블로그에 올라가서 **새 블로그보다 검색에 걸리기 쉬워요.**' },
+          { fig: 'photos', t: '글 쓸 시간이 없어도', d: 'U사장님에 등록한 사진과 지점 정보로 **고방이 대신 써요.** 따로 준비할 건 없어요.' },
+          { fig: 'receipt', t: '매달 나가는 돈 없이', d: '월 결제가 아니에요. **한 번 결제하면** 글 1건이 올라가요.' },
         ],
       },
       // 비트 4. 작동 3컷: 숫자 원 + 판 + 떠 있는 카드
@@ -57,7 +57,7 @@ window.ADDON_DATA = {
         title: '결제만 하면\n**나머지는 고방**이 해요',
         items: [
           { t: '지점을 고르고 결제하면', d: '고급형은 결제 후 키워드 1~3개를 적어요.', kind: 'order' },
-          { t: '고방이 글을 쓰고', d: '등록된 사진과 지점 정보로 써요.', kind: 'post', img: 'assets/blog/post-a.webp', photos: ['assets/photo/desk.webp', 'assets/photo/hall.webp'], chip: '등록 사진·정보로 작성' },
+          { t: '고방이 글을 쓰고', d: '등록된 사진과 지점 정보로 써요.', kind: 'post', img: 'assets/blog/post-a.webp', photos: ['assets/photo/blog-yeon-room.webp', 'assets/photo/blog-yeon-kitchen.webp'], chip: '등록 사진·정보로 작성' },
           { t: '고방 블로그에 올라가면 끝', d: '구매 후 약 1~2달 안에 올라가 검색 화면에 노출돼요.', kind: 'shot', shot: 6, chip: '약 1~2달 뒤 발행' },
         ],
       },
@@ -97,6 +97,7 @@ window.ADDON_DATA = {
       // 상품 상세 비교(U period). 값 true = 체크, false = 없음, 글자 = 그대로
       spec: {
         title: '상품 상세 비교',
+        pick: '추천',
         groups: [
           { name: '글', rows: [
             { k: '지점 소개 글', a: '1건', b: '1건' },
@@ -205,6 +206,7 @@ window.ADDON_DATA = {
       },
       spec: {
         title: '상품 상세 비교',
+        pick: '추천',
         groups: [
           { name: '제작', rows: [
             { k: '만드는 방법', a: '올려 둔 사진 약 18장', b: '방문 촬영' },
