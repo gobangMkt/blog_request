@@ -233,12 +233,29 @@
   }
 
   // ---- 영상 비트 4. 고급형만 받는 것(당근 광고란 솔루션 판 3) ----
+  // 고급형 혜택 장면(§10.19 11): 혜택마다 실물처럼 보이는 작은 장면 하나
+  function xfig(kind) {
+    if (kind === 'yt') {
+      return '<div class="ap-xfig" aria-hidden="true"><div class="ap-xyt"><div class="ap-xyt-th">'
+        + '<img src="assets/video/billy_premium-poster.webp" alt="" loading="lazy">'
+        + `<span class="ap-xyt-play">${I.play}</span></div><p class="ap-xyt-t"><b>빌리투어</b>지점 소개 영상</p></div>`
+        + `<span class="ap-xbadge">${I.check}영구 게시</span></div>`;
+    }
+    if (kind === 'mark') {
+      return '<div class="ap-xfig" aria-hidden="true"><div class="ap-xlist"><div class="ap-xlist-img">'
+        + '<img src="assets/photo/kitchen.webp" alt="" loading="lazy">'
+        + `<span class="ap-xvmark">${I.play}영상</span></div><p class="ap-xlist-t"><b></b><i></i><i></i></p></div></div>`;
+    }
+    return '<div class="ap-xfig" aria-hidden="true"><div class="ap-xsig">'
+      + `<span class="ap-xsig-ico">${I.crown}</span><p class="ap-xsig-k">광고 최상위 등급</p>`
+      + `<p class="ap-xsig-v">시그니처</p><span class="ap-xsig-ok">${I.check}구매 가능</span></div></div>`;
+  }
   function extras(tab) {
     const x = tab.extras;
     if (!x) return '';
-    const cols = x.items.map((it) => `<li><div class="ap-x-pan"><span class="ap-x-ico">${I[it.icon]}</span></div>`
-      + `<h3 class="ap-h3">${esc(it.t)}</h3><p class="ap-body">${esc(it.d)}</p></li>`).join('');
-    return sec('ap-white', `${head(x, true)}<ul class="ap-extras" data-reveal>${cols}</ul>`, { ref: 'v-extras' });
+    const cols = x.items.map((it, i) => `<li style="--i:${i}">${xfig(it.icon)}`
+      + `<h3 class="ap-h3">${esc(it.t)}</h3><p class="ap-body">${fmt(it.d)}</p></li>`).join('');
+    return sec('ap-white', `<div class="ap-xpan">${head(x, true)}<ul class="ap-extras" data-reveal>${cols}</ul></div>`, { ref: 'v-extras' });
   }
 
   // ---- 가격(U period: 등급색 카드 2 + 유의사항) ----
