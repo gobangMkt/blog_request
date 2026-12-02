@@ -1,29 +1,27 @@
 // 그리기 전용. 데이터와 상태를 받아 HTML 문자열만 돌려준다(이벤트·상태 변경 없음).
-// 판정(어느 상태인지)은 app.js가 하고, 여기는 받은 대로 그린다.
-// 구간 순서·부품은 docs/design-system.md §10.17(7판, 서비스 대행 판매형).
+// 판정(어느 상태인지)은 app.js가, 스크롤 연출은 reveal.js가 한다.
+// 비트 순서·부품은 docs/design-system.md §10.18(8판, 비트 장면형).
 (function () {
   const esc = (v) => String(v == null ? '' : v)
     .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
   const won = (n) => new Intl.NumberFormat('ko-KR').format(n);
   const fill = (tpl, vars) => String(tpl).replace(/\{(\w+)\}/g, (_, k) => (k in vars ? vars[k] : ''));
-  // 문구 표시: \n 줄바꿈, **굵게** (products.js 머리 주석)
+  // 문구 표시: \n 줄바꿈, **강조** (products.js 머리 주석)
   const fmt = (t) => esc(t)
     .replace(/\*\*(.+?)\*\*/g, '<b>$1</b>')
     .replace(/\n/g, '<br>');
   const plain = (t) => String(t).replace(/\*\*/g, '').replace(/\n/g, ' ');
-  // 만원 단위 표기(70000 → 7만원). 만 단위로 안 떨어지면 원 단위
+  // 만원 단위 표기(70000 → 7만원)
   const man = (n) => (n % 10000 === 0 ? `${n / 10000}만원` : `${won(n)}원`);
 
   // 아이콘: viewBox 20, fill 전용 단색(스킬 icon-design). 기능 표시에만 쓴다
   const I = {
     check: '<svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.2 14.6 3.9 10.3l1.4-1.4 2.9 2.9 6.5-6.5 1.4 1.4z"/></svg>',
     plus: '<svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><path d="M9 4h2v5h5v2h-5v5H9v-5H4V9h5z"/></svg>',
-    x: '<svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><path d="m10 8.6 4.2-4.2 1.4 1.4-4.2 4.2 4.2 4.2-1.4 1.4-4.2-4.2-4.2 4.2-1.4-1.4 4.2-4.2-4.2-4.2 1.4-1.4z"/></svg>',
-    dash: '<svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 9h10v2H5z"/></svg>',
-    checkCircle: '<svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1.5a8.5 8.5 0 1 1 0 17 8.5 8.5 0 0 1 0-17Zm3.6 5.2-4.7 4.7-2.5-2.5-1.2 1.2 3.7 3.7 5.9-5.9z"/></svg>',
     out: '<svg width="16" height="16" viewBox="0 0 20 20" aria-hidden="true"><path d="M11 3h6v6h-2V6.4l-6.3 6.3-1.4-1.4L13.6 5H11zM4 5h5v2H5v8h8v-4h2v6H3V5z"/></svg>',
     chev: '<svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><path d="m10 13.4-5.7-5.7 1.4-1.4 4.3 4.3 4.3-4.3 1.4 1.4z"/></svg>',
+    search: '<svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.5 2a6.5 6.5 0 0 1 5.2 10.4l4 4-1.4 1.4-4-4A6.5 6.5 0 1 1 8.5 2Zm0 2a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9z"/></svg>',
     bigCheck: '<svg width="24" height="24" viewBox="0 0 20 20" aria-hidden="true"><path d="M8 15.2 3.2 10.4l1.5-1.5L8 12.2l7.3-7.3 1.5 1.5z"/></svg>',
     bang: '<svg width="24" height="24" viewBox="0 0 20 20" aria-hidden="true"><path d="M9 3h2v9H9zM9 14.5h2v2.5H9z"/></svg>',
     pause: '<svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 4h3.5v12H5zM11.5 4H15v12h-3.5z"/></svg>',
@@ -41,210 +39,209 @@
     return `<div class="ap-bar"><div class="ap-tabs" role="tablist" aria-label="부가상품 종류">${btns}</div></div>`;
   }
 
-  // 구간: 흰(ap-white) · 연회색(ap-band) · 어두운(ap-dark) 면. 머리는 왼쪽 정렬 제목 + 부연
+  // 구간 = 화면 끝까지 면(cls), 안쪽 = 가운데 1120 칸
   const sec = (cls, inner, id) => `<section class="ap-sec ${cls}"${id ? ` id="${id}"` : ''}><div class="ap-in">${inner}</div></section>`;
-  const head = (s) => `<div class="ap-head">${s.eye ? `<p class="ap-eye">${esc(s.eye)}</p>` : ''}`
-    + `<h2 class="ap-h2">${fmt(s.title)}</h2>${s.sub ? `<p class="ap-sub">${fmt(s.sub)}</p>` : ''}</div>`;
+  const head = (s, center) => `<div class="ap-head${center ? ' is-c' : ''}" data-reveal="scene">`
+    + `${s.eye ? `<p class="ap-eye">${esc(s.eye)}</p>` : ''}<h2 class="ap-h2">${fmt(s.title)}</h2>`
+    + `${s.sub ? `<p class="ap-sub">${fmt(s.sub)}</p>` : ''}</div>`;
   const tierProducts = (tab, data) => tab.products.map((id) => data.products[id]);
-  // "일반형 7만원 · 고급형 15만원"(히어로 미니 가격·마무리)
   const priceLine = (tab, data) => tierProducts(tab, data)
     .map((p) => `${p.tier === 'premium' ? '고급형' : '일반형'} ${man(p.price)}`).join(' · ');
   const minProduct = (tab, data) => tierProducts(tab, data).slice().sort((a, b) => a.price - b.price)[0];
 
-  // 버튼: 주 = 같은 탭 가격 구간으로 이동, 보조 = 같은 탭 다른 구간으로 이동
   const ctaBtn = (tabId, label, where, cls) => `<button type="button" class="ap-btn ${cls || 'is-pri'}" data-act="to-price"`
     + ` data-tab="${tabId}" data-where="${where}">${esc(label)}</button>`;
   const secBtn = (tabId, s, cls) => `<button type="button" class="ap-btn ${cls || 'is-line'}" data-act="to-sec"`
     + ` data-to="${s.to}-${tabId}">${esc(s.label)}</button>`;
 
-  // ---- 히어로 ----
+  // ---- 폰(실제 비율 9:19.5) + 고방 글 테두리 ----
   const markPos = (hit) => `top:${hit[0]}%;height:${(hit[1] - hit[0]).toFixed(1)}%`;
-  function heroPlate(tab, data) {
-    const h = tab.hero;
-    if (h.video) {
-      const p = data.products[h.video];
-      return `<div class="ap-hero-plate is-video"><div class="ap-vcard">${loopVideo('hero-' + tab.id, p.media, h.videoCaption, true)}</div>`
-        + `<p class="ap-vcap">${esc(h.videoCaption)}</p></div>`;
-    }
-    const shot = tab.proof.items[h.phone];
-    const chips = h.chips.map((c) => `<span class="ap-chip is-white">${esc(c)}</span>`).join('');
-    return `<div class="ap-hero-plate"><div class="ap-hero-chips">${chips}</div>`
-      + `<div class="ap-phone" role="img" aria-label="네이버 모바일에서 &quot;${esc(shot.query)}&quot;를 검색한 화면. 고방 블로그 글에 테두리가 있어요.">`
-      + `<div class="ap-phone-scr"><img src="${esc(shot.img)}" width="603" height="1024" alt="" decoding="async">`
+  function phone(shot, extra) {
+    return `<div class="ap-phone${extra ? ' ' + extra : ''}" role="img"`
+      + ` aria-label="네이버 모바일에서 &quot;${esc(shot.query)}&quot;를 검색한 화면. 고방 블로그 글에 테두리가 있어요.">`
+      + '<div class="ap-phone-scr"><div class="ap-shot">'
+      + `<img src="${esc(shot.img)}" width="603" height="1024" alt="" decoding="async">`
       + `<span class="ap-mark" style="${markPos(shot.hit)}" aria-hidden="true"><em>고방 글</em></span></div></div></div>`;
   }
 
-  function hero(tab, data) {
-    const h = tab.hero;
-    const vat = esc(data.vatLabel);
-    return sec('ap-hero', `<p class="ap-eye">${esc(h.eye)}</p><h1 class="ap-h1">${fmt(h.title)}</h1>`
-      + heroPlate(tab, data)
-      + `<p class="ap-hero-sub">${fmt(h.sub)}</p><p class="ap-hero-price">${esc(priceLine(tab, data))}<span>${vat}</span></p>`
-      + `<div class="ap-hero-btns">${ctaBtn(tab.id, h.cta, 'hero', 'is-bright')}${secBtn(tab.id, h.sub2, 'is-line-d')}</div>`);
-  }
-
-  // ---- 숫자 증거: 기록 한 줄 + 캡처 벽 ----
-  function proof(tab) {
-    const s = tab.proof;
-    if (!s) return '';
-    const items = s.items.map((it, i) => `<li><button type="button" class="ap-wall-img" data-act="shot-zoom" data-tab="${tab.id}" data-i="${i}"`
-      + ` aria-label="&quot;${esc(it.query)}&quot; 검색 화면 크게 보기">`
-      + `<img src="${esc(it.img)}" width="603" height="1024" alt="" loading="lazy" decoding="async">`
-      + `<span class="ap-mark" style="${markPos(it.hit)}" aria-hidden="true"><em>고방 글</em></span></button>`
-      + `<p class="ap-wall-q">"${esc(it.query)}"</p></li>`).join('');
-    return sec('ap-white', `${head(s)}<p class="ap-record">${fmt(s.record)} <span>${esc(s.recordBase)}</span></p>`
-      + `<div class="ap-wall" id="wall-${tab.id}"><ul>${items}</ul><span class="ap-wall-fade" aria-hidden="true"></span></div>`
-      + `<button type="button" class="ap-btn is-line ap-wall-more" data-act="wall-more" data-tab="${tab.id}"`
-      + ` aria-controls="wall-${tab.id}" aria-expanded="false">${esc(s.more)}</button>`
-      + `<p class="ap-note">${esc(s.note)}</p>`, `proof-${tab.id}`);
-  }
-
-  // ---- 결과물 견본(블로그): 실발행 글을 브라우저 틀에 ----
-  function results(tab) {
-    const r = tab.results;
-    if (!r) return '';
-    // 두 편은 토글(탭 알약)로 한 칸에 번갈아 보인다: 위아래로 쌓으면 가격이 페이지 절반 뒤로 밀린다(§10.17)
-    const tabsHtml = r.items.map((it, i) => `<button type="button" class="ap-toggle" role="tab" data-act="mock-tab"`
-      + ` data-tab="${tab.id}" data-i="${i}" id="mock-${tab.id}-t${i}" aria-controls="mock-${tab.id}-${i}"`
-      + ` aria-selected="${i === 0}" tabindex="${i === 0 ? 0 : -1}">${esc(it.name)}</button>`).join('');
-    const items = r.items.map((it, i) => `<li class="ap-mock" role="tabpanel" id="mock-${tab.id}-${i}"`
-      + ` aria-labelledby="mock-${tab.id}-t${i}"${i === 0 ? '' : ' hidden'}><p class="ap-mock-n">${String(i + 1).padStart(2, '0')}</p>`
-      + `<h3 class="ap-mock-h">${esc(it.name)}</h3><p class="ap-mock-t">${esc(it.text)}</p>`
-      + `<div class="ap-browser"><div class="ap-browser-bar" aria-hidden="true"><i></i><i></i><i></i><span>blog.naver.com/neoflat1116</span></div>`
-      + `<div class="ap-browser-body"><img src="${esc(it.img)}" width="390" height="898" alt="${esc(it.name)} 실제 발행 글 첫 화면" loading="lazy" decoding="async"></div></div>`
-      + `<p class="ap-mock-src">${esc(it.src)}</p><a class="ap-link is-d" href="${esc(it.url)}" target="_blank" rel="noopener"`
-      + ` data-act="example-link">글 전체 보기${I.out}</a></li>`).join('');
-    return sec('ap-dark', `${head(r)}<div class="ap-toggles" role="tablist" aria-label="작성 타입">${tabsHtml}</div>`
-      + `<ul class="ap-mocks">${items}</ul>`);
-  }
-
-  // ---- 결과물 견본(영상): 16:9 카드 1열 ----
-  // 영상 루프(§10.5). autoplay 없음: 재생은 media.js가 정한다. big = 가운데 재생 원(히어로)
+  // 영상 루프(§10.5). autoplay 없음: 재생은 media.js가 정한다
   function loopVideo(id, m, label, big) {
     return `<div class="ap-loop"><video class="ap-loop-v" data-loop="${id}" muted loop playsinline preload="none"`
       + ` disablepictureinpicture poster="${esc(m.poster)}" src="${esc(m.src)}" aria-label="${esc(label)}"></video>`
       + `<button type="button" class="ap-loop-tg${big ? ' is-big' : ''}" data-act="loop-toggle" data-loop="${id}" aria-label="예시 영상 재생">${I.play}</button></div>`;
   }
 
-  function samples(tab, data) {
-    const s = tab.samples;
+  // ---- 비트 1. 약속 ----
+  function hero(tab, data) {
+    const h = tab.hero;
+    const price = `<p class="ap-hero-price">${esc(priceLine(tab, data))}<span>${esc(data.vatLabel)}</span></p>`;
+    const btns = `<div class="ap-btns-row">${ctaBtn(tab.id, h.cta, 'hero')}${secBtn(tab.id, h.sub2)}</div>`;
+    if (h.video) {
+      const p = data.products[h.video];
+      return sec('ap-hero is-video', `<div class="ap-hero-t is-c" data-reveal><p class="ap-eye">${esc(h.eye)}</p>`
+        + `<h1 class="ap-h1">${fmt(h.title)}</h1><p class="ap-lead">${fmt(h.sub)}</p>${price}${btns}</div>`
+        + `<figure class="ap-hero-video" data-reveal="scene"><div class="ap-vframe">${loopVideo('hero-' + tab.id, p.media, h.videoCaption, true)}</div>`
+        + `<figcaption class="ap-cap">${esc(h.videoCaption)}</figcaption></figure>`);
+    }
+    const shot = tab.scene.items[h.shot];
+    return sec('ap-hero', `<div class="ap-split"><div class="ap-hero-t" data-reveal><p class="ap-eye">${esc(h.eye)}</p>`
+      + `<h1 class="ap-h1">${fmt(h.title)}</h1><p class="ap-lead">${fmt(h.sub)}</p>${price}${btns}</div>`
+      + `<figure class="ap-hero-fig" data-reveal="scene"><p class="ap-query" aria-hidden="true">${I.search}<span class="ap-type" data-text="${esc(shot.query)}"></span></p>`
+      + `${phone(shot, 'is-draw')}<figcaption class="ap-cap">${esc(h.shotNote)}</figcaption></figure></div>`);
+  }
+
+  // ---- 비트 2. 동네 8곳: 어두운 고정 장면 ----
+  function scene(tab) {
+    const s = tab.scene;
     if (!s) return '';
-    const items = s.items.map((it) => {
+    const list = s.items.map((it, i) => `<li class="ap-town${i === 0 ? ' is-on' : ''}" data-i="${i}">`
+      + `<b>${esc(it.query)}</b><span>${esc(it.caption)}</span></li>`).join('');
+    const shots = s.items.map((it, i) => `<button type="button" class="ap-scene-shot${i === 0 ? ' is-on' : ''}" data-i="${i}"`
+      + ` data-act="shot-zoom" data-tab="${tab.id}" aria-label="&quot;${esc(it.query)}&quot; 검색 화면 크게 보기">`
+      + `<img src="${esc(it.img)}" width="603" height="1024" alt="" loading="lazy" decoding="async">`
+      + `<span class="ap-mark" style="${markPos(it.hit)}" aria-hidden="true"><em>고방 글</em></span></button>`).join('');
+    return `<section class="ap-sec ap-dark ap-scene" id="scene-${tab.id}" style="--n:${s.items.length}">`
+      + '<div class="ap-scene-pin"><div class="ap-in ap-split">'
+      + `<div class="ap-scene-t">${head(s)}<ol class="ap-towns">${list}</ol>`
+      + `<p class="ap-scene-count" aria-hidden="true"><b class="ap-scene-i">1</b> / ${s.items.length}</p>`
+      + `<p class="ap-note is-d">${esc(s.note)}</p></div>`
+      + `<div class="ap-scene-fig"><div class="ap-phone is-scene"><div class="ap-phone-scr">${shots}</div></div></div>`
+      + '</div></div></section>';
+  }
+
+  // ---- 비트 3. 이유 3개(카드 동시 등장) ----
+  function reasons(tab) {
+    const r = tab.reasons;
+    if (!r) return '';
+    const cards = r.items.map((it) => `<li class="ap-reason"><p class="ap-reason-k">${esc(it.k)}</p>`
+      + `<h3 class="ap-h3">${esc(it.t)}</h3><p class="ap-body">${esc(it.d)}</p></li>`).join('');
+    const inner = `${head(r, true)}<ul class="ap-reasons" data-reveal>${cards}</ul>`;
+    if (r.dark) return sec('ap-white', `<div class="ap-panel-d">${inner}</div>`);
+    return sec('ap-white', inner);
+  }
+
+  // ---- 비트 4. 실물: 글 왼쪽 · 그림 오른쪽 줄 ----
+  const points = (list) => `<ul class="ap-points">${list.map((t) => `<li>${I.check}<span>${esc(t)}</span></li>`).join('')}</ul>`;
+  function results(tab) {
+    const r = tab.results;
+    if (!r) return '';
+    const rows = r.items.map((it) => `<article class="ap-row" data-reveal><div class="ap-row-t">`
+      + `<p class="ap-row-n">${esc(it.name)}</p><h3 class="ap-h3 is-big">${fmt(it.line)}</h3>${points(it.points)}`
+      + `<a class="ap-link" href="${esc(it.url)}" target="_blank" rel="noopener" data-act="example-link">실제 글 보기${I.out}</a></div>`
+      + `<figure class="ap-row-fig"><div class="ap-phone is-post"><div class="ap-phone-scr"><div class="ap-post">`
+      + `<img src="${esc(it.img)}" width="390" height="898" alt="${esc(it.name)} 실제 발행 글 첫 화면" loading="lazy" decoding="async"></div></div></div>`
+      + `<figcaption class="ap-cap">${esc(it.src)}</figcaption></figure></article>`).join('');
+    return sec('ap-band', `${head(r)}<div class="ap-rows">${rows}</div>`, `results-${tab.id}`);
+  }
+
+  function ways(tab, data) {
+    const w = tab.ways;
+    if (!w) return '';
+    const rows = w.items.map((it) => {
       const p = data.products[it.product];
       const yt = it.youtube ? `<a class="ap-link" href="${esc(it.youtube.url)}" target="_blank" rel="noopener" data-act="example-video">${esc(it.youtube.label)}${I.out}</a>` : '';
-      return `<article class="ap-vsample"><div class="ap-vsample-media">${loopVideo(it.product, p.media, it.how)}</div>`
-        + `<div class="ap-vsample-t"><h3 class="ap-h3">${esc(it.name)}</h3><p class="ap-how">${esc(it.how)}</p>`
-        + `<p class="ap-body">${fmt(it.body)}</p>${yt}</div></article>`;
+      return `<article class="ap-row" data-reveal><div class="ap-row-t"><p class="ap-row-n">${esc(it.name)}</p>`
+        + `<h3 class="ap-h3 is-big">${fmt(it.head)}</h3>${points(it.points)}${yt}</div>`
+        + `<figure class="ap-row-fig is-wide"><div class="ap-vframe">${loopVideo(it.product, p.media, it.how)}</div>`
+        + `<figcaption class="ap-cap">${esc(it.how)}</figcaption></figure></article>`;
     }).join('');
-    return sec('ap-band', `${head(s)}<div class="ap-vsamples">${items}</div>`, `samples-${tab.id}`);
+    return sec('ap-band', `${head(w)}<div class="ap-rows">${rows}</div>`, `ways-${tab.id}`);
   }
 
-  // ---- 다른 방법과 비교 ----
-  function alt(tab) {
-    const a = tab.alt;
-    if (!a) return '';
-    const ico = { y: I.check, n: I.x, m: I.dash };
-    const word = { y: '좋은 점', n: '아쉬운 점', m: '경우에 따라 다름' };
-    const cards = a.items.map((c) => `<li class="ap-alt${c.ours ? ' is-ours' : ''}"><p class="ap-alt-h"><b>${esc(c.name)}</b>`
-      + `${c.badge ? `<span class="ap-chip">${esc(c.badge)}</span>` : ''}</p><ul>`
-      + c.rows.map((r) => `<li class="is-${r.mark}">${ico[r.mark]}<span><span class="ap-sr">${word[r.mark]}: </span>${esc(r.t)}</span></li>`).join('')
-      + '</ul></li>').join('');
-    return sec('ap-band', `${head(a)}<ul class="ap-alts">${cards}</ul>`);
+  // ---- 비트 5. 비교: 고방 열만 색 ----
+  function versus(tab) {
+    const v = tab.versus;
+    if (!v) return '';
+    const last = v.cols.length - 1;
+    const th = v.cols.map((c, i) => `<th scope="col"${i === last ? ' class="is-ours"' : ''}>${esc(c)}</th>`).join('');
+    const rows = v.rows.map((r) => `<tr><th scope="row">${esc(r.k)}</th>`
+      + r.v.map((x, i) => `<td${i === last ? ' class="is-ours"' : ''}>${esc(x)}</td>`).join('') + '</tr>').join('');
+    return sec('ap-acc', `${head(v)}<div class="ap-vs" data-reveal><table><thead><tr><td></td>${th}</tr></thead>`
+      + `<tbody>${rows}</tbody></table></div><p class="ap-note is-d">${esc(v.foot)}</p>`);
   }
 
-  // ---- 가격 ----
-  function price(p, vatLabel, premium) {
-    // 정가는 부가세 줄에 붙여 두 카드 머리 높이를 같게 둔다(§10.17 완료 전 확인 3)
+  // ---- 비트 6. 가격 ----
+  function price(p, vatLabel) {
     const list = p.listPrice
-      ? ` · <s>정가 ${man(p.listPrice)}</s>${p.discountLabel ? ` ${esc(p.discountLabel)}` : ''}` : '';
+      ? `<p class="ap-list"><s>${man(p.listPrice)}</s>${p.discountLabel ? `<span>${esc(p.discountLabel)}</span>` : ''}</p>` : '<p class="ap-list"></p>';
     const num = p.price % 10000 === 0 ? `<b>${p.price / 10000}</b><span>만원</span>` : `<b>${won(p.price)}</b><span>원</span>`;
     const chip = p.priceTentative ? '<span class="ap-chip">임시 가격</span>' : '';
-    return `<div class="ap-price${premium ? ' is-prem' : ''}"><p class="ap-sale">${num}${chip}</p>`
-      + `<p class="ap-vat">${esc(vatLabel)}${list}</p></div>`;
+    return `<div class="ap-price">${list}<p class="ap-sale">${num}${chip}</p><p class="ap-vat">${esc(vatLabel)}</p></div>`;
   }
 
   function card(id, p, vatLabel) {
     const prem = p.tier === 'premium';
-    // "+ "로 시작하는 줄 = 일반형에 더해지는 것(블로그 고급형 누적형, 지식 대행형 차등 규칙)
     const incl = p.includes.map((t) => (t.startsWith('+ ')
-      ? `<li>${I.plus}<span>${esc(t.slice(2))}</span></li>`
+      ? `<li class="is-plus">${I.plus}<span>${esc(t.slice(2))}</span></li>`
       : `<li>${I.check}<span>${esc(t)}</span></li>`)).join('');
     const perk = p.perk ? `<p class="ap-perk">${esc(p.perk)}</p>` : '';
-    return `<article class="ap-card${prem ? ' is-premium' : ''}" aria-labelledby="name-${id}">`
-      + `<div class="ap-card-head"><h3 id="name-${id}" tabindex="-1">${esc(p.name)}</h3>${price(p, vatLabel, prem)}</div>`
-      + `<div class="ap-card-body"><p class="ap-line">${esc(p.line)}</p><ul class="ap-incl">${incl}</ul>${perk}`
+    const band = prem && p.badge ? `<p class="ap-card-band">${esc(p.badge)}</p>` : '';
+    return `<article class="ap-card${prem ? ' is-premium' : ''}" aria-labelledby="name-${id}">${band}`
+      + `<div class="ap-card-head"><h3 id="name-${id}" tabindex="-1">${esc(p.name)}</h3><p class="ap-card-line">${esc(p.line)}</p>`
+      + `${price(p, vatLabel)}</div><div class="ap-card-body"><ul class="ap-incl">${incl}</ul>${perk}`
       + `<button type="button" class="ap-buy" data-act="buy" data-product="${id}"`
       + ` aria-label="${esc(p.fullName)} 구매하기">구매하기</button></div></article>`;
   }
 
-  // 등급 1:1 비교표: 두 열 같은 굵기·같은 면
   function compare(tab, data) {
     const c = tab.compare;
-    if (!c) return '';
     const [a, b] = tierProducts(tab, data);
     const rows = c.rows.map((r) => `<tr><th scope="row">${esc(r.k)}</th><td>${esc(r.a)}</td><td>${esc(r.b)}</td></tr>`).join('');
-    return `<div class="ap-cmp"><table><caption>${esc(c.caption)}</caption>`
-      + `<thead><tr><td></td><th scope="col">${esc(a.name)}</th><th scope="col">${esc(b.name)}</th></tr></thead>`
+    return `<div class="ap-cmp" data-reveal><table><caption>${esc(c.caption)}</caption>`
+      + `<thead><tr><td></td><th scope="col">${esc(a.name)}</th><th scope="col" class="is-prem">${esc(b.name)}</th></tr></thead>`
       + `<tbody>${rows}</tbody></table></div>`;
   }
 
-  function limits(tab) {
-    const travel = tab.travel ? `<p class="ap-travel">${esc(tab.travel)}</p>` : '';
-    const l = tab.limit;
-    const box = l ? `<div class="ap-limit"><p class="ap-limit-h">${esc(l.title)}</p><ul>`
-      + l.items.map((t) => `<li>${fmt(t)}</li>`).join('') + '</ul></div>' : '';
-    return travel + box;
+  function safe(tab) {
+    const s = tab.safe;
+    if (!s) return '';
+    return `<div class="ap-safe" data-reveal><p class="ap-safe-h">${fmt(s.title)}</p><ul>`
+      + s.items.map((t) => `<li>${esc(t)}</li>`).join('') + '</ul></div>';
   }
 
   function pricing(tab, data) {
     const cards = tab.products.map((id) => card(id, data.products[id], data.vatLabel)).join('');
-    return sec('ap-white ap-pricing', `${head(tab.pricing)}<div class="ap-cards" id="cards-${tab.id}">${cards}</div>`
-      + compare(tab, data) + limits(tab), `price-${tab.id}`);
+    return sec('ap-white ap-pricing', `${head(tab.pricing, true)}<div class="ap-cards" data-reveal>${cards}</div>`
+      + safe(tab) + compare(tab, data), `price-${tab.id}`);
   }
 
-  // ---- 진행 단계 ----
-  // 오른쪽 그림 칸: 단계 내용을 선과 면으로 그린 작은 그림(뜻은 카드 글이 말하고 그림은 장식이라 숨김)
-  const PIC = {
-    pay: '<span class="p-card"><i class="p-l w60"></i><i class="p-l w40"></i><i class="p-btn"></i></span>',
-    form: '<span class="p-card"><i class="p-in"></i><i class="p-in"></i><i class="p-in is-on"></i></span>',
-    write: '<span class="p-card"><i class="p-l w80 is-b"></i><i class="p-l w90"></i><i class="p-l w70"></i><i class="p-l w85"></i></span>',
-    search: '<span class="p-card"><i class="p-q"></i><i class="p-hit"></i><i class="p-l w70"></i></span>',
-    chat: '<span class="p-chat"><i class="p-l w80"></i><i class="p-l w50"></i></span>',
-    camera: '<span class="p-cam"><i></i></span>',
-    play: '<span class="p-vid"><i></i></span>',
-  };
+  // ---- 비트 7. 진행(차례 등장) ----
   function steps(tab) {
     const st = tab.steps;
-    const items = st.items.map((s, i) => `<li class="ap-step"><span class="ap-step-n">${i + 1}</span><div class="ap-step-b">`
+    const items = st.items.map((s, i) => `<li class="ap-step" style="--i:${i}"><p class="ap-step-n">${String(i + 1).padStart(2, '0')}</p>`
       + `<p class="ap-step-h"><b>${esc(s.name)}</b>${s.tag ? `<span class="ap-chip">${esc(s.tag)}</span>` : ''}</p>`
-      + `${s.chip ? `<span class="ap-chip is-time">${esc(s.chip)}</span>` : ''}<p class="ap-step-t">${esc(s.text)}</p>`
-      + `${s.todo ? `<p class="ap-step-todo">사장님이 하실 일 · ${esc(s.todo)}</p>` : ''}</div>`
-      + `<span class="ap-pic" aria-hidden="true">${PIC[s.pic] || ''}</span></li>`).join('');
-    return sec('ap-band', `${head(st)}<ol class="ap-steps">${items}</ol>`);
+      + `<p class="ap-body">${esc(s.text)}</p><p class="ap-step-who${s.who === '고방' ? ' is-us' : ''}">${esc(s.who)}</p></li>`).join('');
+    return sec('ap-band', `${head(st)}<ol class="ap-steps" data-reveal="seq">${items}</ol>`);
   }
 
-  // ---- 조건 · 자주 묻는 질문 · 마무리 ----
-  function terms(tab) {
+  // ---- 비트 8. 확인 + 질문(한 구간 두 칸) ----
+  function checks(tab) {
     const t = tab.terms;
-    const items = t.items.map((x) => `<li class="ap-term"><b>${esc(x.k)}</b><p>${esc(x.v)}</p></li>`).join('');
-    return sec('ap-white', `${head(t)}<ul class="ap-terms">${items}</ul>`);
-  }
-
-  function faq(tab) {
     const f = tab.faq;
+    const terms = t.items.map((x) => `<li class="ap-term"><b>${esc(x.k)}</b><p>${esc(x.v)}</p></li>`).join('');
     const rows = f.items.map((it) => `<details><summary data-act="faq"><span>${esc(it.q)}</span>${I.chev}</summary>`
       + `<p>${esc(it.a)}</p></details>`).join('');
-    return sec('ap-white ap-tight', `${head(f)}<div class="ap-faq">${rows}</div>`);
+    return sec('ap-white', '<div class="ap-split is-top">'
+      + `<div data-reveal><h2 class="ap-h2 is-s">${esc(t.title)}</h2><ul class="ap-terms">${terms}</ul></div>`
+      + `<div data-reveal><h2 class="ap-h2 is-s">${esc(f.title)}</h2><div class="ap-faq">${rows}</div></div></div>`);
   }
 
+  // ---- 비트 9. 마무리 ----
   function final(tab, data) {
     const f = tab.final;
-    return sec('ap-final', `<h2 class="ap-h2">${fmt(f.title)}</h2>`
-      + `<p class="ap-final-sub">${esc(f.sub)} · ${esc(priceLine(tab, data))}</p>`
-      + `<div class="ap-final-btns">${ctaBtn(tab.id, f.cta, 'final', 'is-bright')}${secBtn(tab.id, f.sub2, 'is-line-d')}</div>`);
+    let fig = '';
+    if (f.video) {
+      const p = data.products[f.video];
+      fig = `<figure class="ap-final-fig is-wide"><div class="ap-vframe">${loopVideo('final-' + tab.id, p.media, p.media.caption)}</div></figure>`;
+    } else if (tab.scene) {
+      fig = `<figure class="ap-final-fig">${phone(tab.scene.items[f.shot], 'is-crop')}</figure>`;
+    }
+    return sec('ap-dark ap-final', `<div class="ap-split"><div data-reveal="scene"><h2 class="ap-h2">${fmt(f.title)}</h2>`
+      + `<p class="ap-sub">${esc(f.sub)} · ${esc(priceLine(tab, data))} · ${esc(data.vatLabel)}</p>`
+      + `<div class="ap-btns-row">${ctaBtn(tab.id, f.cta, 'final', 'is-bright')}</div></div>${fig}</div>`);
   }
 
-  // 하단 고정 바(떠 있는 알약). 보일지는 app.js가 정한다
+  // 떠 있는 바. 보일지는 app.js가 정한다
   function float(tab, data) {
     const p = minProduct(tab, data);
     return `<div class="ap-float" aria-hidden="true"><div class="ap-float-bar"><p class="ap-float-note">`
@@ -254,10 +251,11 @@
   }
 
   function panel(tab, data, shown) {
-    // 없는 구간은 ''를 돌려준다: 블로그 = 증거·견본 글·비교, 영상 = 견본 영상
-    const body = proof(tab) + results(tab) + samples(tab, data) + alt(tab) + pricing(tab, data);
+    // 블로그 = 동네 장면 → 이유 → 실물 → 비교, 영상 = 만드는 법 → 고급형 이유(§10.18 3)
+    const mid = tab.ways ? ways(tab, data) + reasons(tab) : reasons(tab) + results(tab);
+    const body = scene(tab) + mid + versus(tab) + pricing(tab, data);
     return `<div class="ap-panel" role="tabpanel" id="panel-${tab.id}" aria-labelledby="tab-${tab.id}"${shown ? '' : ' hidden'}>`
-      + hero(tab, data) + body + steps(tab) + terms(tab) + faq(tab) + final(tab, data) + float(tab, data) + '</div>';
+      + hero(tab, data) + body + steps(tab) + checks(tab) + final(tab, data) + float(tab, data) + '</div>';
   }
 
   function loadFail() {
@@ -342,6 +340,7 @@
     const map = { order: sheetOrder, done: sheetDone, fail: sheetFail, empty: sheetEmpty, zoom: sheetZoom };
     return map[v.kind](v, data);
   }
+
 
   window.AddonRender = { tabs, panel, loadFail, sheet, I, esc, plain };
 })();
