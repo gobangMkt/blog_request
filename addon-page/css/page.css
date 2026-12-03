@@ -45,6 +45,8 @@
 /* ---------- 구간(면) ---------- */
 .ap-panel[hidden] { display: none; }
 .ap-sec { padding: 72px 20px; scroll-margin-top: var(--bar-h); }
+/* 히어로 판 바로 아래 판: 위 여백 없이 히어로 아래 여백만 둔다(§10.19 18) */
+.ap-sec.ap-sec.is-snug { padding-top: 0; }
 .ap-in { max-width: 1120px; margin: 0 auto; }
 .ap-white { background: var(--sur); }
 .ap-band { background: var(--pan-n); }
@@ -354,7 +356,10 @@ html.no-js .ap-why3 .ap-wcard.is-receipt { clip-path: none; }
   position: absolute; left: 10px; bottom: 10px; padding: 4px 10px; border-radius: 8px; background: rgba(17, 24, 39, .66);
   color: #fff; font-size: 13px; font-weight: 700;
 }
-.ap-way .ap-cap { text-align: left; }
+.ap-way .ap-cap { margin-top: 2px; text-align: left; }
+/* 견본 설명 + 유튜브 링크 한 줄: 링크가 있어도 영상 열 높이가 같다(§10.19 18) */
+.ap-cap-row { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 16px; }
+.ap-cap-row .ap-cap, .ap-cap-row .ap-link { margin-top: 0; }
 
 /* 등급 탭(§10.19 17): 라디오 원 + 선택 칸 = 등급색 면 + 흰 글 */
 .ap-seg-hint { margin: -16px 0 12px; font-size: 13px; font-weight: 600; color: var(--ink3); text-align: center; }
@@ -669,17 +674,25 @@ html.no-js .ap-page [data-reveal], html.no-js .ap-page [data-reveal] > *, html.n
 
   .ap-tpan.is-fit { padding: 56px 40px; }
   .ap-fit { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .ap-way { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); grid-auto-flow: row dense; column-gap: 48px; align-items: start; }
-  .ap-way > :not(.ap-way-media):not(.ap-cap) { grid-column: 1; }
-  .ap-way > .ap-lbl, .ap-way > .ap-link { justify-self: start; }
-  .ap-way > .ap-flow-col { grid-column: 1; }
-  .ap-way-media { grid-column: 2; grid-row: 1 / span 6; margin-top: 0; }
-  .ap-way .ap-cap { grid-column: 2; }
+  /* 두 등급 패널을 한 칸에 겹쳐 높이를 같게 하고, 순서 카드가 영상 열 바닥까지 늘어난다(§10.19 18) */
+  .ap-ways > .ap-way { grid-area: 1 / 1; }
+  .ap-way[hidden] { display: grid; visibility: hidden; }
+  .ap-way {
+    display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); grid-template-rows: auto auto auto 1fr auto;
+    grid-auto-flow: row dense; column-gap: 48px; align-items: start;
+  }
+  .ap-way > :not(.ap-way-media) { grid-column: 1; }
+  .ap-way > .ap-lbl { justify-self: start; }
+  .ap-way > .ap-flow-col { grid-column: 1; align-self: stretch; }
+  .ap-way-media { grid-column: 2; grid-row: 1 / -1; margin-top: 0; }
   .ap-xpan { padding: 72px 40px 40px; }
   .ap-extras { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
   .ap-xfig { height: 240px; }
 
-  .ap-tcards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+  /* 두 카드의 이름·가격·구매하기 줄을 같은 높이에 맞춘다(§10.19 18) */
+  .ap-tcards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 20px; }
+  .ap-tcard { display: grid; grid-row: span 6; grid-template-rows: subgrid; align-content: start; }
+  .ap-tcard > .ap-price { align-self: end; }
   .ap-tcard { padding: 30px 28px 28px; }
   .ap-sale b { font-size: 40px; }
   .ap-spec th, .ap-spec td { padding: 16px 12px; font-size: 16px; }

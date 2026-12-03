@@ -220,7 +220,7 @@
     const f = tab.fit;
     if (!f) return '';
     const cards = f.items.map((it) => `<li><span class="ap-fit-ico">${I[it.icon]}</span><p>${fmt(it.t)}</p></li>`).join('');
-    return sec('ap-white', `<div class="ap-tpan is-fit"><h2 class="ap-h2" data-reveal>${fmt(f.title)}</h2>`
+    return sec('ap-white is-snug', `<div class="ap-tpan is-fit"><h2 class="ap-h2" data-reveal>${fmt(f.title)}</h2>`
       + `<ul class="ap-fit" data-reveal>${cards}</ul></div>`, { ref: 'v-fit' });
   }
 
@@ -247,8 +247,8 @@
       return `<article class="ap-way is-${c.tier}" role="tabpanel" id="wp-${it.product}" aria-labelledby="wt-${it.product}"${it.product === pick ? '' : ' hidden'}>`
         + `<p class="ap-lbl">${esc(it.label)}</p><h3 class="ap-h3 is-big">${esc(it.head)}</h3>${points(it.points)}`
         + `<div class="ap-way-media"><div class="ap-vcard">${loopVideo(it.product, p.media, it.how)}</div>`
-        + `<div class="ap-stills">${stills}</div></div><p class="ap-cap">${esc(it.how)}</p>`
-        + `${steps(c)}${yt}</article>`;
+        + `<div class="ap-stills">${stills}</div><div class="ap-cap-row"><p class="ap-cap">${esc(it.how)}</p>${yt}</div></div>`
+        + `${steps(c)}</article>`;
     }).join('');
     const hint = w.segHint ? `<p class="ap-seg-hint">${esc(w.segHint)}</p>` : '';
     return sec('ap-band', `${head(w, true)}${hint}<div class="ap-seg" role="tablist" aria-label="${esc(w.segLabel || '등급')}">${segs}</div>`
