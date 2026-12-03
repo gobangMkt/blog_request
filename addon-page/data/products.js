@@ -163,6 +163,7 @@ window.ADDON_DATA = {
         // 등급 탭(§10.19 17): 처음 선택은 고급형. flow[i]는 items[i]와 같은 등급의 탭 이름·만드는 순서
         pick: 'billy_premium',
         segLabel: '영상 등급',
+        segHint: '등급을 눌러 견본과 만드는 순서를 비교해 보세요',
         flow: [
           {
             tier: 'a', label: '일반형', tag: '촬영 없이 사진으로',

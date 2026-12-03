@@ -356,23 +356,35 @@ html.no-js .ap-why3 .ap-wcard.is-receipt { clip-path: none; }
 }
 .ap-way .ap-cap { text-align: left; }
 
-/* 등급 탭(§10.19 17): 선택 칸 = 등급색 면 + 흰 글 */
+/* 등급 탭(§10.19 17): 라디오 원 + 선택 칸 = 등급색 면 + 흰 글 */
+.ap-seg-hint { margin: -16px 0 12px; font-size: 13px; font-weight: 600; color: var(--ink3); text-align: center; }
 .ap-seg { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; max-width: 560px; margin: 0 auto 36px; }
 .ap-seg-b {
-  position: relative; display: grid; align-content: center; gap: 2px; min-height: 64px; padding: 10px 8px;
-  border: 1.5px solid var(--line); border-radius: 16px; background: #fff; font: inherit; color: var(--ink3); cursor: pointer;
+  position: relative; display: flex; align-items: center; gap: 8px; min-height: 64px; padding: 10px;
+  border: 1.5px solid #C5CCD6; border-radius: 16px; background: #fff; box-shadow: 0 2px 8px rgba(17, 24, 39, .06);
+  font: inherit; text-align: left; color: var(--ink3); cursor: pointer;
   transition: background-color .2s ease-out, border-color .2s ease-out, color .2s ease-out;
 }
-.ap-seg-b b { font-size: 17px; font-weight: 800; line-height: 1.35; color: var(--ink); }
-.ap-seg-b span { font-size: 13px; font-weight: 600; line-height: 1.4; }
-.ap-seg-b[aria-selected="true"] { border-color: var(--tier-a); background: var(--tier-a); color: rgba(255, 255, 255, .88); }
+.ap-seg-b:hover { border-color: var(--tier-a); }
+.ap-seg-b.is-b:hover { border-color: var(--tier-b); }
+.ap-seg-r { display: grid; place-items: center; flex: none; width: 22px; height: 22px; border: 2px solid #B0B8C1; border-radius: 50%; }
+.ap-seg-r svg { width: 13px; height: 13px; fill: transparent; }
+.ap-seg-t { display: grid; gap: 1px; min-width: 0; }
+.ap-seg-t b { font-size: 17px; font-weight: 800; line-height: 1.35; color: var(--ink); }
+.ap-seg-t small { font-size: 13px; font-weight: 600; line-height: 1.4; }
+.ap-seg-b[aria-selected="true"] { border-color: var(--tier-a); background: var(--tier-a); color: rgba(255, 255, 255, .88); box-shadow: none; }
 .ap-seg-b.is-b[aria-selected="true"] { border-color: var(--tier-b); background: var(--tier-b); }
 .ap-seg-b[aria-selected="true"] b { color: #fff; }
+.ap-seg-b[aria-selected="true"] .ap-seg-r { border-color: #fff; background: #fff; }
+.ap-seg-b[aria-selected="true"] .ap-seg-r svg { fill: var(--tier-a); }
+.ap-seg-b.is-b[aria-selected="true"] .ap-seg-r svg { fill: var(--tier-b); }
 .ap-seg-b em {
   position: absolute; right: 10px; top: -11px; padding: 1px 8px; border-radius: 6px; background: #fff;
   box-shadow: inset 0 0 0 1.5px var(--tier-b); color: var(--tier-b); font-size: 13px; font-weight: 800; font-style: normal; line-height: 1.5;
 }
 .ap-seg-b:focus-visible { outline: 3px solid rgba(var(--tier-b-rgb), .35); outline-offset: 2px; }
+/* 일반형 패널은 키컬러를 일반형 색으로(§10.19 17 코멘트 2차) */
+.ap-way.is-a { --acc: var(--tier-a); --acc-d: var(--tier-a-d); --acc-rgb: var(--tier-a-rgb); --tint: var(--tier-a-bg); --acc-br: #B0B8C1; }
 /* 등급 패널 안 만드는 순서(§10.19 14·17) */
 .ap-way .ap-flow-col { display: flex; flex-direction: column; margin-top: 24px; overflow: hidden; border-radius: 20px; background: #fff; text-align: left; }
 .ap-way.is-b .ap-flow-col { box-shadow: inset 0 0 0 2px var(--tier-b); }

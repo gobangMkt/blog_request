@@ -234,7 +234,8 @@
       const c = w.flow[i];
       return `<button type="button" class="ap-seg-b is-${c.tier}" role="tab" id="wt-${it.product}"`
         + ` aria-selected="${on}" aria-controls="wp-${it.product}" tabindex="${on ? 0 : -1}"`
-        + ` data-act="way-tab" data-way="${it.product}"><b>${esc(c.label)}</b><span>${esc(c.tag)}</span>`
+        + ` data-act="way-tab" data-way="${it.product}"><i class="ap-seg-r" aria-hidden="true">${I.check}</i>`
+        + `<span class="ap-seg-t"><b>${esc(c.label)}</b><small>${esc(c.tag)}</small></span>`
         + `${it.rec ? `<em>${esc(it.rec)}</em>` : ''}</button>`;
     }).join('');
     const panels = w.items.map((it, i) => {
@@ -249,7 +250,8 @@
         + `<div class="ap-stills">${stills}</div></div><p class="ap-cap">${esc(it.how)}</p>`
         + `${steps(c)}${yt}</article>`;
     }).join('');
-    return sec('ap-band', `${head(w, true)}<div class="ap-seg" role="tablist" aria-label="${esc(w.segLabel || '등급')}">${segs}</div>`
+    const hint = w.segHint ? `<p class="ap-seg-hint">${esc(w.segHint)}</p>` : '';
+    return sec('ap-band', `${head(w, true)}${hint}<div class="ap-seg" role="tablist" aria-label="${esc(w.segLabel || '등급')}">${segs}</div>`
       + `<div class="ap-ways">${panels}</div>`, { id: `ways-${tab.id}`, ref: 'v-ways' });
   }
   // 만드는 순서(§10.19 14·17): 등급색 원 + 세로 선, 아래 사장님 할 일
