@@ -189,10 +189,10 @@ window.ADDON_DATA = {
             label: '일반형',
             head: '올려 둔 사진으로 만드는 영상',
             points: ['U사장님에 등록한 사진 약 18장 사용', '가로 약 1분 30초, 자막과 배경음', '지점명·안심번호가 화면에 계속 보여요'],
-            how: '견본 · 지점 사진으로 만든 영상',
+            how: '견본 · 고급형과 같은 지점 사진으로 만든 영상',
             stills: [
-              { img: 'assets/photo/comma-b-kitchen.webp', tag: '공용 주방' },
-              { img: 'assets/photo/comma-b-room.webp', tag: '방' },
+              { img: 'assets/photo/hs-b-hall.webp', tag: '복도' },
+              { img: 'assets/photo/hs-b-room.webp', tag: '방' },
             ],
           },
           {
@@ -200,7 +200,7 @@ window.ADDON_DATA = {
             label: '고급형 빌리투어',
             head: '촬영 감독이 와서 찍고 편집하는 영상',
             points: ['지점 방문 촬영과 편집', '성우 나레이션, 자막, 공간 중심 썸네일', '빌리투어 유튜브에 영구 게시'],
-            how: '빌리투어 실제 영상',
+            how: '빌리투어 실제 영상 · 일반형과 같은 지점',
             stills: [
               { img: 'assets/photo/hs-p-hall.webp', tag: '복도' },
               { img: 'assets/photo/hs-p-room.webp', tag: '방' },
