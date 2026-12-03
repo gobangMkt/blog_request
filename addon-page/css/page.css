@@ -540,7 +540,7 @@ html.no-js .ap-extras > li, html.no-js .ap-xyt, html.no-js .ap-xgb, html.no-js .
 .ap-spec td.is-b { font-weight: 800; color: var(--tier-b-d); }
 .ap-spec .is-b { box-shadow: inset 2px 0 0 var(--tier-b), inset -2px 0 0 var(--tier-b); }
 .ap-spec tbody tr:last-child td.is-b { box-shadow: inset 2px 0 0 var(--tier-b), inset -2px 0 0 var(--tier-b), inset 0 -2px 0 var(--tier-b); }
-.ap-spec thead th em { display: inline-block; margin-left: 6px; padding: 1px 8px; border-radius: 999px; background: #fff; color: var(--tier-b-d); font-size: 13px; font-style: normal; font-weight: 800; vertical-align: 2px; }
+.ap-spec thead th em { display: block; width: max-content; margin: 4px auto 0; padding: 1px 8px; border-radius: 999px; background: #fff; color: var(--tier-b-d); font-size: 13px; font-style: normal; font-weight: 800; white-space: nowrap; }
 .ap-spec tr.ap-spec-g td { background: var(--pan-n); }
 .ap-spec tr.ap-spec-g td.is-b { background: rgba(var(--tier-b-rgb), .16); }
 .ap-spec thead th { padding: 16px 8px; font-size: 18px; font-weight: 800; color: #fff; }

@@ -99,7 +99,8 @@ window.ADDON_DATA = {
       // 상품 상세 비교(U period). 값 true = 체크, false = 없음, 글자 = 그대로
       spec: {
         title: '상품 상세 비교',
-        pick: '추천',
+        // 고급형 머리 표 = 그 등급에만 있는 사실(§10.19 17). "추천"은 돈 달라는 말로 읽혀 쓰지 않는다
+        pick: '키워드 지정',
         groups: [
           { name: '글', rows: [
             { k: '지점 소개 글', a: '1건', b: '1건' },
@@ -200,7 +201,7 @@ window.ADDON_DATA = {
           },
           {
             product: 'billy_premium',
-            rec: '추천',
+            rec: '유튜브 영구 게시',
             label: '고급형 빌리투어',
             head: '촬영 감독이 와서 찍고 편집하는 영상',
             points: ['지점 방문 촬영과 편집', '성우 나레이션, 자막, 공간 중심 썸네일', '빌리투어 유튜브에 영구 게시'],
@@ -236,7 +237,7 @@ window.ADDON_DATA = {
       },
       spec: {
         title: '상품 상세 비교',
-        pick: '추천',
+        pick: '영구 게시',
         groups: [
           { name: '제작', rows: [
             { k: '만드는 방법', a: '올려 둔 사진 약 18장', b: '방문 촬영' },
