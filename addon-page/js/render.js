@@ -36,6 +36,10 @@
     pin: '<svg width="26" height="26" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1a6.5 6.5 0 0 1 6.5 6.5c0 4.6-6.5 11.5-6.5 11.5S3.5 12.1 3.5 7.5A6.5 6.5 0 0 1 10 1zm0 4a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z"/></svg>',
     yt: '<svg width="30" height="30" viewBox="0 0 20 20" aria-hidden="true"><path d="M2.4 5.2C2.7 4 3.6 3.3 4.8 3.2 6.4 3 8.2 3 10 3s3.6 0 5.2.2c1.2.1 2.1.8 2.4 2 .3 1.5.4 3.2.4 4.8s-.1 3.3-.4 4.8c-.3 1.2-1.2 1.9-2.4 2-1.6.2-3.4.2-5.2.2s-3.6 0-5.2-.2c-1.2-.1-2.1-.8-2.4-2C2.1 13.3 2 11.6 2 10s.1-3.3.4-4.8zM8 6.8v6.4l5.2-3.2z"/></svg>',
     mark: '<svg width="30" height="30" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 2h14v16l-7-4-7 4zm4.5 4v6l5-3z"/></svg>',
+    cut: '<svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><path d="M2 4h16v12H2zm2 2v8h12V6zm1 1h3v2H5zm0 4h10v2H5z"/></svg>',
+    cal: '<svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><path d="M6 2h2v2h4V2h2v2h3v14H3V4h3zm-1 6v8h10V8zm2 2h3v3H7z"/></svg>',
+    cam: '<svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><path d="M2 5h11v10H2zm12 3l4-2.5v9L14 12z"/></svg>',
+    mic: '<svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><path d="M7 3a3 3 0 0 1 6 0v6a3 3 0 0 1-6 0zm-3 6h2a4 4 0 0 0 8 0h2a6 6 0 0 1-5 5.9V17h3v2H6v-2h3v-2.1A6 6 0 0 1 4 9z"/></svg>',
     crown: '<svg width="30" height="30" viewBox="0 0 20 20" aria-hidden="true"><path d="M2 5l4.5 4L10 3l3.5 6L18 5l-1.5 10h-13zM3.5 16.5h13V18h-13z"/></svg>',
   };
 
@@ -234,7 +238,16 @@
         + `<div class="ap-way-media"><div class="ap-vcard">${loopVideo(it.product, p.media, it.how)}</div>`
         + `<div class="ap-stills">${stills}</div></div><p class="ap-cap">${esc(it.how)}</p></article>`;
     }).join('');
-    return sec('ap-band', `${head(w, true)}<div class="ap-ways">${rows}</div>`, { id: `ways-${tab.id}`, ref: 'v-ways' });
+    return sec('ap-band', `${head(w, true)}${flow(w.flow)}<div class="ap-ways">${rows}</div>`, { id: `ways-${tab.id}`, ref: 'v-ways' });
+  }
+  // 만드는 절차 비교(§10.19 14): 두 열 나란히, 단계 수 차이가 보이게
+  function flow(cols) {
+    if (!cols) return '';
+    return '<div class="ap-flow" data-reveal="seq">' + cols.map((c) => `<div class="ap-flow-col is-${c.tier}">`
+      + `<div class="ap-flow-h"><b>${esc(c.label)}</b><span>${esc(c.tag)}</span></div>`
+      + `<ol class="ap-flow-steps">${c.steps.map((s) => `<li><i>${I[s.icon] || ''}</i><p>${esc(s.t)}`
+        + `${s.d ? `<small>${esc(s.d)}</small>` : ''}</p></li>`).join('')}</ol>`
+      + `<p class="ap-flow-mine"><span>사장님 할 일</span>${esc(c.mine)}</p></div>`).join('') + '</div>';
   }
 
   // ---- 영상 비트 4. 고급형만 받는 것(당근 광고란 솔루션 판 3) ----
