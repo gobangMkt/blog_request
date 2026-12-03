@@ -260,9 +260,12 @@
         + `<span class="ap-xbadge">${I.check}영구 게시</span></div>`;
     }
     if (kind === 'mark') {
-      return '<div class="ap-xfig" aria-hidden="true"><div class="ap-xlist"><div class="ap-xlist-img">'
-        + '<img src="assets/photo/hs-p-room.webp" alt="" loading="lazy">'
-        + `<span class="ap-xvmark">${I.play}영상</span></div><p class="ap-xlist-t"><b></b><i></i><i></i></p></div></div>`;
+      // 고방 실제 화면(§10.19 16): 상단 필터 "영상투어" + 목록 카드 썸네일 ▶
+      return '<div class="ap-xfig" aria-hidden="true"><div class="ap-xgb"><div class="ap-xgb-bar">'
+        + `<span class="is-on">${I.cam}영상투어</span><span>월세</span><span>보증금</span></div>`
+        + '<div class="ap-xgb-card"><div class="ap-xgb-th"><img src="assets/photo/hs-p-room.webp" alt="" loading="lazy">'
+        + `<span class="ap-xgb-play">${I.play}</span></div>`
+        + '<div class="ap-xgb-t"><b></b><p><span>고시원</span>내 지점</p><i></i><i></i></div></div></div></div>';
     }
     return '<div class="ap-xfig" aria-hidden="true"><div class="ap-xsig">'
       + `<span class="ap-xsig-ico">${I.crown}</span><p class="ap-xsig-k">광고 최상위 등급</p>`
