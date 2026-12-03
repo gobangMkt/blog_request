@@ -108,13 +108,18 @@
         + `<span class="ap-tilt">${esc(h.badge)}</span><figcaption class="ap-cap">${esc(h.videoCaption)}</figcaption></figure></div>`,
       { ref: 'v-hero' });
     }
+    // 네이버 검색 화면 위쪽(검색창 + 첫 글)을 폰 틀 없이 크게: 검색창 글자가 읽혀야 네이버로 읽힌다
     const s = tab.proof.items[h.shot];
+    const crop = h.crop;
+    const mark = `top:${(s.hit[0] / crop * 100).toFixed(1)}%;height:${((s.hit[1] - s.hit[0]) / crop * 100).toFixed(1)}%`;
     return sec('ap-hero', `<div class="ap-hero-pan">${heroText(tab, data, h)}`
       + '<div class="ap-hero-stage" data-reveal="stage"><span class="ap-hero-deco" aria-hidden="true"><i></i><i></i></span>'
-      + `<figure class="ap-hero-photo"><img class="ap-ph is-0" src="${esc(h.photo.img)}" width="966" height="725" alt="검색 화면 속 글에 쓴 지점 방 사진" decoding="async">`
-      + (h.photo.chip ? `<span class="ap-fcard is-photo">${I.photo}${esc(h.photo.chip)}</span>` : '') + '</figure>'
-      + `<div class="ap-hero-phone">${shotPhone(s)}<span class="ap-fcard is-rank"><i>${I.search}${esc(s.query)}</i><b>${esc(h.shotChip)}</b></span></div>`
-      + `<span class="ap-tilt">${esc(h.badge)}</span></div></div>`, { ref: 'b-hero' });
+      + `<figure class="ap-hero-srch" role="img" aria-label="네이버 모바일에서 &quot;${esc(s.query)}&quot;를 검색한 화면. 고방 블로그 글이 첫 번째예요.">`
+      + `<div class="ap-hero-srch-in" style="aspect-ratio:${(603 / (1024 * crop / 100)).toFixed(3)}">`
+      + `<img src="${esc(s.img)}" width="603" height="1024" alt="" decoding="async">`
+      + `<span class="ap-mark" style="${mark}" aria-hidden="true"><em>고방 글</em></span></div>`
+      + `<span class="ap-fcard is-rank" aria-hidden="true"><i>${I.search}${esc(s.query)}</i><b>${esc(h.shotChip)}</b></span>`
+      + `<span class="ap-tilt">${esc(h.badge)}</span></figure></div></div>`, { ref: 'b-hero' });
   }
 
   // ---- 비트 2. 결과 먼저(토스 리뷰 결과 카드 + 당근 사례 마퀴). 후기 대신 실제 검색 결과 ----
@@ -243,7 +248,7 @@
     }
     if (kind === 'mark') {
       return '<div class="ap-xfig" aria-hidden="true"><div class="ap-xlist"><div class="ap-xlist-img">'
-        + '<img src="assets/photo/comma-p-room.webp" alt="" loading="lazy">'
+        + '<img src="assets/photo/hs-p-room.webp" alt="" loading="lazy">'
         + `<span class="ap-xvmark">${I.play}영상</span></div><p class="ap-xlist-t"><b></b><i></i><i></i></p></div></div>`;
     }
     return '<div class="ap-xfig" aria-hidden="true"><div class="ap-xsig">'
