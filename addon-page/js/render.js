@@ -224,30 +224,40 @@
       + `<ul class="ap-fit" data-reveal>${cards}</ul></div>`, { ref: 'v-fit' });
   }
 
-  // ---- 영상 비트 3. 만드는 방법(U villy 강점 + 실제 지점 장면) ----
+  // ---- 영상 비트 3. 만드는 방법: 등급 탭 + 등급별 패널(§10.19 17) ----
   function ways(tab, data) {
     const w = tab.ways;
     if (!w) return '';
-    const rows = w.items.map((it, i) => {
+    const pick = w.pick || w.items[0].product;
+    const segs = w.items.map((it, i) => {
+      const on = it.product === pick;
+      const c = w.flow[i];
+      return `<button type="button" class="ap-seg-b is-${c.tier}" role="tab" id="wt-${it.product}"`
+        + ` aria-selected="${on}" aria-controls="wp-${it.product}" tabindex="${on ? 0 : -1}"`
+        + ` data-act="way-tab" data-way="${it.product}"><b>${esc(c.label)}</b><span>${esc(c.tag)}</span>`
+        + `${it.rec ? `<em>${esc(it.rec)}</em>` : ''}</button>`;
+    }).join('');
+    const panels = w.items.map((it, i) => {
       const p = data.products[it.product];
+      const c = w.flow[i];
       const yt = it.youtube ? `<a class="ap-link" href="${esc(it.youtube.url)}" target="_blank" rel="noopener" data-act="example-video">${esc(it.youtube.label)}${I.out}</a>` : '';
       const stills = it.stills.map((s) => `<figure class="ap-still"><img src="${esc(s.img)}" width="960" height="540" alt="" loading="lazy" decoding="async">`
         + `<figcaption>${esc(s.tag)}</figcaption></figure>`).join('');
-      return `<article class="ap-way" data-reveal><p class="ap-lbl">방법 ${i + 1} · ${esc(it.label)}</p>`
-        + `<h3 class="ap-h3 is-big">${esc(it.head)}</h3>${points(it.points)}${yt}`
+      return `<article class="ap-way is-${c.tier}" role="tabpanel" id="wp-${it.product}" aria-labelledby="wt-${it.product}"${it.product === pick ? '' : ' hidden'}>`
+        + `<p class="ap-lbl">${esc(it.label)}</p><h3 class="ap-h3 is-big">${esc(it.head)}</h3>${points(it.points)}`
         + `<div class="ap-way-media"><div class="ap-vcard">${loopVideo(it.product, p.media, it.how)}</div>`
-        + `<div class="ap-stills">${stills}</div></div><p class="ap-cap">${esc(it.how)}</p></article>`;
+        + `<div class="ap-stills">${stills}</div></div><p class="ap-cap">${esc(it.how)}</p>`
+        + `${steps(c)}${yt}</article>`;
     }).join('');
-    return sec('ap-band', `${head(w, true)}${flow(w.flow)}<div class="ap-ways">${rows}</div>`, { id: `ways-${tab.id}`, ref: 'v-ways' });
+    return sec('ap-band', `${head(w, true)}<div class="ap-seg" role="tablist" aria-label="${esc(w.segLabel || '등급')}">${segs}</div>`
+      + `<div class="ap-ways">${panels}</div>`, { id: `ways-${tab.id}`, ref: 'v-ways' });
   }
-  // 만드는 절차 비교(§10.19 14): 두 열 나란히, 단계 수 차이가 보이게
-  function flow(cols) {
-    if (!cols) return '';
-    return '<div class="ap-flow" data-reveal="seq">' + cols.map((c) => `<div class="ap-flow-col is-${c.tier}">`
-      + `<div class="ap-flow-h"><b>${esc(c.label)}</b><span>${esc(c.tag)}</span></div>`
+  // 만드는 순서(§10.19 14·17): 등급색 원 + 세로 선, 아래 사장님 할 일
+  function steps(c) {
+    return `<div class="ap-flow-col is-${c.tier}"><p class="ap-flow-k">만드는 순서 · ${c.steps.length}단계</p>`
       + `<ol class="ap-flow-steps">${c.steps.map((s) => `<li><i>${I[s.icon] || ''}</i><p>${esc(s.t)}`
         + `${s.d ? `<small>${esc(s.d)}</small>` : ''}</p></li>`).join('')}</ol>`
-      + `<p class="ap-flow-mine"><span>사장님 할 일</span>${esc(c.mine)}</p></div>`).join('') + '</div>';
+      + `<p class="ap-flow-mine"><span>사장님 할 일</span>${esc(c.mine)}</p></div>`;
   }
 
   // ---- 영상 비트 4. 고급형만 받는 것(당근 광고란 솔루션 판 3) ----

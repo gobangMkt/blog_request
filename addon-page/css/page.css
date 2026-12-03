@@ -344,7 +344,8 @@ html.no-js .ap-why3 .ap-wcard.is-receipt { clip-path: none; }
 .ap-fit p { font-size: 16px; font-weight: 700; line-height: 1.5; }
 
 /* ---------- 영상 비트 3. 만드는 방법 ---------- */
-.ap-ways { display: grid; gap: 64px; }
+.ap-ways { display: grid; }
+.ap-way[hidden] { display: none; }
 .ap-way-media { display: grid; gap: 10px; margin-top: 22px; }
 .ap-stills { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .ap-still { position: relative; overflow: hidden; border-radius: 14px; }
@@ -355,23 +356,36 @@ html.no-js .ap-why3 .ap-wcard.is-receipt { clip-path: none; }
 }
 .ap-way .ap-cap { text-align: left; }
 
-/* 만드는 절차 비교(§10.19 14): 두 열 나란히, 고급형 열이 길어 공정 차이가 먼저 보인다 */
-.ap-flow { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; max-width: 760px; margin: 0 auto 56px; text-align: left; }
-.ap-flow-col { display: flex; flex-direction: column; overflow: hidden; border-radius: 20px; background: #fff; }
-.ap-flow-col.is-b { box-shadow: inset 0 0 0 2px var(--tier-b); }
-.ap-flow-h { display: grid; gap: 2px; padding: 14px 14px 12px; background: var(--tier-a); color: #fff; }
-.ap-flow-col.is-b .ap-flow-h { background: var(--tier-b); }
-.ap-flow-h b { font-size: 18px; font-weight: 800; line-height: 1.35; }
-.ap-flow-h span { font-size: 13px; font-weight: 700; line-height: 1.4; opacity: .88; }
+/* 등급 탭(§10.19 17): 선택 칸 = 등급색 면 + 흰 글 */
+.ap-seg { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; max-width: 560px; margin: 0 auto 36px; }
+.ap-seg-b {
+  position: relative; display: grid; align-content: center; gap: 2px; min-height: 64px; padding: 10px 8px;
+  border: 1.5px solid var(--line); border-radius: 16px; background: #fff; font: inherit; color: var(--ink3); cursor: pointer;
+  transition: background-color .2s ease-out, border-color .2s ease-out, color .2s ease-out;
+}
+.ap-seg-b b { font-size: 17px; font-weight: 800; line-height: 1.35; color: var(--ink); }
+.ap-seg-b span { font-size: 13px; font-weight: 600; line-height: 1.4; }
+.ap-seg-b[aria-selected="true"] { border-color: var(--tier-a); background: var(--tier-a); color: rgba(255, 255, 255, .88); }
+.ap-seg-b.is-b[aria-selected="true"] { border-color: var(--tier-b); background: var(--tier-b); }
+.ap-seg-b[aria-selected="true"] b { color: #fff; }
+.ap-seg-b em {
+  position: absolute; right: 10px; top: -11px; padding: 1px 8px; border-radius: 6px; background: #fff;
+  box-shadow: inset 0 0 0 1.5px var(--tier-b); color: var(--tier-b); font-size: 13px; font-weight: 800; font-style: normal; line-height: 1.5;
+}
+.ap-seg-b:focus-visible { outline: 3px solid rgba(var(--tier-b-rgb), .35); outline-offset: 2px; }
+/* 등급 패널 안 만드는 순서(§10.19 14·17) */
+.ap-way .ap-flow-col { display: flex; flex-direction: column; margin-top: 24px; overflow: hidden; border-radius: 20px; background: #fff; text-align: left; }
+.ap-way.is-b .ap-flow-col { box-shadow: inset 0 0 0 2px var(--tier-b); }
+.ap-flow-k { padding: 16px 14px 0; font-size: 13px; font-weight: 700; color: var(--ink3); }
 .ap-flow-steps { position: relative; display: grid; gap: 14px; flex: 1; align-content: start; margin: 0; padding: 16px 12px 18px; list-style: none; }
 .ap-flow-steps li { position: relative; display: flex; align-items: flex-start; gap: 8px; }
 .ap-flow-steps li + li::before {
   content: ''; position: absolute; left: 15px; bottom: 100%; width: 2px; height: 14px;
   background: rgba(var(--tier-a-rgb), .25);
 }
-.ap-flow-col.is-b .ap-flow-steps li + li::before { background: rgba(var(--tier-b-rgb), .25); }
+.ap-way.is-b .ap-flow-steps li + li::before { background: rgba(var(--tier-b-rgb), .25); }
 .ap-flow-steps i { display: grid; place-items: center; flex: none; width: 32px; height: 32px; border-radius: 50%; background: var(--tier-a); }
-.ap-flow-col.is-b .ap-flow-steps i { background: var(--tier-b); }
+.ap-way.is-b .ap-flow-steps i { background: var(--tier-b); }
 .ap-flow-steps svg { width: 16px; height: 16px; fill: #fff; }
 .ap-flow-steps p { padding-top: 5px; font-size: 14px; font-weight: 700; line-height: 1.4; color: var(--ink); }
 .ap-flow-steps small { display: block; margin-top: 2px; font-size: 13px; font-weight: 600; color: var(--ink3); }
@@ -643,9 +657,10 @@ html.no-js .ap-page [data-reveal], html.no-js .ap-page [data-reveal] > *, html.n
 
   .ap-tpan.is-fit { padding: 56px 40px; }
   .ap-fit { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .ap-way { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); column-gap: 48px; align-items: start; }
+  .ap-way { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); grid-auto-flow: row dense; column-gap: 48px; align-items: start; }
   .ap-way > :not(.ap-way-media):not(.ap-cap) { grid-column: 1; }
   .ap-way > .ap-lbl, .ap-way > .ap-link { justify-self: start; }
+  .ap-way > .ap-flow-col { grid-column: 1; }
   .ap-way-media { grid-column: 2; grid-row: 1 / span 6; margin-top: 0; }
   .ap-way .ap-cap { grid-column: 2; }
   .ap-xpan { padding: 72px 40px 40px; }

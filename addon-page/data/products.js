@@ -160,7 +160,9 @@ window.ADDON_DATA = {
       ways: {
         eye: '만드는 방법',
         title: '촬영 없이도, 촬영해서도\n**두 가지**로 만들어요',
-        // 만드는 절차 비교(§10.19 14): 단계 수 차이가 곧 등급 차이로 보이게 나란히
+        // 등급 탭(§10.19 17): 처음 선택은 고급형. flow[i]는 items[i]와 같은 등급의 탭 이름·만드는 순서
+        pick: 'billy_premium',
+        segLabel: '영상 등급',
         flow: [
           {
             tier: 'a', label: '일반형', tag: '촬영 없이 사진으로',
@@ -197,6 +199,7 @@ window.ADDON_DATA = {
           },
           {
             product: 'billy_premium',
+            rec: '추천',
             label: '고급형 빌리투어',
             head: '촬영 감독이 와서 찍고 편집하는 영상',
             points: ['지점 방문 촬영과 편집', '성우 나레이션, 자막, 공간 중심 썸네일', '빌리투어 유튜브에 영구 게시'],

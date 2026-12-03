@@ -172,12 +172,37 @@
     if (!el) return;
     const act = el.dataset.act;
     if (act === 'tab') selectTab(el.dataset.tab, false);
+    else if (act === 'way-tab') selectWay(el, false);
     else if (act === 'buy') openSheet(el.dataset.product, el);
     else if (act === 'loop-toggle') window.AddonMedia.toggle(root, el.dataset.loop);
     else if (act === 'shot-zoom') openZoom(el);
     else if (act === 'to-price') toPrice(el.dataset.tab, el.dataset.where);
     else if (act === 'to-sec') toSec(el.dataset.to);
     else if (act === 'reload') location.reload();
+  });
+
+  // 영상 등급 탭(§10.19 17): 같은 묶음 안에서 선택 칸과 패널 하나만 켠다
+  function selectWay(btn, focus) {
+    const list = btn.closest('[role="tablist"]');
+    list.querySelectorAll('[data-act="way-tab"]').forEach((b) => {
+      const on = b === btn;
+      b.setAttribute('aria-selected', String(on));
+      b.tabIndex = on ? 0 : -1;
+      const panel = document.getElementById(b.getAttribute('aria-controls'));
+      if (panel) panel.hidden = !on;
+    });
+    if (focus) btn.focus();
+  }
+
+  root.addEventListener('keydown', (e) => {
+    const w = e.target.closest('[data-act="way-tab"]');
+    if (w && ['ArrowLeft', 'ArrowRight'].includes(e.key)) {
+      e.preventDefault();
+      const bs = [...w.closest('[role="tablist"]').querySelectorAll('[data-act="way-tab"]')];
+      const i = bs.indexOf(w);
+      selectWay(bs[(i + (e.key === 'ArrowRight' ? 1 : -1) + bs.length) % bs.length], true);
+      return;
+    }
   });
 
   root.addEventListener('keydown', (e) => {
