@@ -31,11 +31,22 @@
     if (!want && !v.paused && !v.dataset.manual) v.pause();
   }
 
+  // 같은 data-sync 묶음(§10.19 21 견본 나란히): 한쪽이 재생되면 사람이 멈추지 않은 다른 쪽도 같은 시점에서 재생
+  function syncGroup(root, v) {
+    const g = v.dataset.sync;
+    if (!g) return;
+    root.querySelectorAll(`video.ap-loop-v[data-sync="${g}"]`).forEach((o) => {
+      if (o === v || !o.paused || userPaused.has(o.dataset.loop)) return;
+      o.currentTime = v.currentTime;
+      play(o);
+    });
+  }
+
   function init(root, iconSet) {
     icons = iconSet;
     const vids = root.querySelectorAll('video.ap-loop-v');
     vids.forEach((v) => {
-      v.addEventListener('play', () => setIcon(v.dataset.loop, true));
+      v.addEventListener('play', () => { setIcon(v.dataset.loop, true); syncGroup(root, v); });
       v.addEventListener('pause', () => setIcon(v.dataset.loop, false));
       v.addEventListener('error', () => {
         const tg = root.querySelector(`.ap-loop-tg[data-loop="${v.dataset.loop}"]`);

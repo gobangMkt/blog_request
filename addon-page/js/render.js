@@ -90,8 +90,8 @@
   }
 
   // 영상 루프(§10.5). autoplay 없음: 재생은 media.js가 정한다
-  function loopVideo(id, m, label, big) {
-    return `<div class="ap-loop"><video class="ap-loop-v" data-loop="${id}" muted loop playsinline preload="none"`
+  function loopVideo(id, m, label, big, sync) {
+    return `<div class="ap-loop"><video class="ap-loop-v" data-loop="${id}"${sync ? ` data-sync="${sync}"` : ''} muted loop playsinline preload="none"`
       + ` disablepictureinpicture poster="${esc(m.poster)}" src="${esc(m.src)}" aria-label="${esc(label)}"></video>`
       + `<button type="button" class="ap-loop-tg${big ? ' is-big' : ''}" data-act="loop-toggle" data-loop="${id}" aria-label="예시 영상 재생">${I.play}</button></div>`;
   }
@@ -109,7 +109,7 @@
       const p = data.products[h.video];
       return sec('ap-hero', `<div class="ap-hero-pan">${heroText(tab, data, h)}`
         + `<figure class="ap-hero-video" data-reveal="stage"><div class="ap-vcard">${loopVideo('hero-' + tab.id, p.media, h.videoCaption, true)}</div>`
-        + `<span class="ap-tilt">${esc(h.badge)}</span><figcaption class="ap-cap">${esc(h.videoCaption)}</figcaption></figure></div>`,
+        + `${h.badge ? `<span class="ap-tilt">${esc(h.badge)}</span>` : ''}<figcaption class="ap-cap">${esc(h.videoCaption)}</figcaption></figure></div>`,
       { ref: 'v-hero' });
     }
     // 네이버 검색 화면 위쪽(검색창 + 첫 글)을 폰 틀 없이 크게: 검색창 글자가 읽혀야 네이버로 읽힌다
@@ -320,11 +320,23 @@
       + `<thead><tr><td></td><th scope="col" class="is-a">${esc(a.name)}</th><th scope="col" class="is-b">${esc(b.name)}${sp.pick ? `<em>${esc(sp.pick)}</em>` : ''}</th></tr></thead>`
       + `<tbody>${body}</tbody></table></div>`;
   }
+  // 견본 나란히(§10.19 21): 두 등급 견본을 같은 크기로, 같은 묶음이라 함께 재생
+  function vcompare(tab, data) {
+    const c = tab.pricing.compare;
+    if (!c) return '';
+    const cols = c.items.map((id) => {
+      const p = data.products[id];
+      return `<figure class="ap-vcmp-i is-${p.tier === 'premium' ? 'b' : 'a'}">`
+        + `<figcaption class="ap-vcmp-h"><b>${esc(p.name)}</b><span>${esc(p.line)}</span></figcaption>`
+        + `<div class="ap-vcard">${loopVideo('cmp-' + id, p.media, p.name + ' 견본 영상', false, 'cmp-' + tab.id)}</div></figure>`;
+    }).join('');
+    return `<div class="ap-vcmp" data-reveal><h3 class="ap-h3 is-c">${esc(c.title)}</h3><div class="ap-vcmp-g">${cols}</div></div>`;
+  }
   function pricing(tab, data) {
     const pr = tab.pricing;
     const cards = tab.products.map((id) => card(id, data.products[id], data.vatLabel)).join('');
     const notes = `<ul class="ap-pnotes">${pr.notes.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>`;
-    return sec('ap-white ap-pricing', `${head(pr, true)}${spec(tab, data)}<div class="ap-tcards" data-reveal>${cards}</div>${notes}`,
+    return sec('ap-white ap-pricing', `${head(pr, true)}${spec(tab, data)}${vcompare(tab, data)}<div class="ap-tcards" data-reveal>${cards}</div>${notes}`,
       { id: `price-${tab.id}`, ref: 'price' });
   }
 

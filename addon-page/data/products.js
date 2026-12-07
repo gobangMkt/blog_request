@@ -143,7 +143,6 @@ window.ADDON_DATA = {
         title: '사진으로는 안 보이는 동선까지\n**지점 소개 영상** 한 편',
         sub: '외관, 복도, 주방, 방이 어떻게 이어지는지 영상으로 보여 줘요.',
         video: 'billy_premium',
-        badge: '고급형 견본',
         videoCaption: '고급형 빌리투어 실제 영상 · 촬영 감독이 걸으며 찍은 동선, 성우 나레이션, 자막',
         cta: '20만원부터 구매하기',
       },
@@ -193,7 +192,7 @@ window.ADDON_DATA = {
             label: '일반형',
             head: '올려 둔 사진으로 만드는 영상',
             points: ['U사장님에 등록한 사진 약 18장 사용', '가로 약 1분 30초, 자막과 배경음', '지점명·안심번호가 화면에 계속 보여요'],
-            how: '견본 · 고급형과 같은 지점 사진으로 만든 영상',
+            how: '견본 · U사장님에 등록된 사진으로 만든 영상',
             stills: [
               { img: 'assets/photo/hs-b-hall.webp', tag: '복도' },
               { img: 'assets/photo/hs-b-room.webp', tag: '방' },
@@ -209,7 +208,7 @@ window.ADDON_DATA = {
               '**성우 나레이션**으로 지점 소개, 자막·썸네일까지',
               '빌리투어 유튜브 **영구 게시**, 고방 **영상투어** 노출',
             ],
-            how: '빌리투어 실제 영상 · 일반형과 같은 지점',
+            how: '견본 · 빌리투어 실제 영상',
             stills: [
               { img: 'assets/photo/hs-p-hall.webp', tag: '복도' },
               { img: 'assets/photo/hs-p-room.webp', tag: '방' },
@@ -230,6 +229,8 @@ window.ADDON_DATA = {
       },
       pricing: {
         title: '**20만원**부터, 지점당 한 편',
+        // 견본 나란히(§10.19 21): 비교표와 가격 카드 사이, 같은 크기로 동시 재생
+        compare: { title: '견본 영상 나란히 보기', items: ['billy_basic', 'billy_premium'] },
         sub: '빌리투어는 촬영 전이면 전액 환불돼요.',
         notes: [
           '빌리투어는 촬영 전이면 전액 환불, 촬영을 마친 뒤에는 환불이 안 돼요.',
