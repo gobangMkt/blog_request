@@ -49,12 +49,12 @@
 | `createAddonOrder({ productId, branchId, qty })` | 1초 뒤 성공 | 주문 생성 + 결제. 금액은 넘기지 않는다(서버가 상품 ID로 정한다) |
 | `track(name, data)` | gtag 있으면 전송 | 측정 이벤트 |
 
-상품 ID: `blog_basic`(70,000) · `blog_premium`(150,000, 정가 200,000) · `billy_basic`(200,000, **임시 가격**) · `billy_premium`(400,000, 정가 450,000). 모두 부가세 포함.
+상품 ID: `blog_basic`(70,000) · `blog_premium`(150,000, 정가 200,000) · `billy_basic`(200,000, 내부 미확정·페이지 표시 없음) · `billy_premium`(400,000, 정가 450,000). 모두 부가세 포함.
 
 측정 이벤트: `addon_tab_view` · `addon_buy_click` · `addon_branch_select` · `addon_checkout_start` · `addon_purchase_done` · `addon_purchase_fail` · `addon_keyword_guide_view` · `addon_to_price`(어느 버튼에서 왔는지 `from`: hero·float·final). 성공 지표는 탭별 "페이지 진입 대비 결제 완료 비율".
 
 ## 5. 아직 정해지지 않은 것
-1. 영상 일반형 가격: 임시 200,000원(고급형의 절반). 카드에 `임시 가격` 칩, 시트에 "가격은 확정 전" 한 줄이 붙어 있다. 확정되면 `products.js`의 `price`와 `priceTentative`만 고친다.
+1. 영상 일반형 가격: 임시 200,000원(고급형의 절반). 페이지에는 임시 표시를 하지 않는다(12.07: 카드 `임시 가격` 칩·떠 있는 바 "· 임시"·유의사항·시트의 "확정 전" 문구 모두 뺌). 확정되면 `products.js`의 `price`와 `priceTentative`만 고친다.
 2. 블로그 환불 규정: 문서에 없어 페이지에 쓰지 않았다(영상은 "촬영 전 전액 환불"이 있다).
 3. 블로그 수치 기준일: 6판은 기준을 붙일 수 있는 숫자 2개만 싣는다(`최적화 2+` 블덱스 조회 기준 · `34건` 11.15까지 신청 내역 집계). `월 방문 17~18만`은 출처·기준일이 없어 뺐다(기준이 생기면 `products.js` `facts`에 한 줄 추가). 근거 없는 `키워드 상위 노출 91%`는 3판에서 뺐다. 셋째 숫자 `블로그 포스팅 결제 34건`은 신청앱 시트 11.15 집계(기존 폼 27건 + 부가상품 7건)이고, 공개 전 최신 건수로 바꾼다.
 4. 검색 캡처를 찍은 날짜: 캐러셀 아래에 "검색 결과는 시점마다 달라요"만 썼다.
