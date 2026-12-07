@@ -28,7 +28,7 @@ window.ADDON_DATA = {
         title: '"노량진 고시원" 검색했더니\n**고방 글이 첫 번째**였어요',
         sub: '고방 공식 블로그에 올라간 지점 글을 네이버에서 직접 검색해 봤어요.',
         featured: [0, 5],
-        note: '네이버 모바일에서 직접 검색한 화면이에요.',
+        note: '※ 검색 순위는 시점마다 바뀌고, 순위는 보장하지 않아요.',
         items: [
           { img: 'assets/blog/mockup-0.webp', hit: [26.27, 66.11], query: '노량진 고시원', branch: '', rank: '첫 번째 글', line: '"노량진 고시원"\n검색하면 **첫 번째 글**' },
           { img: 'assets/blog/mockup-1.webp', hit: [16.31, 48.44], query: '강남 고시원', branch: '', rank: '첫 번째 글' },
