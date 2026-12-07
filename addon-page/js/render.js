@@ -62,7 +62,7 @@
   const tierProducts = (tab, data) => tab.products.map((id) => data.products[id]);
   const priceLine = (tab, data) => tierProducts(tab, data).map((p) => `${p.name} ${man(p.price)}`).join(' · ');
   const minProduct = (tab, data) => tierProducts(tab, data).slice().sort((a, b) => a.price - b.price)[0];
-  const points = (list) => `<ul class="ap-points">${list.map((t) => `<li>${I.check}<span>${esc(t)}</span></li>`).join('')}</ul>`;
+  const points = (list) => `<ul class="ap-points">${list.map((t) => `<li>${I.check}<span>${fmt(t)}</span></li>`).join('')}</ul>`;
 
   const pill = (tabId, label, where, cls) => `<button type="button" class="ap-pill ${cls || ''}" data-act="to-price"`
     + ` data-tab="${tabId}" data-where="${where}">${esc(label)}${I.right}</button>`;

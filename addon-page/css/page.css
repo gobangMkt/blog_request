@@ -77,6 +77,7 @@
 .ap-points { display: grid; gap: 8px; margin-top: 14px; }
 .ap-points li { display: flex; gap: 8px; font-size: 16px; line-height: 1.5; color: var(--ink2); }
 .ap-points svg { margin-top: 3px; fill: var(--acc); }
+.ap-points b { font-weight: 700; color: var(--acc); }
 .ap-link { display: inline-flex; align-items: center; gap: 4px; margin-top: 14px; font-size: 15px; font-weight: 700; }
 
 /* ---------- 버튼 ---------- */
