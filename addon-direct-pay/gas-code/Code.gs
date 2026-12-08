@@ -166,6 +166,8 @@ function doPost(e) {
       result = listStatus(payload.token);
     } else if (action === 'markBasic') {
       result = markBasic(payload);
+    } else if (action === 'saveFields') {
+      result = saveFields(payload);
     } else if (action === 'markBilly') {
       result = markBilly(payload);
     } else if (action === 'completePremium') {
@@ -668,7 +670,7 @@ function registerPremium(payload) {
 //   sent       = 고급형 완료 알림톡 보냄(완료 내역 H 발송완료)
 //   basic_done = 직-일반 N열 작성완료(현황 탭 체크로 바꾼다); 기존 폼 건은 결제완료일이 있고 시트 행이 주황이면 basic_done(읽기 전용)
 // 배포 확인용 표식: 배포 뒤 틀린 토큰으로 listStatus를 불러 이 값이 응답에 오는지 보면 새 코드가 올라간 것(배포.bat이 확인한다)
-var BUILD = '2026-12-08-jandi-header';
+var BUILD = '2026-12-08-save-fields';
 
 // 지점명 뒤에 붙일 신청자 이름. 이름이 지점명을 이미 담고 있거나(이레고시원) 그 반대면 붙이지 않는다.
 function withApplicant_(branch, applicant) {
@@ -756,7 +758,7 @@ function listStatus(token) {
       var legacyItem = {
         kind: '기존 폼', label: String(r[2] || '').trim() || '(이름 없음)', paidAt: fmt(ld), ts: ld.getTime(),
         stage: lp ? (isOrangeRow_(bgs[idx]) ? 'basic_done' : 'paid') : 'unpaid', price: priceOf(r[15], 0), form: type, no: placeNo_(r[4]),
-        applicant: String(r[2] || '').trim()
+        applicant: String(r[2] || '').trim(), sheetRow: firstRow + idx, sheetType: type, who: String(r[2] || '').trim(), fields: rowFields_(r)
       };
       items.push(legacyItem);
       if (!lp) unpaidLegacy.push({ key: String(unpaidLegacy.length), item: legacyItem, phone: r[3], ts: ld.getTime() });
@@ -767,6 +769,11 @@ function listStatus(token) {
     if (!paid) return;
     var name = String(r[2] || '').trim();
     var item = { kind: '', label: name || '(이름 없음)', paidAt: fmt(paid), ts: paid.getTime(), stage: '' };
+    // 작성 창이 이 행의 입력값(E~L)을 채우고 저장(saveFields)할 때 쓴다. 직-대기 행은 아래에서 지운다
+    item.sheetRow = firstRow + idx;
+    item.sheetType = type;
+    item.who = name;
+    item.fields = rowFields_(r);
     if (type === '직-일반') {
       item.kind = '일반형';
       item.price = priceOf(r[15], PRICE_DIRECT_BASIC);
@@ -786,6 +793,10 @@ function listStatus(token) {
         // 알림톡만 보내고 폼은 아직인 건. 발송 기록(PF_)과 같은 건이라 아래 발송 기록 줄은 이 행으로 대신한다.
         // 상태 칸이 보류면 현황 탭에서 지운 건이라 보이지 않는다(시트에는 남아 있다).
         item.pending = true;
+        delete item.sheetRow;
+        delete item.sheetType;
+        delete item.who;
+        delete item.fields;
         item.pfId = item.no + '_' + Utilities.formatDate(paid, TZ, 'yyyyMMddHHmm');
         pendingIds[item.pfId] = true;
         if (String(r[13] || '').trim() === HOLD_STATUS) return;
@@ -911,6 +922,47 @@ function listStatus(token) {
   // truncated = 2,000행 상한에 걸려 오래된 행이 빠졌다는 뜻(추이의 기록 시작일·평균이 틀어지므로 화면에 알린다)
   return { success: true, items: items, truncated: lastRow - 1 > 2000, build: BUILD,
     billy: loadBillyList_(ss), lastScan: readLastScan_() };
+}
+
+// 신청 내역 한 행의 작성 입력값(E 지점URL, F~H 키워드1~3, I 강조내용, J 보증금, K 월세, L 도보)
+function rowFields_(r) {
+  function s(v) { return String(v == null ? '' : v).trim(); }
+  return { placeUrl: s(r[4]), keyword1: s(r[5]), keyword2: s(r[6]), keyword3: s(r[7]), description: s(r[8]),
+    deposit: s(r[9]), monthly: s(r[10]), walking: s(r[11]) };
+}
+
+// 작성 창 저장(12.08): 운영 도구 [작성하기] 창에서 채운 지점 링크·키워드·강조 내용·보증금·월세·도보를 그 행 E~L에 쓴다.
+// 일반형(직-일반)은 결제 알림으로 만든 행이라 E~L이 비어 있어 여기서 처음 채워진다. 기존 폼·고급형은 신청서 값을 고친 것만 바뀐다.
+// 행이 밀렸을 수 있어 신청자(C)·작성 타입(M)이 화면에서 본 값과 같은지 다시 대조한다.
+// 고급형(직A·직B)의 지점URL은 완료 내역과 짝짓는 열쇠라 바꾸지 않는다(비어 있을 때만 쓴다).
+function saveFields(payload) {
+  var saved = PropertiesService.getScriptProperties().getProperty('INBOX_TOKEN');
+  if (!saved || String(payload.token || '') !== saved) return { success: false, reason: 'unauthorized' };
+  var row = parseInt(payload.row, 10);
+  if (!(row >= 2)) return { success: false, reason: 'bad_request' };
+  var f = payload.fields || {};
+  function s(k) { return String(f[k] == null ? '' : f[k]).trim().slice(0, 2000); }
+  var url = s('placeUrl');
+  if (url && !/^https:\/\/gobang\.kr\/place\/\d+$/.test(url)) return { success: false, reason: 'bad_url' };
+  var lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    var sheet = SpreadsheetApp.openById(SPREADSHEET_ID).getSheetByName('신청 내역');
+    if (row > sheet.getLastRow()) return { success: false, reason: 'stale' };
+    var v = sheet.getRange(row, 1, 1, 13).getValues()[0];
+    var type = String(v[12] || '').trim();
+    if (String(v[2] || '').trim() !== String(payload.who || '').trim()
+        || type !== String(payload.type || '').trim() || !type || type === PENDING_TYPE) {
+      return { success: false, reason: 'stale' };
+    }
+    var oldUrl = String(v[4] || '').trim();
+    if (DIRECT_TYPES.indexOf(type) >= 0 && oldUrl) url = oldUrl;
+    var vals = [url, s('keyword1'), s('keyword2'), s('keyword3'), s('description'), s('deposit'), s('monthly'), s('walking')];
+    sheet.getRange(row, 5, 1, 8).setValues([vals]);
+    return { success: true, fields: rowFields_([v[0], v[1], v[2], v[3]].concat(vals)) };
+  } finally {
+    lock.releaseLock();
+  }
 }
 
 // 현황 탭 체크: 직-일반 행 N열을 작성완료 ↔ 신청완료로 바꾸고 행 색도 맞춘다(작성완료 주황 / 결제완료 연파랑).

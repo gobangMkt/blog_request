@@ -294,7 +294,9 @@ test('listStatus: 기존 items·truncated·build 필드는 그대로, billy 배�
   const r = env.plain(env.ctx.listStatus('tok'));
   assert.deepStrictEqual(Object.keys(r), ['success', 'items', 'truncated', 'build', 'billy', 'lastScan']);
   assert.deepStrictEqual(r.items, [{ kind: '일반형', label: '하이스테이 성남4502(20917)',
-    paidAt: '2026-11-09 12:00', stage: 'basic_done', price: 70000, row: 2 }]);
+    paidAt: '2026-11-09 12:00', stage: 'basic_done', sheetRow: 2, sheetType: '직-일반', who: '하이스테이 성남4502(20917)',
+    fields: { placeUrl: '', keyword1: '', keyword2: '', keyword3: '', description: '', deposit: '', monthly: '', walking: '' },
+    price: 70000, row: 2 }]);
   assert.deepStrictEqual([r.success, r.truncated], [true, false]);
   assert.deepStrictEqual(r.billy, [
     { row: 3, paidAt: '2026-11-13 11:52', branch: '서울스테이', branchNo: '20933', product: '빌리투어 (투어영상)',
