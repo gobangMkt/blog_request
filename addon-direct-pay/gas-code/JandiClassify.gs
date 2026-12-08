@@ -9,7 +9,8 @@
   var PRICE = { basic: 70000, premium: 150000, billy: 400000 };
   var WINDOW_MIN = 14 * 24 * 60; // 고급형 폼 제출이 결제 뒤 14일 안이라는 가정(스펙 4-2, 미확인)
 
-  var RE_START = /^\[Web발신\]/;
+  // 시작 위치는 따지지 않는다: 앞에 작성자·멘션이 붙어도 알림 양식이 온전하면 정식 알림이다
+  var RE_WEB = /\[Web발신\]/;
   var RE_HEAD = /\[상품\s*결제완료\]/;
   var RE_BRANCH = /\[상품\s*결제완료\][ \t]*\n[ \t]*(.+)\((\d+)\)[ \t]*(?:\n|$)/;
   var RE_ITEMS = /결제상품[ \t]*:([\s\S]*?)결제금액[ \t]*:/;
@@ -102,14 +103,12 @@
   // 1차 엄격 규칙. 통과하면 { ok: true, d }, 아니면 { ok: false, fails: [사유...] }
   function parseStrict(t) {
     var fails = [];
-    var startOk = RE_START.test(t);
     var headOk = RE_HEAD.test(t);
     var br = t.match(RE_BRANCH);
     var items = t.match(RE_ITEMS);
     var amt = t.match(RE_AMOUNT);
     var dt = t.match(RE_PAID);
     var stamp = dt ? stampFromParts(dt[1], dt[2], dt[3], dt[4], dt[5]) : '';
-    if (!startOk) fails.push('글이 [Web발신]으로 시작하지 않아요');
     if (!headOk) fails.push('[상품 결제완료] 줄이 달라요');
     else if (!br) fails.push('지점명(번호) 줄을 못 읽었어요');
     if (!items) fails.push('결제상품~결제금액 줄을 못 읽었어요');
@@ -276,9 +275,9 @@
     if (!L.paid) missing.push('결제일시');
     if (!L.products.length) missing.push('상품');
     var hasHead = looseHeadIndex(t.split('\n')) >= 0;
-    if (!RE_START.test(t) && hasHead && (!L.no || !L.paid)) {
+    if (!RE_WEB.test(t) && hasHead && (!L.no || !L.paid)) {
       return [blank({ status: '안내글',
-        reason: '[Web발신]으로 시작하지 않고 지점·결제일시가 비어 있어요(안내 글로 봤어요)' })];
+        reason: '[Web발신]이 없고 지점·결제일시가 비어 있어요(안내 글로 봤어요)' })];
     }
     var why = fails.join(' / ');
     var base = { class: 'needs_review', status: '확인필요', branch: L.branch, branchNo: L.no,
@@ -371,6 +370,19 @@
       p.reason = '전화번호가 필요한 고급형 · ' + (near
         ? '같은 지점 ' + near.type + ' 행 있음(차이 ' + dayGap(p.paidAt, near.stamp) + '일)'
         : '시트·발송 기록에 이 지점이 없어요');
+    });
+    // ⑤ 확인 필요 조각도 읽은 지점번호·결제일시(분)가 시트 행과 똑같으면 이미 처리된 건이다
+    pieces.forEach(function (p) {
+      if (p.status !== '확인필요' || !p.extracted || !p.branchNo || !p.paidAt) return;
+      var no = p.branchNo, at = p.paidAt, r;
+      if (p.kind === 'basic' && find('직-일반', no, at)) markKnown(p, '시트에 직-일반 행이 있어요');
+      else if (p.kind === 'billy' && find('billy', no, at)) markKnown(p, '부가상품 결제 탭에 있어요');
+      else if (p.kind === 'premium') {
+        r = find('직A', no, at) || find('직B', no, at);
+        if (r && !r.used) { r.used = true; markKnown(p, '직A·직B 행이 있어요(결제일시 같음)'); }
+        else if (find('PF', no, at)) markKnown(p, '알림톡 발송 기록이 있어요');
+        else if (find('직-대기', no, at)) markKnown(p, '직-대기 행이 있어요');
+      }
     });
   }
 

@@ -9,7 +9,8 @@
   var PRICE = { basic: 70000, premium: 150000, billy: 400000 };
   var WINDOW_MIN = 14 * 24 * 60; // 고급형 폼 제출이 결제 뒤 14일 안이라는 가정(스펙 4-2, 미확인)
 
-  var RE_START = /^\[Web발신\]/;
+  // 시작 위치는 따지지 않는다: 앞에 작성자·멘션이 붙어도 알림 양식이 온전하면 정식 알림이다
+  var RE_WEB = /\[Web발신\]/;
   var RE_HEAD = /\[상품\s*결제완료\]/;
   var RE_BRANCH = /\[상품\s*결제완료\][ \t]*\n[ \t]*(.+)\((\d+)\)[ \t]*(?:\n|$)/;
   var RE_ITEMS = /결제상품[ \t]*:([\s\S]*?)결제금액[ \t]*:/;
@@ -102,14 +103,12 @@
   // 1차 엄격 규칙. 통과하면 { ok: true, d }, 아니면 { ok: false, fails: [사유...] }
   function parseStrict(t) {
     var fails = [];
-    var startOk = RE_START.test(t);
     var headOk = RE_HEAD.test(t);
     var br = t.match(RE_BRANCH);
     var items = t.match(RE_ITEMS);
     var amt = t.match(RE_AMOUNT);
     var dt = t.match(RE_PAID);
     var stamp = dt ? stampFromParts(dt[1], dt[2], dt[3], dt[4], dt[5]) : '';
-    if (!startOk) fails.push('글이 [Web발신]으로 시작하지 않아요');
     if (!headOk) fails.push('[상품 결제완료] 줄이 달라요');
     else if (!br) fails.push('지점명(번호) 줄을 못 읽었어요');
     if (!items) fails.push('결제상품~결제금액 줄을 못 읽었어요');
@@ -217,19 +216,9 @@
 
   function keyOf(no, stamp) { return no && stamp ? no + '_' + keyStamp(stamp) : ''; }
 
-  // 잔디에서 공유한 글은 [Web발신] 앞에 작성자·시각 머리(예: "기토\n2026/11/23 PM 02:43")가 붙는다.
-  // 이 머리 모양(작성자 1줄 + yyyy/mm/dd AM|PM hh:mm)일 때만 떼어 낸다.
-  // 멘션·메모 같은 다른 덧붙임은 그대로 둬서 예전처럼 확인 필요로 간다.
-  var RE_SHARE_HEAD = /^(?:[^\n]{1,40}\n)?\d{4}\/\d{1,2}\/\d{1,2}[ \t]+[AP]M[ \t]+\d{1,2}:\d{2}[ \t]*$/i;
-  function stripShareHeader(t) {
-    var i = t.indexOf('[Web발신]');
-    if (i <= 0) return t;
-    return RE_SHARE_HEAD.test(t.slice(0, i).trim()) ? t.slice(i) : t;
-  }
-
   // 글 하나를 조각 목록으로 쪼갠다. 시트 대조 전의 1차 분류만 한다.
   function parseMessage(raw) {
-    var t = stripShareHeader(normalizeText(raw));
+    var t = normalizeText(raw);
     var sig = looseSignals(t);
     if (!t || !sig.candidate) {
       return [blank({ status: '잡담', reason: '결제 알림이 아니에요' })];
@@ -286,9 +275,9 @@
     if (!L.paid) missing.push('결제일시');
     if (!L.products.length) missing.push('상품');
     var hasHead = looseHeadIndex(t.split('\n')) >= 0;
-    if (!RE_START.test(t) && hasHead && (!L.no || !L.paid)) {
+    if (!RE_WEB.test(t) && hasHead && (!L.no || !L.paid)) {
       return [blank({ status: '안내글',
-        reason: '[Web발신]으로 시작하지 않고 지점·결제일시가 비어 있어요(안내 글로 봤어요)' })];
+        reason: '[Web발신]이 없고 지점·결제일시가 비어 있어요(안내 글로 봤어요)' })];
     }
     var why = fails.join(' / ');
     var base = { class: 'needs_review', status: '확인필요', branch: L.branch, branchNo: L.no,

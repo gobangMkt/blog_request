@@ -220,9 +220,10 @@ test('시각 범위 밖(25:61) -> needs_review', () => {
 test('지점 번호 없음 -> needs_review, 못 읽은 항목에 지점 번호', () => {
   review(GOOD.replace('(20990)', ''), '지점 번호');
 });
-test('앞에 다른 글이 붙은 진짜 알림(NF운영 09:47 + 원문) -> 안내 글이 아니라 needs_review', () => {
-  const x = review('NF운영 09:47\n' + GOOD, '[Web발신]으로 시작하지 않아요');
-  assert.strictEqual(x.pieces[0].branchNo, '20990');
+test('앞에 다른 글이 붙은 진짜 알림(NF운영 09:47 + 원문) -> 양식이 온전하면 정식 알림(새로등록)', () => {
+  const r = J.classifyMessages(['NF운영 09:47\n' + GOOD], []);
+  assert.deepStrictEqual([r.results[0].pieces[0].status, r.results[0].branchNo], ['새로등록', '20990']);
+  assert.strictEqual(r.counts.review, 0);
 });
 test('전각 숫자·콜론으로 고쳐 올린 글 -> needs_review로 읽힘', () => {
   const x = review(GOOD.replace('20990', '２０９９０').replace('결제일시: 26.11.23 11:01', '결제일시： 26.11.23 11:01'));
@@ -320,23 +321,23 @@ const byId = (r, id) => r.results[REAL22.findIndex((m) => m.id === id)];
 const noList = (r, status) => [].concat(...r.results.map((x) => x.pieces))
   .filter((p) => p.status === status).map((p) => p.branchNo);
 
-test('실제 22건: 건수(대상아님 1·새로등록 9·번호필요 5·빌리투어 7·확인필요 2·잡담 0)와 합계 점검', () => {
+test('실제 22건: 건수(대상아님 1·새로등록 9·번호필요 5·빌리투어 8·확인필요 1·잡담 0)와 합계 점검', () => {
   assert.strictEqual(REAL22.length, 22);
   const c = J.classifyMessages(R22_TEXTS, []).counts;
   assert.deepStrictEqual(
     [c.messages, c.pieces, c.splitExtra, c.known, c.newBasic, c.needPhone, c.billy, c.review,
       c.notTarget, c.guide, c.chat, c.dupInBatch],
-    [22, 24, 2, 0, 9, 5, 7, 2, 1, 0, 0, 0]);
+    [22, 24, 2, 0, 9, 5, 8, 1, 1, 0, 0, 0]);
   assert.strictEqual(c.sumOk, true);
   assert.strictEqual(c.known + c.newBasic + c.needPhone + c.billy + c.review + c.notTarget -
     c.splitExtra, c.messages);
 });
-test('실제 22건: 번호필요 5곳, 빌리투어 7곳, 확인필요 2곳이 맞다', () => {
+test('실제 22건: 번호필요 5곳, 빌리투어 8곳, 확인필요 1곳이 맞다', () => {
   const r = J.classifyMessages(R22_TEXTS, []);
   assert.strictEqual(noList(r, '번호필요').sort().join(), ['16861', '17169', '20897', '20973', '6610'].join());
   assert.strictEqual(noList(r, '빌리투어쌓기').sort().join(),
-    ['11453', '20904', '20906', '20933', '20962', '20975', '6610'].join());
-  assert.strictEqual(noList(r, '확인필요').sort().join(), ['11221', '20803'].join());
+    ['11221', '11453', '20904', '20906', '20933', '20962', '20975', '6610'].join());
+  assert.strictEqual(noList(r, '확인필요').sort().join(), ['20803'].join());
   assert.strictEqual(noList(r, '새로등록').length, 9);
 });
 test('실제 22건: 쉼표로 붙은 6610·20975는 blog_billy로 둘로 갈린다', () => {
@@ -362,11 +363,10 @@ test('실제 22건: 20885 직접입력은 대상아님(상품 문구를 남김),
   assert.deepStrictEqual([b.branch, b.paidAt, b.amount, b.pieces[0].status],
     ['휴식 교대점', '2026-11-06 10:01', 560400, '번호필요']);
 });
-test('실제 22건: 11221(앞에 @스티브·NBSP)은 확인필요, 빌리투어로 읽히고 자동 등록 안 함', () => {
+test('실제 22건: 11221(앞에 @스티브·NBSP)은 양식이 온전해서 정식 빌리투어(빌리투어쌓기)', () => {
   const x = byId(J.classifyMessages(R22_TEXTS, []), '5134633720');
-  assert.strictEqual(x.class, 'needs_review');
-  assert.deepStrictEqual([x.branchNo, x.paidAt, x.pieces[0].kind], ['11221', '2026-11-04 15:35', 'billy']);
-  assert.ok(/\[Web발신\]으로 시작하지 않아요/.test(x.reason), x.reason);
+  assert.strictEqual(x.class, 'billy');
+  assert.deepStrictEqual([x.branchNo, x.paidAt, x.pieces[0].status], ['11221', '2026-11-04 15:35', '빌리투어쌓기']);
 });
 test('실제 22건: 사람이 쓴 빌리투어 결제 안내(20803)는 잡담이 아니라 확인필요', () => {
   const x = byId(J.classifyMessages(R22_TEXTS, []), '5155185551');
@@ -393,7 +393,7 @@ test('실제 22건 + 잡담 2문장을 섞어도 잡담만 chat 2, 나머지 분
     '지점정보 승인 및 빌리투어 등 영업일에 담당자가 처리해야 하는 업무는 사전에 인계바랍니다'];
   const c = J.classifyMessages(R22_TEXTS.concat(extra), []).counts;
   assert.deepStrictEqual([c.chat, c.review, c.newBasic, c.needPhone, c.billy, c.notTarget],
-    [2, 2, 9, 5, 7, 1]);
+    [2, 1, 9, 5, 8, 1]);
   assert.strictEqual(c.sumOk, true);
 });
 
@@ -516,7 +516,7 @@ const MYSTAY_EXISTING = [
   { type: '직-일반', no: '20975', paidAt: '2026-11-23 14:30' },
   { type: 'billy', no: '20975', paidAt: '2026-11-23 14:30' }
 ];
-test('작성자·시각 줄이 앞에 붙어도 정상 양식으로 읽는다(확인 필요 아님)', () => {
+test('작성자·시각 줄이 앞에 붙어도 양식이 온전하면 정식 알림(확인 필요 아님)', () => {
   const r = J.classifyMessages([MYSTAY], []);
   assert.deepStrictEqual(r.results[0].pieces.map((p) => p.status), ['새로등록', '빌리투어쌓기']);
   assert.deepStrictEqual([r.results[0].branchNo, r.results[0].paidAt], ['20975', '2026-11-23 14:30']);
@@ -528,9 +528,10 @@ test('작성자 줄이 붙은 글도 시트에 있으면 이미 있음 + 빌리�
   assert.deepStrictEqual([p[0].status, p[1].exists], ['이미있음', true]);
   assert.deepStrictEqual([r.counts.review, r.counts.sumOk], [0, true]);
 });
-test('[Web발신] 앞 덧붙임이 공유 머리 모양이 아니면 떼지 않는다(확인 필요 유지)', () => {
-  const m = '이 결제 확인 부탁해요\n' + msg('고시원', '30010', '26.11.10 10:00', ['블로그 일반형'], 286000);
-  assert.strictEqual(J.classifyMessages([m], []).counts.review, 1);
+test('양식 안내 글(자리표시 글자)은 앞에 글이 붙어도 계속 안내 글', () => {
+  const m = '양식 참고하세요\n[Web발신]\n[상품 결제완료]\n지점명(지점번호)\n결제상품:\n- 블로그 일반형\n' +
+    '결제금액: 0원\n결제일시: yy.mm.dd hh:mm';
+  assert.strictEqual(J.classifyMessages([m], []).counts.guide, 1);
 });
 test('확인 필요 건도 지점번호·결제일시가 시트 행과 같으면 이미 있음', () => {
   const r = J.classifyMessages([GOOD.replace('결제완료', '결재완료')],

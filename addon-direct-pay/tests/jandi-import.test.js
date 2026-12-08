@@ -9,7 +9,9 @@ const { makeEnv, appRow, kstDate, APPLY_HEADER, ROOT, formatDate } = require('./
 const stampJ = (v) => formatDate(new Date(v), 'Asia/Seoul', 'yyyy-MM-dd HH:mm');
 
 const REAL = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures/jandi-real-22.json'), 'utf8'));
-const TEXTS = REAL.map((m) => m.text);
+// 11221 원문은 12.08부터 정식 알림으로 읽힌다(앞에 붙은 @스티브는 판정에 안 씀). 읽은 값으로 등록하는 확인 필요 흐름을
+// 계속 시험하려고 이 글만 결제완료를 결재완료로 바꿔 쓴다.
+const TEXTS = REAL.map((m) => (/\(11221\)/.test(m.text) ? m.text.replace('결제완료', '결재완료') : m.text));
 
 let pass = 0;
 const failures = [];
