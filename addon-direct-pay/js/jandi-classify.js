@@ -217,9 +217,19 @@
 
   function keyOf(no, stamp) { return no && stamp ? no + '_' + keyStamp(stamp) : ''; }
 
+  // 잔디에서 공유한 글은 [Web발신] 앞에 작성자·시각 머리(예: "기토\n2026/11/23 PM 02:43")가 붙는다.
+  // 이 머리 모양(작성자 1줄 + yyyy/mm/dd AM|PM hh:mm)일 때만 떼어 낸다.
+  // 멘션·메모 같은 다른 덧붙임은 그대로 둬서 예전처럼 확인 필요로 간다.
+  var RE_SHARE_HEAD = /^(?:[^\n]{1,40}\n)?\d{4}\/\d{1,2}\/\d{1,2}[ \t]+[AP]M[ \t]+\d{1,2}:\d{2}[ \t]*$/i;
+  function stripShareHeader(t) {
+    var i = t.indexOf('[Web발신]');
+    if (i <= 0) return t;
+    return RE_SHARE_HEAD.test(t.slice(0, i).trim()) ? t.slice(i) : t;
+  }
+
   // 글 하나를 조각 목록으로 쪼갠다. 시트 대조 전의 1차 분류만 한다.
   function parseMessage(raw) {
-    var t = normalizeText(raw);
+    var t = stripShareHeader(normalizeText(raw));
     var sig = looseSignals(t);
     if (!t || !sig.candidate) {
       return [blank({ status: '잡담', reason: '결제 알림이 아니에요' })];
@@ -371,6 +381,19 @@
       p.reason = '전화번호가 필요한 고급형 · ' + (near
         ? '같은 지점 ' + near.type + ' 행 있음(차이 ' + dayGap(p.paidAt, near.stamp) + '일)'
         : '시트·발송 기록에 이 지점이 없어요');
+    });
+    // ⑤ 확인 필요 조각도 읽은 지점번호·결제일시(분)가 시트 행과 똑같으면 이미 처리된 건이다
+    pieces.forEach(function (p) {
+      if (p.status !== '확인필요' || !p.extracted || !p.branchNo || !p.paidAt) return;
+      var no = p.branchNo, at = p.paidAt, r;
+      if (p.kind === 'basic' && find('직-일반', no, at)) markKnown(p, '시트에 직-일반 행이 있어요');
+      else if (p.kind === 'billy' && find('billy', no, at)) markKnown(p, '부가상품 결제 탭에 있어요');
+      else if (p.kind === 'premium') {
+        r = find('직A', no, at) || find('직B', no, at);
+        if (r && !r.used) { r.used = true; markKnown(p, '직A·직B 행이 있어요(결제일시 같음)'); }
+        else if (find('PF', no, at)) markKnown(p, '알림톡 발송 기록이 있어요');
+        else if (find('직-대기', no, at)) markKnown(p, '직-대기 행이 있어요');
+      }
     });
   }
 

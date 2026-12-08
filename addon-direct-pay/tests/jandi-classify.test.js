@@ -509,6 +509,47 @@ test('previewJandi: 접근 코드가 틀리거나 입력이 없으면 거절', (
   assert.strictEqual(ctx.previewJandi(new Array(501).fill('x'), 'tok').reason, 'too_many');
 });
 
+// ── 작성자 줄이 앞에 붙은 결제 알림(12.08 마이스테이 강동점 실제 모양) ──
+const MYSTAY = '기토\n2026/11/23 PM 02:43\n' + msg('마이스테이 강동점', '20975', '26.11.23 14:30',
+  ['블로그 일반형, 빌리투어 (투어영상)'], 880400);
+const MYSTAY_EXISTING = [
+  { type: '직-일반', no: '20975', paidAt: '2026-11-23 14:30' },
+  { type: 'billy', no: '20975', paidAt: '2026-11-23 14:30' }
+];
+test('작성자·시각 줄이 앞에 붙어도 정상 양식으로 읽는다(확인 필요 아님)', () => {
+  const r = J.classifyMessages([MYSTAY], []);
+  assert.deepStrictEqual(r.results[0].pieces.map((p) => p.status), ['새로등록', '빌리투어쌓기']);
+  assert.deepStrictEqual([r.results[0].branchNo, r.results[0].paidAt], ['20975', '2026-11-23 14:30']);
+  assert.strictEqual(r.counts.review, 0);
+});
+test('작성자 줄이 붙은 글도 시트에 있으면 이미 있음 + 빌리투어 exists', () => {
+  const r = J.classifyMessages([MYSTAY], MYSTAY_EXISTING);
+  const p = r.results[0].pieces;
+  assert.deepStrictEqual([p[0].status, p[1].exists], ['이미있음', true]);
+  assert.deepStrictEqual([r.counts.review, r.counts.sumOk], [0, true]);
+});
+test('[Web발신] 앞 덧붙임이 공유 머리 모양이 아니면 떼지 않는다(확인 필요 유지)', () => {
+  const m = '이 결제 확인 부탁해요\n' + msg('고시원', '30010', '26.11.10 10:00', ['블로그 일반형'], 286000);
+  assert.strictEqual(J.classifyMessages([m], []).counts.review, 1);
+});
+test('확인 필요 건도 지점번호·결제일시가 시트 행과 같으면 이미 있음', () => {
+  const r = J.classifyMessages([GOOD.replace('결제완료', '결재완료')],
+    [{ type: '직-일반', no: '20990', paidAt: '2026-11-23 11:01' }]);
+  assert.strictEqual(r.results[0].pieces[0].status, '이미있음');
+  assert.deepStrictEqual([r.counts.review, r.counts.known, r.counts.sumOk], [0, 1, true]);
+});
+test('확인 필요 빌리투어도 부가상품 결제 탭에 같은 건이 있으면 이미 있음', () => {
+  const m = msg('고시원', '30011', '26.11.10 10:00', ['빌리투어 (투어영상)'], 756000)
+    .replace('결제완료', '결재완료');
+  const r = J.classifyMessages([m], [{ type: 'billy', no: '30011', paidAt: '2026-11-10 10:00' }]);
+  assert.strictEqual(r.results[0].pieces[0].status, '이미있음');
+});
+test('확인 필요 건은 결제일시가 1분만 달라도 이미 있음으로 넘기지 않는다', () => {
+  const r = J.classifyMessages([GOOD.replace('결제완료', '결재완료')],
+    [{ type: '직-일반', no: '20990', paidAt: '2026-11-23 11:02' }]);
+  assert.strictEqual(r.counts.review, 1);
+});
+
 console.log('\n통과 ' + pass + ' / 실패 ' + failures.length + ' / 전체 ' + (pass + failures.length));
 if (failures.length) {
   console.log('실패: ' + failures.join(' | '));
