@@ -592,6 +592,9 @@ function listRequests(token) {
         키워드2: String(r[6] || ''),
         키워드3: String(r[7] || ''),
         강조내용: String(r[8] || ''),
+        보증금: String(r[9] || ''),
+        월세: String(r[10] || ''),
+        도보정보: String(r[11] || ''),
         작성타입: String(r[12] || ''),
         상태: String(r[13] || '')
       });
