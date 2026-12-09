@@ -45,6 +45,7 @@ function makeEnv(opts) {
       name, rows: rows.map((r) => r.slice()),
       getName: () => name,
       getLastRow: () => sh.rows.length,
+      getMaxRows: () => Math.max(1000, sh.rows.length),
       getLastColumn: () => Math.max(1, ...sh.rows.map((r) => r.length)),
       appendRow: (arr) => { write('appendRow', name); sh.rows.push(arr.slice()); },
       getRange: (r, c, n, w) => {
@@ -71,6 +72,8 @@ function makeEnv(opts) {
             }));
           },
           setNumberFormat: () => write('setNumberFormat', name),
+          // 입력 규칙(드롭박스)은 탭 이름 + 열 단위로 기록한다
+          setDataValidation: (rule) => { write('setDataValidation', name); (env.validation = env.validation || {})[name + '!' + c] = rule; },
           // 행 배경은 줄 번호 단위로 기록한다(getBackgrounds가 그대로 읽는다)
           setBackground: (color) => {
             write('setBackground', name);
@@ -115,6 +118,13 @@ function makeEnv(opts) {
           setTextStyle: (a, z, st) => { rt.styles.push({ a, z, st }); return b; }, build: () => rt };
         return b;
       },
+      newDataValidation: () => {
+        const rule = {};
+        const b = { requireValueInList: (list, show) => { rule.list = list; rule.show = show; return b; },
+          setAllowInvalid: (v) => { rule.allowInvalid = v; return b; }, setHelpText: (t) => { rule.help = t; return b; },
+          build: () => rule };
+        return b;
+      },
       newTextStyle: () => {
         const st = {};
         const b = { setBold: (v) => { st.bold = v; return b; }, setForegroundColor: (v) => { st.color = v; return b; },
@@ -123,6 +133,7 @@ function makeEnv(opts) {
       }
     },
     PropertiesService: { getScriptProperties: () => scriptProps },
+    Logger: { log: (m) => { (env.logs = env.logs || []).push(String(m)); } },
     LockService: { getScriptLock: () => ({
       waitLock: () => { env.locks++; }, releaseLock: () => { env.unlocks++; }
     }) },

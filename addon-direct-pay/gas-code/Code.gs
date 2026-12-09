@@ -64,6 +64,43 @@ function sameCase_(reqVals, doneVals) {
   return !!k && k === personKey_(doneVals[1], doneVals[2]);
 }
 
+// 날짜 읽기(공용): Date·날짜 글자, 옛 폼 행의 "2026. 5. 6 오전 9:51:08" 같은 글자도 읽는다.
+// listStatus가 보여 준 결제일시와 completePremium이 다시 대조하는 값이 같은 함수에서 나와야 한다.
+function looseDate_(v) {
+  var d = v ? new Date(v) : null;
+  if (d && !isNaN(d.getTime())) return d;
+  var m = String(v == null ? '' : v).match(/(\d{4})\D+(\d{1,2})\D+(\d{1,2})(?:\D+(오전|오후)?\s*(\d{1,2}):(\d{2}))?/);
+  if (!m) return null;
+  var h = m[5] ? +m[5] : 0;
+  if (m[4] === '오후' && h < 12) h += 12;
+  if (m[4] === '오전' && h === 12) h = 0;
+  return new Date(+m[1], +m[2] - 1, +m[3], h, m[6] ? +m[6] : 0);
+}
+// 15만원·10만원 폼 행(A·B·10-A·10-B): 직접결제(직-) 타입이 아니고 비어 있지 않은 작성 타입
+function isLegacyType_(t) {
+  t = String(t || '').trim();
+  return !!t && t !== '직-일반' && t !== PENDING_TYPE && DIRECT_TYPES.indexOf(t) < 0;
+}
+
+// 완료 알림톡은 운영 도구(CS허브) 완료 창에서만 보낸다(12.09 토미 결정): 장악 키워드가 네이버 블로그 탭 10위 안에서
+// 확인돼야 버튼이 열린다. 시트 완료 내역 H열 드롭박스에서 "발송하기"를 빼서(15만원·10만원 GAS의 onSheetEdit가 그 값에만
+// 보낸다) 시트에서 바로 보내는 길을 막는다. 판(SEND_LOCK_VER)마다 한 번만 바꾼다. 스크립트 쓰기는 이 규칙을 안 탄다.
+var SEND_LOCK_VER = '2026-12-09-hub-only';
+function lockSheetSend_(ss) {
+  var props = PropertiesService.getScriptProperties();
+  if (props.getProperty('SEND_LOCK_VER') === SEND_LOCK_VER) return false;
+  var done = ss.getSheetByName('완료 내역');
+  if (!done) return false;
+  var range = done.getRange(2, 8, Math.max(done.getMaxRows() - 1, 1), 1);
+  range.setDataValidation(SpreadsheetApp.newDataValidation()
+    .requireValueInList(['발송대기', '발송완료'], true)
+    .setAllowInvalid(false)
+    .setHelpText('완료 알림톡은 CS허브 주문 관리 [작성완료]에서 보내요(블로그 탭 10위 안 노출 확인 뒤).')
+    .build());
+  props.setProperty('SEND_LOCK_VER', SEND_LOCK_VER);
+  return true;
+}
+
 // 신청 내역 2행 공지(줄 색 뜻). 앱이 칠하는 색이 늘어 공지를 그 색에 맞춘다. 판(NOTICE_VER)마다 한 번만 쓰고,
 // 2행이 공지(`[공지]`로 시작)가 아니면 건드리지 않는다. 네모(■)는 실제 줄 색으로 칠한다(흰색은 □).
 var NOTICE_VER = '2026-11-30-2';
@@ -670,7 +707,7 @@ function registerPremium(payload) {
 //   sent       = 고급형 완료 알림톡 보냄(완료 내역 H 발송완료)
 //   basic_done = 직-일반 N열 작성완료(현황 탭 체크로 바꾼다); 기존 폼 건은 결제완료일이 있고 시트 행이 주황이면 basic_done(읽기 전용)
 // 배포 확인용 표식: 배포 뒤 틀린 토큰으로 listStatus를 불러 이 값이 응답에 오는지 보면 새 코드가 올라간 것(배포.bat이 확인한다)
-var BUILD = '2026-12-08-save-fields';
+var BUILD = '2026-12-09-legacy-complete';
 
 // 지점명 뒤에 붙일 신청자 이름. 이름이 지점명을 이미 담고 있거나(이레고시원) 그 반대면 붙이지 않는다.
 function withApplicant_(branch, applicant) {
@@ -690,15 +727,7 @@ function listStatus(token) {
   function ymd(d) { return Utilities.formatDate(d, TZ, 'yyyy-MM-dd'); }
   function asDate(v) { var d = v ? new Date(v) : null; return d && !isNaN(d.getTime()) ? d : null; }
   // 옛 폼 행은 날짜가 "2026. 5. 6 오전 9:51:08" 같은 글자로 들어 있을 수 있어 글자도 읽는다
-  function asDateLoose(v) {
-    var d = asDate(v); if (d) return d;
-    var m = String(v == null ? '' : v).match(/(\d{4})\D+(\d{1,2})\D+(\d{1,2})(?:\D+(오전|오후)?\s*(\d{1,2}):(\d{2}))?/);
-    if (!m) return null;
-    var h = m[5] ? +m[5] : 0;
-    if (m[4] === '오후' && h < 12) h += 12;
-    if (m[4] === '오전' && h === 12) h = 0;
-    return new Date(+m[1], +m[2] - 1, +m[3], h, m[6] ? +m[6] : 0);
-  }
+  function asDateLoose(v) { return looseDate_(v); }
 
   var ss = SpreadsheetApp.openById(SPREADSHEET_ID);
   var sheet = ss.getSheetByName('신청 내역');
@@ -760,6 +789,23 @@ function listStatus(token) {
         stage: lp ? (isOrangeRow_(bgs[idx]) ? 'basic_done' : 'paid') : 'unpaid', price: priceOf(r[15], 0), form: type, no: placeNo_(r[4]),
         applicant: String(r[2] || '').trim(), sheetRow: firstRow + idx, sheetType: type, who: String(r[2] || '').trim(), fields: rowFields_(r)
       };
+      // 결제 완료·작성 전 기존 폼: 완료 내역 행과 짝지어 CS허브 완료 창(completePremium)에 필요한 값을 준다(12.09).
+      // 시트에서 이미 보낸 건(발송완료)은 작성 완료로 보고 줄이 주황이 아니면 맞춘다.
+      if (legacyItem.stage === 'paid') {
+        var lps = premiumStage(r[4], lp, personKey_(r[2], r[3]));
+        if (lps.stage === 'sent') {
+          legacyItem.stage = 'basic_done';
+          toPaint.push(firstRow + idx);
+        } else if (lps.hit) {
+          legacyItem.reqRow = firstRow + idx;
+          legacyItem.doneRow = lps.hit.row;
+          legacyItem.kws = [r[5], r[6], r[7]].map(function (x) { return String(x || '').trim(); }).filter(function (x) { return x; });
+          legacyItem.kw = lps.hit.kw;
+          legacyItem.blog = lps.hit.blog;
+          legacyItem.tail = lps.hit.tail;
+          legacyItem.link = lps.hit.link || String(r[4] || '').trim();
+        }
+      }
       items.push(legacyItem);
       if (!lp) unpaidLegacy.push({ key: String(unpaidLegacy.length), item: legacyItem, phone: r[3], ts: ld.getTime() });
       return;
@@ -847,6 +893,7 @@ function listStatus(token) {
     toPaint.forEach(function (row) { sheet.getRange(row, 1, 1, sheet.getLastColumn()).setBackground(ROW_BG_DONE); });
   } catch (err) { Logger.log('주황 맞추기 실패: ' + err); }
   try { updateNotice_(ss); } catch (err) { Logger.log('공지 갱신 실패: ' + err); }
+  try { lockSheetSend_(ss); } catch (err) { Logger.log('시트 발송 잠금 실패: ' + err); }
 
   // 고급형 키워드 폼 알림톡 보낸 기록 (스크립트 속성 PF_<지점번호>_<결제일시>, 값 = 발송시각|지점명).
   // 같은 지점번호로 그 결제 뒤에 폼이 들어왔으면 그 폼 행이 이 건이다: 발송 기록 줄은 빼고 지점명만 폼 행에 옮긴다.
@@ -1128,9 +1175,10 @@ function completePremium(payload) {
     if (!doneSheet || reqRow > req.getLastRow() || doneRow > doneSheet.getLastRow()) return { success: false, reason: 'stale' };
     var v = req.getRange(reqRow, 1, 1, 14).getValues()[0];
     var d = doneSheet.getRange(doneRow, 1, 1, 9).getValues()[0];
-    var paid = v[1] ? new Date(v[1]) : null;
+    var paid = looseDate_(v[1]);
     var url = String(v[4] || '').trim();
-    if (DIRECT_TYPES.indexOf(String(v[12] || '').trim()) < 0
+    var vt = String(v[12] || '').trim();
+    if ((DIRECT_TYPES.indexOf(vt) < 0 && !isLegacyType_(vt))
         || !paid || isNaN(paid.getTime())
         || Utilities.formatDate(paid, 'Asia/Seoul', 'yyyy-MM-dd HH:mm') !== String(payload.paidAt || '')
         || !url || !sameCase_(v, d)) {
