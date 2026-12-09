@@ -82,25 +82,6 @@ function isLegacyType_(t) {
   return !!t && t !== '직-일반' && t !== PENDING_TYPE && DIRECT_TYPES.indexOf(t) < 0;
 }
 
-// 완료 알림톡은 운영 도구(CS허브) 완료 창에서만 보낸다(12.09 토미 결정): 장악 키워드가 네이버 블로그 탭 10위 안에서
-// 확인돼야 버튼이 열린다. 시트 완료 내역 H열 드롭박스에서 "발송하기"를 빼서(15만원·10만원 GAS의 onSheetEdit가 그 값에만
-// 보낸다) 시트에서 바로 보내는 길을 막는다. 판(SEND_LOCK_VER)마다 한 번만 바꾼다. 스크립트 쓰기는 이 규칙을 안 탄다.
-var SEND_LOCK_VER = '2026-12-09-hub-only';
-function lockSheetSend_(ss) {
-  var props = PropertiesService.getScriptProperties();
-  if (props.getProperty('SEND_LOCK_VER') === SEND_LOCK_VER) return false;
-  var done = ss.getSheetByName('완료 내역');
-  if (!done) return false;
-  var range = done.getRange(2, 8, Math.max(done.getMaxRows() - 1, 1), 1);
-  range.setDataValidation(SpreadsheetApp.newDataValidation()
-    .requireValueInList(['발송대기', '발송완료'], true)
-    .setAllowInvalid(false)
-    .setHelpText('완료 알림톡은 CS허브 주문 관리 [작성완료]에서 보내요(블로그 탭 10위 안 노출 확인 뒤).')
-    .build());
-  props.setProperty('SEND_LOCK_VER', SEND_LOCK_VER);
-  return true;
-}
-
 // 신청 내역 2행 공지(줄 색 뜻). 앱이 칠하는 색이 늘어 공지를 그 색에 맞춘다. 판(NOTICE_VER)마다 한 번만 쓰고,
 // 2행이 공지(`[공지]`로 시작)가 아니면 건드리지 않는다. 네모(■)는 실제 줄 색으로 칠한다(흰색은 □).
 var NOTICE_VER = '2026-11-30-2';
@@ -893,7 +874,6 @@ function listStatus(token) {
     toPaint.forEach(function (row) { sheet.getRange(row, 1, 1, sheet.getLastColumn()).setBackground(ROW_BG_DONE); });
   } catch (err) { Logger.log('주황 맞추기 실패: ' + err); }
   try { updateNotice_(ss); } catch (err) { Logger.log('공지 갱신 실패: ' + err); }
-  try { lockSheetSend_(ss); } catch (err) { Logger.log('시트 발송 잠금 실패: ' + err); }
 
   // 고급형 키워드 폼 알림톡 보낸 기록 (스크립트 속성 PF_<지점번호>_<결제일시>, 값 = 발송시각|지점명).
   // 같은 지점번호로 그 결제 뒤에 폼이 들어왔으면 그 폼 행이 이 건이다: 발송 기록 줄은 빼고 지점명만 폼 행에 옮긴다.

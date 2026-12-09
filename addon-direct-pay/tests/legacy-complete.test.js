@@ -1,6 +1,6 @@
 // 실행: node tests/legacy-complete.test.js (addon-direct-pay 폴더에서)
 // 기존 폼(15만원·10만원 폼 A·B) 완료 알림톡을 CS허브 완료 창으로(12.09): listStatus가 완료 내역과 짝지어 값을 주고,
-// completePremium이 기존 폼 행도 받고, 시트 H열 드롭박스에서 "발송하기"를 뺀다.
+// completePremium이 기존 폼 행도 받는다. 시트 "발송하기"(15만원 GAS onSheetEdit)는 그대로 둔다.
 const assert = require('assert');
 const { makeEnv, appRow, kstDate, APPLY_HEADER } = require('./gas-mock.js');
 
@@ -85,17 +85,6 @@ test('completePremium: 일반형·대기 행은 여전히 안 받는다', () => 
   const r = env.plain(env.ctx.completePremium({ token: 'tok', reqRow: 2, doneRow: 2, keyword: 'k',
     blogUrl: 'https://blog.naver.com/x/2', paidAt: '2026-12-08 00:00' }));
   assert.strictEqual(r.reason, 'stale');
-});
-
-test('시트 H열 드롭박스에서 "발송하기"를 빼고(판마다 한 번), 다시 열 땐 안 건드린다', () => {
-  const env = env2([legacyRow()], [doneRow(false)]);
-  env.plain(env.ctx.listStatus('tok'));
-  const rule = env.validation['완료 내역!8'];
-  assert.deepStrictEqual(Array.from(rule.list), ['발송대기', '발송완료']);
-  assert.strictEqual(rule.allowInvalid, false);
-  const before = env.writes.filter((w) => w.indexOf('setDataValidation') === 0).length;
-  env.plain(env.ctx.listStatus('tok'));
-  assert.strictEqual(env.writes.filter((w) => w.indexOf('setDataValidation') === 0).length, before);
 });
 
 console.log(`\n${pass} pass, ${failures.length} fail`);
