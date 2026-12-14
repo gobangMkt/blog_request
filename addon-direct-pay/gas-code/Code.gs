@@ -42,6 +42,11 @@ function placeNo_(url) {
 }
 
 function placeUrlOf_(no) { return 'https://gobang.kr/place/' + no; }
+// 사람이 고친 지점 주소(12.14): gobang.kr/place/숫자 모양일 때만 받는다
+function placeUrlArg_(v) { v = String(v || '').trim(); return /^https:\/\/gobang\.kr\/place\/\d+$/.test(v) ? v : ''; }
+// 결제 알림(PF)과 짝짓는 번호: 신청자 칸 끝 `(번호)`가 있으면 그것, 없으면 지점 URL 번호.
+// 대기 건을 대신 채우며 주소를 고친 행은 URL 번호(고방)와 결제 알림 번호(U사장님)가 달라서, 신청자 칸 번호로 짝을 잇는다(12.14)
+function pfNoOf_(r) { var m = String(r[2] || '').match(/\((\d+)\)\s*$/); return m ? m[1] : placeNo_(r[4]); }
 
 function fmtPhone_(digits) {
   var d = String(digits || '').replace(/\D/g, '');
@@ -381,8 +386,9 @@ function previewFill(payload) {
   var sheet = ss.getSheetByName('신청 내역');
   var pend = pendingForFill_(sheet, payload.no);
   if (!pend.row) return { success: false, reason: pend.reason, days: pend.days };
+  var url = placeUrlArg_(payload.placeUrl) || pend.url;
   var html = '';
-  try { html = UrlFetchApp.fetch(pend.url, { muteHttpExceptions: true, headers: PLACE_FETCH_HEADERS }).getContentText('UTF-8'); } catch (e) {}
+  try { html = UrlFetchApp.fetch(url, { muteHttpExceptions: true, headers: PLACE_FETCH_HEADERS }).getContentText('UTF-8'); } catch (e) {}
   var facts = placeFacts_(html);
   var sug = suggestFill_(facts);
   var keywords = [], taken = [];
@@ -390,7 +396,7 @@ function previewFill(payload) {
     if (keywords.length >= 3) return;
     if (checkKeyword(k).available) keywords.push(k); else taken.push(k);
   });
-  return { success: true, branch: pend.name, days: pend.days, keywords: keywords, taken: taken, description: sug.description, type: '직A' };
+  return { success: true, branch: pend.name, days: pend.days, keywords: keywords, taken: taken, description: sug.description, type: '직A', url: url, fillUrl: true };
 }
 
 // 채우기 실행: 직-대기 행을 직A/직B로 바꾼다(폼 제출과 같은 경로). 신청자 칸은 `지점명(번호)` 그대로 둔다.
@@ -404,8 +410,10 @@ function fillPending(payload) {
   var pend = pendingForFill_(ss.getSheetByName('신청 내역'), payload.no, true);
   if (!pend.row) return { success: false, reason: pend.reason === 'no_row' ? 'stale' : pend.reason };
   return submitForm({
-    templateType: type, name: pend.name, phone: pend.phone, placeUrl: pend.url,
+    templateType: type, name: pend.name, phone: pend.phone, placeUrl: placeUrlArg_(payload.placeUrl) || pend.url,
     keyword1: kws[0], keyword2: kws[1] || '', keyword3: kws[2] || '', description: description,
+    deposit: String(payload.deposit || '').trim(), monthly: String(payload.monthly || '').trim(), walking: String(payload.walking || '').trim(),
+    pendNo: String(payload.no || ''), // 고친 주소의 번호가 아니라 결제 알림 번호로 대기 행을 찾는다
     skipReceipt: true // 담당자가 대신 시작하는 건이라 사장님께 접수 알림톡을 보내지 않는다
   });
 }
@@ -442,7 +450,7 @@ function hasRecentSubmission_(sheet, no, now) {
   for (var i = 0; i < data.length; i++) {
     if (DIRECT_TYPES.indexOf(String(data[i][12] || '').trim()) < 0) continue;
     if (String(data[i][13] || '').trim() === HOLD_STATUS) continue;
-    if (placeNo_(data[i][4]) !== no) continue;
+    if (pfNoOf_(data[i]) !== no) continue;
     var t = data[i][0] ? new Date(data[i][0]).getTime() : NaN;
     if (!isNaN(t) && t > cutoff) return true;
   }
@@ -468,8 +476,9 @@ function submitForm(formData) {
     // 같은 지점번호로 알림톡을 보내 둔 직-대기 행이 있으면 새 행 대신 그 행을 이어 쓴다.
     // 이때 결제완료일(B)은 알림 원문의 실제 결제일시를 그대로 두고, 신청일시(A)만 제출 시각으로 바꾼다.
     // D-day(결제완료일+7일)는 예전과 같이 제출일 기준(작성 시작일)으로 갱신한다.
-    var pendRow = findPendingRow_(sheet, placeNo_(formData.placeUrl));
-    if (!pendRow && hasRecentSubmission_(sheet, placeNo_(formData.placeUrl), now)) {
+    var pendKey = String(formData.pendNo || '') || placeNo_(formData.placeUrl);
+    var pendRow = findPendingRow_(sheet, pendKey);
+    if (!pendRow && hasRecentSubmission_(sheet, pendKey, now)) {
       return { success: false, reason: 'already_submitted' };
     }
     // 접수 알림톡의 #{지점명}: 대기 행 신청자 칸 "지점명(번호)"에서 번호를 뗀다(setValues가 덮어쓰기 전에 읽는다).
@@ -628,7 +637,7 @@ function addPendingRow_(branch, branchNo, paidAt, digits) {
     var data = sheet.getRange(first, 1, lastRow - first + 1, 14).getValues();
     for (var i = 0; i < data.length; i++) {
       if (String(data[i][12] || '').trim() !== PENDING_TYPE) continue;
-      if (placeNo_(data[i][4]) !== String(branchNo) || !data[i][1]) continue;
+      if (pfNoOf_(data[i]) !== String(branchNo) || !data[i][1]) continue;
       if (Utilities.formatDate(new Date(data[i][1]), 'Asia/Seoul', 'yyyyMMddHHmm') === stamp) {
         // 이미 있는 대기 행(예전에 번호 없이 되살린 행)은 전화번호 칸(D)이 비었으면 이번에 넣은 번호로 채운다
         if (!String(data[i][3] || '').trim()) sheet.getRange(first + i, 4).setValue(fmtPhone_(digits));
@@ -688,7 +697,7 @@ function registerPremium(payload) {
 //   sent       = 고급형 완료 알림톡 보냄(완료 내역 H 발송완료)
 //   basic_done = 직-일반 N열 작성완료(현황 탭 체크로 바꾼다); 기존 폼 건은 결제완료일이 있고 시트 행이 주황이면 basic_done(읽기 전용)
 // 배포 확인용 표식: 배포 뒤 틀린 토큰으로 listStatus를 불러 이 값이 응답에 오는지 보면 새 코드가 올라간 것(배포.bat이 확인한다)
-var BUILD = '2026-12-09-legacy-complete';
+var BUILD = '2026-12-14-fill-url';
 
 // 지점명 뒤에 붙일 신청자 이름. 이름이 지점명을 이미 담고 있거나(이레고시원) 그 반대면 붙이지 않는다.
 function withApplicant_(branch, applicant) {
@@ -768,7 +777,8 @@ function listStatus(token) {
       var legacyItem = {
         kind: '기존 폼', label: String(r[2] || '').trim() || '(이름 없음)', paidAt: fmt(ld), ts: ld.getTime(),
         stage: lp ? (isOrangeRow_(bgs[idx]) ? 'basic_done' : 'paid') : 'unpaid', price: priceOf(r[15], 0), form: type, no: placeNo_(r[4]),
-        applicant: String(r[2] || '').trim(), sheetRow: firstRow + idx, sheetType: type, who: String(r[2] || '').trim(), fields: rowFields_(r)
+        applicant: String(r[2] || '').trim(), sheetRow: firstRow + idx, sheetType: type, who: String(r[2] || '').trim(), fields: rowFields_(r),
+        phone: String(r[3] || '').trim()
       };
       // 결제 완료·작성 전 기존 폼: 완료 내역 행과 짝지어 CS허브 완료 창(completePremium)에 필요한 값을 준다(12.09).
       // 시트에서 이미 보낸 건(발송완료)은 작성 완료로 보고 줄이 주황이 아니면 맞춘다.
@@ -799,6 +809,7 @@ function listStatus(token) {
     // 작성 창이 이 행의 입력값(E~L)을 채우고 저장(saveFields)할 때 쓴다. 직-대기 행은 아래에서 지운다
     item.sheetRow = firstRow + idx;
     item.sheetType = type;
+    item.phone = String(r[3] || '').trim();
     item.who = name;
     item.fields = rowFields_(r);
     if (type === '직-일반') {
@@ -813,9 +824,11 @@ function listStatus(token) {
       item.price = priceOf(r[15], PRICE_DIRECT_PREMIUM);
       // 폼의 지점 URL(gobang.kr/place/<지점번호>)에서 지점번호를 읽어 알림톡 발송 기록과 짝짓는다
       item.no = placeNo_(r[4]);
+      item.pfNo = pfNoOf_(r);
       // 직-대기 행의 신청자 칸은 이미 `지점명(번호)`라 번호를 또 붙이지 않는다
       if (type !== PENDING_TYPE) item.applicant = name; // 시트 신청자 칸(오보연 등). 지점명으로 바꿔 보여도 이름이 남게
-      if (item.no && type !== PENDING_TYPE) item.label = item.label + '(' + item.no + ')';
+      // 주소를 고친 행은 신청자 칸 끝에 결제 알림 번호가 이미 있다(saveFields 12.14)
+      if (item.no && type !== PENDING_TYPE && !/\(\d+\)\s*$/.test(name)) item.label = item.label + '(' + item.no + ')';
       if (type === PENDING_TYPE) {
         // 알림톡만 보내고 폼은 아직인 건. 발송 기록(PF_)과 같은 건이라 아래 발송 기록 줄은 이 행으로 대신한다.
         // 상태 칸이 보류면 현황 탭에서 지운 건이라 보이지 않는다(시트에는 남아 있다).
@@ -889,13 +902,13 @@ function listStatus(token) {
     pfs.push({ no: m[1], ts: paid.getTime(), name: String(all[k]).split('|').slice(1).join('|').trim(), id: pfId, hidden: !!all['PFX_' + pfId] });
   });
   pfs.sort(function (a, b) { return b.ts - a.ts; });
-  var forms = items.filter(function (it) { return it.kind === '고급형' && it.no && !it.pending; })
+  var forms = items.filter(function (it) { return it.kind === '고급형' && (it.pfNo || it.no) && !it.pending; })
     .sort(function (a, b) { return a.ts - b.ts; });
   pfs.forEach(function (pf) {
     if (pendingIds[pf.id]) return; // 직-대기 행이 이 건을 대신 보여 준다
     var form = null;
     for (var i = 0; i < forms.length; i++) {
-      if (!forms[i].paired && forms[i].no === pf.no && forms[i].ts >= pf.ts) { form = forms[i]; break; }
+      if (!forms[i].paired && (forms[i].pfNo || forms[i].no) === pf.no && forms[i].ts >= pf.ts) { form = forms[i]; break; }
     }
     if (form) {
       form.paired = true;
@@ -961,7 +974,9 @@ function rowFields_(r) {
 // 작성 창 저장(12.08): 운영 도구 [작성하기] 창에서 채운 지점 링크·키워드·강조 내용·보증금·월세·도보를 그 행 E~L에 쓴다.
 // 일반형(직-일반)은 결제 알림으로 만든 행이라 E~L이 비어 있어 여기서 처음 채워진다. 기존 폼·고급형은 신청서 값을 고친 것만 바뀐다.
 // 행이 밀렸을 수 있어 신청자(C)·작성 타입(M)이 화면에서 본 값과 같은지 다시 대조한다.
-// 고급형(직A·직B)의 지점URL은 완료 내역과 짝짓는 열쇠라 바꾸지 않는다(비어 있을 때만 쓴다).
+// 고급형(직A·직B)의 지점URL은 완료 내역·결제 알림과 짝짓는 열쇠라, 고치면(12.14) 짝을 같이 옮긴다:
+// 결제 알림 번호는 신청자 칸 끝 `(번호)`로 남기고(pfNoOf_), 아직 완료 알림 전인 완료 내역 D도 새 주소로 바꾼다. 비우면 그대로 둔다.
+var TYPE_FAMILY_ = { '직A': '직', '직B': '직', 'A': '15', 'B': '15', '10-A': '10', '10-B': '10' };
 function saveFields(payload) {
   var saved = PropertiesService.getScriptProperties().getProperty('INBOX_TOKEN');
   if (!saved || String(payload.token || '') !== saved) return { success: false, reason: 'unauthorized' };
@@ -982,11 +997,62 @@ function saveFields(payload) {
         || type !== String(payload.type || '').trim() || !type || type === PENDING_TYPE) {
       return { success: false, reason: 'stale' };
     }
+    // 신청자 이름(C) · 전화번호(D) · 작성 타입(M)도 화면에서 고친다(12.14). 타입은 같은 폼 안에서만(직A↔직B, A↔B, 10-A↔10-B, 단가 같음)
+    var e = payload.edit || {};
+    var newType = String(e.type || '').trim() || type;
+    if (newType !== type && TYPE_FAMILY_[newType] !== TYPE_FAMILY_[type]) return { success: false, reason: 'bad_type' };
+    if (newType !== type && !TYPE_FAMILY_[type]) return { success: false, reason: 'bad_type' };
+    var oldPhone = String(v[3] || '').trim();
+    var digits = String(e.phone == null ? '' : e.phone).replace(/\D/g, '');
+    if (digits && digits !== oldPhone.replace(/\D/g, '') && !/^01\d{8,9}$/.test(digits)) return { success: false, reason: 'bad_phone' };
     var oldUrl = String(v[4] || '').trim();
-    if (DIRECT_TYPES.indexOf(type) >= 0 && oldUrl) url = oldUrl;
+    var name = String(v[2] || '').trim(), who = name;
+    if (DIRECT_TYPES.indexOf(type) >= 0 && oldUrl) {
+      if (!url) url = oldUrl;
+      else if (placeNo_(url) !== placeNo_(oldUrl)) {
+        var oldNo = placeNo_(oldUrl);
+        if (oldNo && !/\(\d+\)\s*$/.test(name)) {
+          who = name + '(' + oldNo + ')';
+          sheet.getRange(row, 3).setValue(who);
+        }
+        var doneSheet = SpreadsheetApp.openById(SPREADSHEET_ID).getSheetByName('완료 내역');
+        if (doneSheet && doneSheet.getLastRow() >= 2) {
+          doneSheet.getRange(2, 1, doneSheet.getLastRow() - 1, 9).getValues().forEach(function (d, di) {
+            if (String(d[3] || '').trim().toLowerCase() !== oldUrl.toLowerCase()) return;
+            if (String(d[1] || '').trim() !== name || String(d[7] || '').trim() === '발송완료') return;
+            doneSheet.getRange(di + 2, 4).setValue(url);
+          });
+        }
+      }
+    }
+    var newName = String(e.name == null ? '' : e.name).trim().slice(0, 100);
+    if (newName && newName !== who) {
+      // 이름 끝 (번호)는 결제 알림과 짝짓는 열쇠라(pfNoOf_) 지우면 다시 붙인다
+      var tag = who.match(/\(\d+\)\s*$/);
+      if (tag && !/\(\d+\)\s*$/.test(newName)) newName += tag[0].trim();
+      sheet.getRange(row, 3).setValue(newName);
+      who = newName;
+    }
+    var phone = oldPhone;
+    if (digits && digits !== oldPhone.replace(/\D/g, '')) {
+      phone = fmtPhone_(digits);
+      sheet.getRange(row, 4).setValue(phone);
+    }
+    if (newType !== type) sheet.getRange(row, 13).setValue(newType);
+    // 완료 알림 전인 완료 내역 짝 행(같은 주소 · 같은 이름)도 이름 · 번호를 맞춘다(완료 알림톡이 이 번호로 간다)
+    if (who !== name || phone !== oldPhone) {
+      var doneS = SpreadsheetApp.openById(SPREADSHEET_ID).getSheetByName('완료 내역');
+      if (doneS && doneS.getLastRow() >= 2) {
+        doneS.getRange(2, 1, doneS.getLastRow() - 1, 9).getValues().forEach(function (d, di) {
+          if (String(d[3] || '').trim().toLowerCase() !== String(url || '').toLowerCase()) return;
+          if (String(d[1] || '').trim() !== name || String(d[7] || '').trim() === '발송완료') return;
+          doneS.getRange(di + 2, 2, 1, 2).setValues([[who, phone]]);
+        });
+      }
+    }
     var vals = [url, s('keyword1'), s('keyword2'), s('keyword3'), s('description'), s('deposit'), s('monthly'), s('walking')];
     sheet.getRange(row, 5, 1, 8).setValues([vals]);
-    return { success: true, fields: rowFields_([v[0], v[1], v[2], v[3]].concat(vals)) };
+    return { success: true, fields: rowFields_([v[0], v[1], v[2], v[3]].concat(vals)), who: who, type: newType, phone: phone };
   } finally {
     lock.releaseLock();
   }
@@ -1105,7 +1171,7 @@ function backfillPendingRows() {
   var forms = [];
   rows.forEach(function (r) {
     var type = String(r[12] || '').trim();
-    var no = placeNo_(r[4]);
+    var no = pfNoOf_(r);
     if (type === PENDING_TYPE && r[1]) havePending[no + '_' + Utilities.formatDate(new Date(r[1]), 'Asia/Seoul', STAMP)] = true;
     else if (DIRECT_TYPES.indexOf(type) >= 0 && no) {
       var t = r[1] ? new Date(r[1]) : (r[0] ? new Date(r[0]) : null);
@@ -1326,7 +1392,7 @@ function loadJandiExisting_(ss) {
         var m = String(r[2] || '').match(/\((\d+)\)\s*$/);
         if (m) out.push({ type: type, no: m[1], paidAt: stamp });
       } else if (type === PENDING_TYPE || DIRECT_TYPES.indexOf(type) >= 0) {
-        var no = placeNo_(r[4]);
+        var no = pfNoOf_(r);
         if (no) out.push({ type: type, no: no, paidAt: stamp });
       }
     });

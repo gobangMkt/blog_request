@@ -115,5 +115,23 @@ test('옛 건이라도 5일이 안 지났거나 현황에서 지운 건은 채�
   assert.strictEqual(count(hidden, '신청 내역'), 2);
 });
 
+test('주소를 고쳐 채우기(12.14): 고친 주소로 쓰고, 결제 알림과의 짝은 신청자 칸 번호로 이어져 대기 건이 다시 안 뜬다', () => {
+  const env = envPf({ PF_20897_202611061001: '2026-11-24 10:00|휴식 교대점' });
+  const pre = env.plain(env.ctx.previewFill({ token: 'tok', no: '20897', placeUrl: 'https://gobang.kr/place/90104' }));
+  assert.strictEqual(pre.url, 'https://gobang.kr/place/90104');
+  assert.strictEqual(pre.fillUrl, true);
+  const r = env.plain(env.ctx.fillPending(Object.assign({}, fillReq, { placeUrl: 'https://gobang.kr/place/90104', deposit: '10만원' })));
+  assert.strictEqual(r.success, true);
+  const rows = env.plain(env.sheet('신청 내역').rows);
+  assert.strictEqual(rows.length, 3);
+  assert.deepStrictEqual([rows[2][2], rows[2][4], rows[2][9], rows[2][12]], ['휴식 교대점(20897)', 'https://gobang.kr/place/90104', '10만원', '직A']);
+  assert.strictEqual(env.plain(env.sheet('완료 내역').rows)[1][3], 'https://gobang.kr/place/90104');
+  const items = env.plain(env.ctx.listStatus('tok')).items;
+  assert.strictEqual(items.filter((x) => x.stage === 'notified').length, 0);
+  assert.strictEqual(items.filter((x) => x.kind === '고급형' && !x.pending).length, 1);
+  env.ctx.backfillPendingRows();
+  assert.strictEqual(count(env, '신청 내역'), 3);
+});
+
 console.log('\n' + pass + ' passed, ' + failures.length + ' failed');
 if (failures.length) process.exit(1);
