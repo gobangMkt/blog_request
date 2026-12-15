@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>빌리투어 촬영 완료</title>
+  <!-- 빌리투어 고급형 감독님 촬영 완료 제출(12.15, 구글폼 대체). 값은 전용 GAS 웹앱(CS허브 features/orders/billy-page/gas)과 주고받는다.
+       서체 = CS허브 새 프론트와 같은 Pretendard, 색 = CS허브 web/src/styles/tokens.css 값 -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <h1>빌리투어 촬영 완료</h1>
+  <p class="loading" id="loading">불러오는 중</p>
+
+  <div class="miss" id="miss" data-state="missing" hidden>
+    <p id="missText">링크가 맞지 않아요. 받은 글의 링크를 다시 눌러 주세요. 계속 안 되면 담당자에게 알려 주세요.</p>
+  </div>
+
+  <section id="body" hidden>
+    <p class="lead">촬영 원본을 폴더에 다 올렸으면 아래에서 알려 주세요.</p>
+    <dl class="card">
+      <div class="row"><dt>지점</dt><dd id="name"></dd></div>
+      <div class="row"><dt>주문 번호</dt><dd id="code"></dd></div>
+      <div class="row"><dt>원본 폴더</dt><dd><a id="folder" target="_blank" rel="noopener" data-act="open-folder">폴더 열기 ↗</a></dd></div>
+    </dl>
+
+    <div class="done" id="done" role="status" data-state="submitted">
+      <strong>제출했어요</strong>
+      <span id="doneAt"></span>. 확인하고 영상 제작을 시작할게요.
+    </div>
+
+    <form id="f" novalidate>
+      <label class="check">
+        <input type="checkbox" id="ok" data-act="check-uploaded">
+        촬영 원본을 폴더에 다 올렸어요
+      </label>
+      <label class="field" for="note">참고 사항 <span>(선택)</span></label>
+      <textarea id="note" maxlength="1000" placeholder="꼭 보여 줘야 할 곳, 촬영 못 한 곳 등"></textarea>
+      <div class="count"><span id="n">0</span>/1000</div>
+      <button type="submit" id="go" data-act="submit-shot" disabled>제출</button>
+      <div class="err" id="err" role="alert"></div>
+    </form>
+  </section>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
