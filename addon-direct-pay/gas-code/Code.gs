@@ -659,6 +659,23 @@ function addPendingRow_(branch, branchNo, paidAt, digits, sent) {
   return { status: 'added', row: row };
 }
 
+// 다시 보내기 때 직-대기 행 전화번호 칸(D)을 고친 번호로 덮는다
+function setPendingPhone_(branchNo, paidAt, digits) {
+  var sheet = SpreadsheetApp.openById(SPREADSHEET_ID).getSheetByName('신청 내역');
+  var stamp = Utilities.formatDate(paidAt, 'Asia/Seoul', 'yyyyMMddHHmm');
+  var lastRow = sheet.getLastRow();
+  if (lastRow < 2) return;
+  var first = Math.max(2, lastRow - 1999);
+  var data = sheet.getRange(first, 1, lastRow - first + 1, 14).getValues();
+  for (var i = 0; i < data.length; i++) {
+    if (String(data[i][12] || '').trim() !== PENDING_TYPE) continue;
+    if (pfNoOf_(data[i]) !== String(branchNo) || !data[i][1]) continue;
+    if (Utilities.formatDate(new Date(data[i][1]), 'Asia/Seoul', 'yyyyMMddHHmm') !== stamp) continue;
+    sheet.getRange(first + i, 4).setValue(fmtPhone_(digits));
+    return;
+  }
+}
+
 function registerPremium(payload) {
   var props = PropertiesService.getScriptProperties();
   var saved = props.getProperty('INBOX_TOKEN');
@@ -669,14 +686,17 @@ function registerPremium(payload) {
   var m = String(payload.paidAt || '').match(/^(\d{4})-(\d{2})-(\d{2}) (\d{2}):(\d{2})$/);
   if (!branchNo || !branch || !m) return { success: false, reason: 'bad_request' };
   var digits = String(payload.phone || '').replace(/\D/g, '');
-  if (!/^01[016789]\d{7,8}$/.test(digits)) return { success: false, reason: 'bad_phone' };
+  if (!/^(010\d{8}|01[16789]\d{7,8})$/.test(digits)) return { success: false, reason: 'bad_phone' };
   var paidAt = new Date(parseInt(m[1], 10), parseInt(m[2], 10) - 1, parseInt(m[3], 10), parseInt(m[4], 10), parseInt(m[5], 10));
   var key = premiumKey_(branchNo, paidAt);
 
   var lock = LockService.getScriptLock();
   lock.waitLock(20000);
   try {
-    if (props.getProperty(key)) return { success: true, status: 'already_sent' };
+    // 다시 보내기(12.15): 잘못된 번호로 보낸 건을 고친 번호로 한 번 더 보낸다. 발송 기록이 있는 건만, 화면이 resend를 명시할 때만
+    var resend = payload.resend === true;
+    if (resend && !props.getProperty(key)) return { success: false, reason: 'stale' };
+    if (!resend && props.getProperty(key)) return { success: true, status: 'already_sent' };
     var tmpl = props.getProperty('TEMPLATE_PREMIUM_FORM') || TEMPLATE_PREMIUM_FORM;
     if (!tmpl) return { success: true, status: 'no_template' };
     var sent = sendAlimtalk(digits, TEMPLATE_PREMIUM_FORM_V2, { '#{지점명}': branch });
@@ -685,6 +705,12 @@ function registerPremium(payload) {
       sent = sendAlimtalk(digits, tmpl, { '#{지점명}': branch });
     }
     if (!sent.ok) return { success: true, status: 'send_failed', msg: sent.msg };
+    if (resend) {
+      // 처음 발송 기록(PF_)은 그대로 두고 다시 보낸 기록만 따로 남긴다. 대기 행 전화번호 칸은 고친 번호로 덮는다
+      props.setProperty('PFR_' + key.slice(3), Utilities.formatDate(new Date(), 'Asia/Seoul', 'yyyy-MM-dd HH:mm') + '|' + fmtPhone_(digits));
+      try { setPendingPhone_(branchNo, paidAt, digits); } catch (err) { Logger.log('대기 행 번호 고치기 실패: ' + err); }
+      return { success: true, status: 'sent' };
+    }
     // 값 = 발송시각|지점명 (지점명은 현황 탭 표기용. 옛 건은 발송시각만 있다)
     props.setProperty(key, Utilities.formatDate(new Date(), 'Asia/Seoul', 'yyyy-MM-dd HH:mm') + '|' + branch);
     // 시트에도 직-대기 행으로 남긴다(폼을 안 낸 결제자가 시트에서 빠지지 않게). 실패해도 알림톡은 이미 나갔으니
@@ -705,7 +731,7 @@ function registerPremium(payload) {
 //   sent       = 고급형 완료 알림톡 보냄(완료 내역 H 발송완료)
 //   basic_done = 직-일반 N열 작성완료(현황 탭 체크로 바꾼다); 기존 폼 건은 결제완료일이 있고 시트 행이 주황이면 basic_done(읽기 전용)
 // 배포 확인용 표식: 배포 뒤 틀린 토큰으로 listStatus를 불러 이 값이 응답에 오는지 보면 새 코드가 올라간 것(배포.bat이 확인한다)
-var BUILD = '2026-12-15-premium-row';
+var BUILD = '2026-12-15-resend';
 
 // 지점명 뒤에 붙일 신청자 이름. 이름이 지점명을 이미 담고 있거나(이레고시원) 그 반대면 붙이지 않는다.
 function withApplicant_(branch, applicant) {
@@ -1250,9 +1276,9 @@ function completePremium(payload) {
     var phone = String(d[2] || '').replace(/\D/g, '');
     // 시트에 번호가 없으면(5일 지나 담당자가 대신 시작한 건 · 대기 행 없던 옛 건) 팝업에서 받은 번호를 완료 내역 C열에 먼저 적고,
     // 신청 내역 D열이 비었으면 거기도 같은 번호를 넣는다(그래야 다음 대조·완료 알림이 같은 번호를 쓴다).
-    if (!/^01[016789]\d{7,8}$/.test(phone)) {
+    if (!/^(010\d{8}|01[16789]\d{7,8})$/.test(phone)) {
       var given = String(payload.phone || '').replace(/\D/g, '');
-      if (!/^01[016789]\d{7,8}$/.test(given)) return { success: true, status: 'no_phone' };
+      if (!/^(010\d{8}|01[16789]\d{7,8})$/.test(given)) return { success: true, status: 'no_phone' };
       phone = given;
       doneSheet.getRange(doneRow, 3).setValue(fmtPhone_(phone));
       if (!String(v[3] || '').trim()) req.getRange(reqRow, 4).setValue(fmtPhone_(phone));
