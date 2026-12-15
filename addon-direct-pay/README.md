@@ -83,7 +83,7 @@
   - `부가상품 결제`: 결제일시 / 지점명 / 지점번호 / 상품(원문 그대로, 예 `빌리투어 (투어영상)`) / 금액(그 조각 단가 400,000, 부가세 포함) / 상태(`진행전`). 블로그와 한 글에 붙은 건은 빌리투어 조각만 한 줄.
   - `잔디 수집 로그`: 수집일시 / 키(`지점번호_결제일시`) / 지점 / 판정 / 사유 / 원문(1,000자까지) / 같은 글의 동반 상품 / 메시지 결제금액 / 종결일시. 확인 필요·번호 필요의 상태 저장소다. 같은 키 + 같은 판정은 다시 쓰지 않는다.
 - 새 `BUILD` 값 = `2026-12-14-fill-url`(12.14 라이브 응답 build 확인). CS 허브 작성 창에서 고급형 지점 주소 · 신청자 이름 · 전화번호 · 작성 타입을 고치고(saveFields가 결제 알림 짝 · 완료 내역 짝을 같이 옮김), 5일 지난 대기 건을 고친 주소로 채운다(previewFill · fillPending의 placeUrl). 결제 알림과의 짝은 신청자 칸 끝 `(번호)`가 있으면 그 번호로 짓는다(pfNoOf_). 직전 값 `2026-12-09-legacy-complete`는 12.14 배포 확인. `GAS 배포 (딸깍).bat`의 `findstr`도 같은 값. 이 bat은 15만원 GAS(`../15만원-여름특가/gas-code`)도 `clasp push`한다(시트 직접 발송 때 줄을 칠하는 설치형 트리거라 재배포 없이 push만으로 반영). 잔디 가져오기 기능(`importJandi` 등)은 `2026-11-24-jandi-import` 때 들어갔다.
-- GAS 배포 순서(토미 전담): ① `gas-code`에서 `clasp push` ② 같은 배포 ID로 재배포 ③ `GAS 배포 (딸깍).bat`이 틀린 토큰으로 `listStatus`를 불러 `build`가 `2026-12-14-fill-url`인지 확인 ④ 확인되면 `paste.html`·`js/`를 GitHub Pages에 올린다. 분류기를 고치면 `js/jandi-classify.js`를 고친 뒤 같은 파일을 `gas-code/JandiClassify.gs`로 복사한다(다르면 시험이 실패한다).
+- GAS 배포 순서(토미 전담): ① `gas-code`에서 `clasp push` ② 같은 배포 ID로 재배포 ③ `GAS 배포 (딸깍).bat`이 틀린 토큰으로 `listStatus`를 불러 `build`가 `2026-12-15-placeurl`인지 확인 ④ 확인되면 `paste.html`·`js/`를 GitHub Pages에 올린다. 분류기를 고치면 `js/jandi-classify.js`를 고친 뒤 같은 파일을 `gas-code/JandiClassify.gs`로 복사한다(다르면 시험이 실패한다).
 
 **북마크 설치·갱신**
 - 설치(토미·스티브 각자 한 번): `paste.html`의 `설치 방법`을 열고 `NF 결제 가져오기`를 북마크바로 끌어다 놓는다(크롬 북마크바는 Ctrl+Shift+B). 눌러서 쓰는 링크가 아니다.
@@ -124,7 +124,7 @@
 | 시트 | 기존 15만원·10만원 폼과 같은 시트(`Code.gs` 상단 `SPREADSHEET_ID`). 잔디 가져오기를 처음 등록할 때 맨 뒤에 `부가상품 결제`·`잔디 수집 로그` 탭이 자동으로 생긴다 |
 | 스크립트 속성 | `INBOX_TOKEN`(붙여넣기 접근 코드), `SOLAPI_API_KEY`·`SOLAPI_API_SECRET`·`SOLAPI_PF_ID`·`TEMPLATE_PREMIUM_FORM`(고급형 키워드 폼 알림톡), `TEMPLATE_PREMIUM_RECEIVED`(고급형 접수 완료 알림톡, 비어 있으면 미발송), `JANDI_LAST_SCAN`(마지막으로 끝까지 읽은 시각·글 id, 코드가 쓴다). 값은 문서에 적지 않는다 |
 | 북마크 | 만들기 `node scripts\build-bookmarklet.js` → `js/jandi-bookmarklet.txt`, 설치는 `paste.html`의 `설치 방법`. 현재 `READER_VERSION` 2 |
-| 현재 GAS `BUILD` | `2026-12-14-fill-url`(12.14 라이브 확인, CS 허브 작성 창 수정값 저장. 배포는 `GAS 배포 (딸깍).bat`으로, 배포본 `build` 값으로 확인) |
+| 현재 GAS `BUILD` | `2026-12-15-placeurl`(12.15 코드만, 배포 전. 고급형 작성 요청 때 사람이 넣은 고방 지점 링크를 직-대기 행 E열에 씀(registerPremium placeUrl, 없으면 옛 번호 주소), 대기 행은 결제 알림 번호로 찾음 + 알림톡 미리보기(alimtalkTemplate, 솔라피 템플릿 읽기) + 잘못 보낸 고급형 알림톡 번호 고쳐 다시 보내기(registerPremium resend) + 잔디 고급형을 번호필요 직-대기 행으로 먼저 등록. 배포는 `GAS 배포 (딸깍).bat`으로, 배포본 `build` 값으로 확인) |
 
 ## 주의
 - **이 GAS에는 시트 편집 트리거·리마인드 트리거를 설치하지 않는다.** 기존 두 GAS의 트리거와 중복 발동한다.
