@@ -188,6 +188,8 @@ function doPost(e) {
       result = registerPremium(payload);
     } else if (action === 'listStatus') {
       result = listStatus(payload.token);
+    } else if (action === 'alimtalkTemplate') {
+      result = alimtalkTemplate(payload);
     } else if (action === 'markBasic') {
       result = markBasic(payload);
     } else if (action === 'saveFields') {
@@ -731,7 +733,7 @@ function registerPremium(payload) {
 //   sent       = 고급형 완료 알림톡 보냄(완료 내역 H 발송완료)
 //   basic_done = 직-일반 N열 작성완료(현황 탭 체크로 바꾼다); 기존 폼 건은 결제완료일이 있고 시트 행이 주황이면 basic_done(읽기 전용)
 // 배포 확인용 표식: 배포 뒤 틀린 토큰으로 listStatus를 불러 이 값이 응답에 오는지 보면 새 코드가 올라간 것(배포.bat이 확인한다)
-var BUILD = '2026-12-15-resend';
+var BUILD = '2026-12-15-preview';
 
 // 지점명 뒤에 붙일 신청자 이름. 이름이 지점명을 이미 담고 있거나(이레고시원) 그 반대면 붙이지 않는다.
 function withApplicant_(branch, applicant) {
@@ -1334,6 +1336,35 @@ function sendAlimtalk(to, templateId, variables) {
   try { j = JSON.parse(body); } catch (e) {}
   if (code >= 200 && code < 300 && !j.errorCode) return { ok: true };
   return { ok: false, msg: String(j.errorMessage || j.errorCode || ('HTTP ' + code)).slice(0, 120) };
+}
+
+// 알림톡 미리보기(12.15): 솔라피에 등록된 템플릿 본문·버튼을 읽어 준다(발송 없음). 6시간 캐시.
+// kind = form(고급형 키워드 폼 안내) | complete(작업완료). 변수(#{…})는 화면이 채워 보인다.
+function alimtalkTemplate(payload) {
+  if (!authOk_(payload.token)) return { success: false, reason: 'unauthorized' };
+  var props = PropertiesService.getScriptProperties();
+  var id = payload.kind === 'complete' ? TEMPLATE_COMPLETE : payload.kind === 'form' ? TEMPLATE_PREMIUM_FORM_V2 : '';
+  if (!id) return { success: false, reason: 'bad_request' };
+  var cache = CacheService.getScriptCache();
+  var hit = cache.get('TPL_' + id);
+  if (hit) return JSON.parse(hit);
+  var apiKey = props.getProperty('SOLAPI_API_KEY');
+  var apiSecret = props.getProperty('SOLAPI_API_SECRET');
+  if (!apiKey || !apiSecret) return { success: false, reason: 'no_solapi' };
+  var date = Utilities.formatDate(new Date(), 'Asia/Seoul', 'yyyy-MM-dd HH:mm:ss');
+  var salt = Utilities.getUuid();
+  var signature = Utilities.computeHmacSha256Signature(date + salt, apiSecret)
+    .map(function (b) { return ('0' + (b & 0xFF).toString(16)).slice(-2); }).join('');
+  var res = UrlFetchApp.fetch('https://api.solapi.com/kakao/v2/templates/' + id, {
+    headers: { Authorization: 'HMAC-SHA256 apiKey=' + apiKey + ', date=' + date + ', salt=' + salt + ', signature=' + signature },
+    muteHttpExceptions: true
+  });
+  var j = {};
+  try { j = JSON.parse(res.getContentText()); } catch (e) {}
+  if (res.getResponseCode() >= 300 || !j.content) return { success: false, reason: 'fetch_failed', msg: String(j.errorMessage || res.getResponseCode()).slice(0, 120) };
+  var out = { success: true, content: String(j.content), buttons: (j.buttons || []).map(function (b) { return { name: b.buttonName || '', url: b.linkMo || b.linkPc || '' }; }) };
+  cache.put('TPL_' + id, JSON.stringify(out), 21600);
+  return out;
 }
 
 // SOLAPI 스크립트 속성 점검 — 값 노출 없이 존재 여부만 로그 (편집기에서 직접 실행)
