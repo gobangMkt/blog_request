@@ -94,13 +94,20 @@ test('이미 시트에 있는 일반형(같은 번호·같은 분)은 등록 요
   assert.strictEqual(r.results[0].status, 'duplicate');
   assert.strictEqual(cnt(env, '신청 내역'), 2);
 });
-test('고급형은 자동 등록 안 함(skipped, 전화번호 필요), 키가 목록에 없어도 skipped', () => {
+test('고급형 키를 일반형·빌리투어로 보내거나 없는 키는 skipped', () => {
   const env = fresh();
   const r = run(env, [{ key: K.prem, action: 'basic' }, { key: '99999_202601010000', action: 'basic' },
     { key: K.basic, action: 'billy' }]);
   assert.deepStrictEqual(r.results.map((x) => x.status), ['skipped', 'skipped', 'skipped']);
-  assert.ok(/전화번호/.test(r.results[0].reason), r.results[0].reason);
   assert.strictEqual(cnt(env, '신청 내역'), 1);
+});
+test('고급형 premium 등록(12.15): 직-대기 행 · 전화번호 빈 칸 · 상태 번호필요, 두 번 보내면 duplicate', () => {
+  const env = fresh();
+  const r = run(env, [{ key: K.prem, action: 'premium' }, { key: K.prem, action: 'premium' }]);
+  assert.deepStrictEqual(r.results.map((x) => x.status), ['added', 'duplicate']);
+  const rows = rowsOf(env, '신청 내역');
+  assert.strictEqual(rows.length, 2);
+  assert.deepStrictEqual([rows[1][3], rows[1][12], rows[1][13]], ['', '직-대기', '번호필요']);
 });
 
 // ── 빌리투어 ──

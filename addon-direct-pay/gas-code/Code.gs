@@ -17,6 +17,7 @@ var DIRECT_TYPES   = ['직A', '직B'];
 var PENDING_TYPE   = '직-대기';
 var PENDING_STATUS = '응답대기';
 var HOLD_STATUS    = '보류'; // 현황 탭에서 응답 대기를 지우면 행은 두고 상태만 보류로 바꾼다
+var NEED_PHONE_STATUS = '번호필요'; // 잔디에서 가져온 고급형: 행만 먼저 만들고 사장님 번호를 넣으면 알림톡 + 응답대기(12.15)
 // 고급형 키워드 폼 안내 알림톡 템플릿(솔라피, 변수 #{지점명}). 스크립트 속성 TEMPLATE_PREMIUM_FORM이 있으면 그 값이 우선한다.
 var TEMPLATE_PREMIUM_FORM = 'KA01TP2611091218516116IoNk3cbXeW';
 // 같은 안내에 "결제 후 5일 안에 입력하지 않으면 저희가 대신 작성해 발행" 한 줄을 더한 새 템플릿([U사장님] 블로그_신청마무리_2, 11.26 검수 요청).
@@ -362,11 +363,13 @@ function pendingForFill_(sheet, no, create) {
     if (pfDays < FILL_AFTER_DAYS) return { reason: 'not_due', days: pfDays };
     var branch = pf.name || '지점번호';
     if (!create) return { row: -1, name: branch + '(' + no + ')', phone: '', url: placeUrlOf_(no), days: pfDays };
-    addPendingRow_(branch, String(no), pf.paid, '');
+    addPendingRow_(branch, String(no), pf.paid, '', true);
     row = findPendingRow_(sheet, String(no));
     if (!row) return { reason: 'no_row' };
   }
   var r = sheet.getRange(row, 1, 1, 14).getValues()[0];
+  // 번호필요 행은 알림톡을 아직 안 보낸 건이라 대신 작성 대상이 아니다(번호부터 넣는다)
+  if (String(r[13] || '').trim() === NEED_PHONE_STATUS) return { reason: 'need_phone' };
   var paid = toDate_(r[1]) || toDate_(r[0]);
   if (!paid) return { reason: 'no_date' };
   var days = Math.floor((new Date().getTime() - paid.getTime()) / (24 * 60 * 60 * 1000));
@@ -628,7 +631,9 @@ function premiumKey_(branchNo, paidAt) {
 // 알림톡 발송 직후 신청 내역에 직-대기 행을 만든다. 같은 지점번호+결제일시 행이 이미 있으면 만들지 않는다.
 // 신청일시·결제완료일 = 알림 원문 결제일시, 지점URL = gobang.kr/place/<번호>(폼 제출 때 같은 번호로 이 행을 찾는다),
 // 신청자 칸에는 일반형처럼 `지점명(번호)`를 넣는다(사장님이 폼을 내면 그 칸이 성함으로 바뀐다). 단가 150,000, 행 회색.
-function addPendingRow_(branch, branchNo, paidAt, digits) {
+// digits가 비면(잔디 가져오기, 12.15) 상태를 번호필요로 만든다. 번호를 넣어 알림톡이 나가면 같은 행을 찾아 번호를 채우고 응답대기로 바꾼다.
+function addPendingRow_(branch, branchNo, paidAt, digits, sent) {
+  var waiting = !!digits || !!sent; // 알림톡이 이미 나간 건(번호 또는 발송 기록이 있음) = 응답대기
   var sheet = SpreadsheetApp.openById(SPREADSHEET_ID).getSheetByName('신청 내역');
   var stamp = Utilities.formatDate(paidAt, 'Asia/Seoul', 'yyyyMMddHHmm');
   var lastRow = sheet.getLastRow();
@@ -639,16 +644,19 @@ function addPendingRow_(branch, branchNo, paidAt, digits) {
       if (String(data[i][12] || '').trim() !== PENDING_TYPE) continue;
       if (pfNoOf_(data[i]) !== String(branchNo) || !data[i][1]) continue;
       if (Utilities.formatDate(new Date(data[i][1]), 'Asia/Seoul', 'yyyyMMddHHmm') === stamp) {
-        // 이미 있는 대기 행(예전에 번호 없이 되살린 행)은 전화번호 칸(D)이 비었으면 이번에 넣은 번호로 채운다
-        if (!String(data[i][3] || '').trim()) sheet.getRange(first + i, 4).setValue(fmtPhone_(digits));
-        return;
+        // 이미 있는 대기 행(번호 없이 만든 행)은 전화번호 칸(D)이 비었으면 이번에 넣은 번호로 채운다
+        if (digits && !String(data[i][3] || '').trim()) sheet.getRange(first + i, 4).setValue(fmtPhone_(digits));
+        if (digits && String(data[i][13] || '').trim() === NEED_PHONE_STATUS) sheet.getRange(first + i, 14).setValue(PENDING_STATUS);
+        return { status: 'duplicate', row: first + i };
       }
     }
   }
-  sheet.appendRow([paidAt, paidAt, branch + '(' + branchNo + ')', fmtPhone_(digits), placeUrlOf_(branchNo), '', '', '', '', '', '', '', PENDING_TYPE, PENDING_STATUS]);
+  sheet.appendRow([paidAt, paidAt, branch + '(' + branchNo + ')', digits ? fmtPhone_(digits) : '', placeUrlOf_(branchNo), '', '', '', '', '', '', '',
+    PENDING_TYPE, waiting ? PENDING_STATUS : NEED_PHONE_STATUS]);
   var row = sheet.getLastRow();
   setPriceByType_(sheet, row, PENDING_TYPE);
   sheet.getRange(row, 1, 1, sheet.getLastColumn()).setBackground(ROW_BG_PENDING);
+  return { status: 'added', row: row };
 }
 
 function registerPremium(payload) {
@@ -697,7 +705,7 @@ function registerPremium(payload) {
 //   sent       = 고급형 완료 알림톡 보냄(완료 내역 H 발송완료)
 //   basic_done = 직-일반 N열 작성완료(현황 탭 체크로 바꾼다); 기존 폼 건은 결제완료일이 있고 시트 행이 주황이면 basic_done(읽기 전용)
 // 배포 확인용 표식: 배포 뒤 틀린 토큰으로 listStatus를 불러 이 값이 응답에 오는지 보면 새 코드가 올라간 것(배포.bat이 확인한다)
-var BUILD = '2026-12-14-fill-url';
+var BUILD = '2026-12-15-premium-row';
 
 // 지점명 뒤에 붙일 신청자 이름. 이름이 지점명을 이미 담고 있거나(이레고시원) 그 반대면 붙이지 않는다.
 function withApplicant_(branch, applicant) {
@@ -840,6 +848,14 @@ function listStatus(token) {
         item.pfId = item.no + '_' + Utilities.formatDate(paid, TZ, 'yyyyMMddHHmm');
         pendingIds[item.pfId] = true;
         if (String(r[13] || '').trim() === HOLD_STATUS) return;
+        if (String(r[13] || '').trim() === NEED_PHONE_STATUS) {
+          // 잔디에서 가져온 고급형(12.15): 번호를 넣으면 registerPremium이 알림톡을 보내고 이 행을 응답대기로 바꾼다
+          item.stage = 'needphone';
+          item.branch = name.replace(/\(\d+\)\s*$/, '').trim();
+          item.branchNo = pfNoOf_(r);
+          items.push(item);
+          return;
+        }
         item.stage = 'notified';
         item.pf = item.pfId;
         items.push(item);
@@ -1595,12 +1611,25 @@ function importJandi(payload) {
     function findPiece(key, kind) {
       return pieces.filter(function (p) { return p.key === key && p.kind === kind && p.status !== '중복'; })[0];
     }
+    // 고급형(12.15): 번호필요 조각을 직-대기 행(상태 번호필요)으로 만든다. 알림톡은 보내지 않는다(번호를 넣을 때 보낸다)
+    function confirmPremium(res, key) {
+      var p = findPiece(key, 'premium');
+      if (!p) { res.reason = '이번 글 목록에 없는 열쇠예요'; return; }
+      if (p.status !== '번호필요' || !p.branchNo || !p.paidAt) {
+        res.status = 'duplicate'; res.reason = '이미 시트에 있어요'; return;
+      }
+      var r = addPendingRow_(p.branch, p.branchNo, jandiDate_(p.paidAt), '');
+      res.status = r.status === 'added' ? 'added' : 'duplicate';
+      res.reason = r.status === 'added' ? '시트에 등록했어요(' + r.row + '행, 번호 필요)' : '이미 시트에 있어요';
+      jandiLogClose_(log, key);
+      closedNow[key] = true;
+    }
     function confirmAdd(res, key, action) {
+      if (action === 'premium') return confirmPremium(res, key);
       var kind = action === 'basic' ? 'basic' : 'billy';
       var p = findPiece(key, kind);
       if (!p) {
-        res.reason = findPiece(key, 'premium')
-          ? '고급형은 자동 등록하지 않아요(전화번호가 필요해요)' : '이번 글 목록에 없는 열쇠예요';
+        res.reason = '이번 글 목록에 없는 열쇠예요';
         return;
       }
       var review = p.status === '확인필요';
@@ -1639,7 +1668,7 @@ function importJandi(payload) {
       var action = String(c && c.action != null ? c.action : '').trim();
       var res = { key: key, action: action, status: 'skipped', reason: '' };
       try {
-        if (!key || ['basic', 'billy', 'close'].indexOf(action) < 0) {
+        if (!key || ['basic', 'billy', 'premium', 'close'].indexOf(action) < 0) {
           res.status = 'error'; res.reason = 'bad_request';
         } else if (seen[action + ':' + key]) {
           res.status = 'duplicate'; res.reason = '같은 요청이 한 호출에 두 번 들어왔어요';
