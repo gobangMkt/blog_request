@@ -136,7 +136,7 @@ window.ADDON_DATA = {
     },
     {
       id: 'video',
-      label: '영상',
+      label: '투어 영상',
       // 비트 1. 약속: 영상 카드를 판 한가운데(U villy 히어로)
       hero: {
         eye: '지점 소개 영상',
