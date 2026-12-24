@@ -133,5 +133,42 @@ test('주소를 고쳐 채우기(12.14): 고친 주소로 쓰고, 결제 알림�
   assert.strictEqual(count(env, '신청 내역'), 3);
 });
 
+// ── 고방 주소 번호와 결제 알림 번호가 다른 지점(휴식 신당점: 결제 20984 · 주소 90261, 12.24) ──
+const SINDANG = 'https://gobang.kr/place/90261';
+const withPage = (env, html) => {
+  env.ctx.UrlFetchApp = { fetch: () => ({ getContentText: () => html }) };
+  return env;
+};
+const PAGE = '<script>{"no":90261,"imageKey":"20984"}</script>';
+function pendingSindang() {
+  const r = appRow('직-대기', daysAgo(2), '휴식 신당점(20984)', 'https://gobang.kr/place/20984', '신청완료', 150000);
+  r[3] = '010-2361-4412';
+  return r;
+}
+
+test('번호가 다른 지점: 폼 주소가 결제 번호와 달라도 결제 행에 이어 쓰고 새 행을 만들지 않는다', () => {
+  const env = withPage(env2([pendingSindang()]), PAGE);
+  assert.strictEqual(env.plain(env.ctx.submitForm(form(SINDANG))).success, true);
+  const rows = env.plain(env.sheet('신청 내역').rows);
+  assert.strictEqual(rows.length, 3);
+  assert.deepStrictEqual([rows[2][2], rows[2][4], rows[2][12]], ['오보연(20984)', SINDANG, '직A']);
+  assert.strictEqual(count(env, '완료 내역'), 2);
+});
+
+test('번호가 다른 지점: 이미 쓴 결제면 다시 낸 신청서를 거절한다', () => {
+  const row = submitted(1, '신청완료', SINDANG);
+  row[2] = '휴식 신당점(20984)';
+  const env = withPage(env2([row]), PAGE);
+  assert.strictEqual(env.plain(env.ctx.submitForm(form(SINDANG))).reason, 'already_submitted');
+  assert.strictEqual(count(env, '신청 내역'), 3);
+});
+
+test('지점 페이지를 못 읽으면 예전처럼 접수한다(결제한 사장님을 돌려보내지 않음)', () => {
+  const env = env2([pendingSindang()]);
+  env.ctx.UrlFetchApp = { fetch: () => { throw new Error('x'); } };
+  assert.strictEqual(env.plain(env.ctx.submitForm(form(SINDANG))).success, true);
+  assert.strictEqual(count(env, '신청 내역'), 4);
+});
+
 console.log('\n' + pass + ' passed, ' + failures.length + ' failed');
 if (failures.length) process.exit(1);

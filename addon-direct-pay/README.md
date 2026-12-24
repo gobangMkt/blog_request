@@ -124,7 +124,7 @@
 | 시트 | 기존 15만원·10만원 폼과 같은 시트(`Code.gs` 상단 `SPREADSHEET_ID`). 잔디 가져오기를 처음 등록할 때 맨 뒤에 `부가상품 결제`·`잔디 수집 로그` 탭이 자동으로 생긴다 |
 | 스크립트 속성 | `INBOX_TOKEN`(붙여넣기 접근 코드), `SOLAPI_API_KEY`·`SOLAPI_API_SECRET`·`SOLAPI_PF_ID`·`TEMPLATE_PREMIUM_FORM`(고급형 키워드 폼 알림톡), `TEMPLATE_PREMIUM_RECEIVED`(고급형 접수 완료 알림톡, 비어 있으면 미발송), `JANDI_LAST_SCAN`(마지막으로 끝까지 읽은 시각·글 id, 코드가 쓴다). 값은 문서에 적지 않는다 |
 | 북마크 | 만들기 `node scripts\build-bookmarklet.js` → `js/jandi-bookmarklet.txt`, 설치는 `paste.html`의 `설치 방법`. 현재 `READER_VERSION` 2 |
-| 현재 GAS `BUILD` | `2026-12-15-placeurl`(12.15 코드만, 배포 전. 고급형 작성 요청 때 사람이 넣은 고방 지점 링크를 직-대기 행 E열에 씀(registerPremium placeUrl, 없으면 옛 번호 주소), 대기 행은 결제 알림 번호로 찾음 + 알림톡 미리보기(alimtalkTemplate, 솔라피 템플릿 읽기) + 잘못 보낸 고급형 알림톡 번호 고쳐 다시 보내기(registerPremium resend) + 잔디 고급형을 번호필요 직-대기 행으로 먼저 등록. 배포는 `GAS 배포 (딸깍).bat`으로, 배포본 `build` 값으로 확인) |
+| 현재 GAS `BUILD` | `2026-12-24-pay-no`(12.24 코드만, 배포 전. 폼 주소 번호와 결제 알림 번호가 다르면 지점 페이지 `imageKey`로 결제 행을 찾음). 라이브는 `2026-12-15-placeurl`(12.24 응답 확인. 고급형 작성 요청 때 사람이 넣은 고방 지점 링크를 직-대기 행 E열에 씀(registerPremium placeUrl, 없으면 옛 번호 주소), 대기 행은 결제 알림 번호로 찾음 + 알림톡 미리보기(alimtalkTemplate, 솔라피 템플릿 읽기) + 잘못 보낸 고급형 알림톡 번호 고쳐 다시 보내기(registerPremium resend) + 잔디 고급형을 번호필요 직-대기 행으로 먼저 등록. 배포는 `GAS 배포 (딸깍).bat`으로, 배포본 `build` 값으로 확인) |
 
 ## 주의
 - **이 GAS에는 시트 편집 트리거·리마인드 트리거를 설치하지 않는다.** 기존 두 GAS의 트리거와 중복 발동한다.

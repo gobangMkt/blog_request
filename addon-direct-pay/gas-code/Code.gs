@@ -139,6 +139,17 @@ function branchNameOfPlace_(url) {
   return '';
 }
 
+// 고방 지점 페이지에 적힌 결제 알림 번호(imageKey, U사장님 번호). 주소 번호와 같거나 못 읽으면 빈 문자열.
+function payNoOfPlace_(url) {
+  var no = placeNo_(url);
+  if (!no) return '';
+  try {
+    var html = UrlFetchApp.fetch(placeUrlOf_(no), { muteHttpExceptions: true, headers: PLACE_FETCH_HEADERS }).getContentText('UTF-8');
+    var m = html.match(/\\?"imageKey\\?":\\?"?(\d+)/);
+    return m && m[1] !== no ? m[1] : '';
+  } catch (e) { return ''; }
+}
+
 // 같은 지점번호의 가장 오래된 직-대기 행 번호(보류 제외). 없으면 0.
 // byPf = 결제 알림 번호(신청자 칸 끝 `(번호)`)로 찾는다. 아니면 E열 지점 링크 번호(사장님 폼 주소)로 찾는다.
 // 12.15부터 E열은 사람이 넣은 고방 주소라 두 번호가 다를 수 있다.
@@ -485,7 +496,11 @@ function submitForm(formData) {
     // D-day(결제완료일+7일)는 예전과 같이 제출일 기준(작성 시작일)으로 갱신한다.
     var pendKey = String(formData.pendNo || '') || placeNo_(formData.placeUrl);
     var pendRow = findPendingRow_(sheet, pendKey, !!formData.pendNo);
-    if (!pendRow && hasRecentSubmission_(sheet, pendKey, now)) {
+    // 고방 주소 번호와 결제 알림 번호가 다른 지점: 지점 페이지에 적힌 결제 알림 번호로 한 번 더 찾는다
+    // (휴식 신당점 12.24: 결제 20984 · 주소 90261이 안 이어져 주문 2건, 글 2개가 됨)
+    var payNo = pendRow || formData.pendNo ? '' : payNoOfPlace_(formData.placeUrl);
+    if (payNo) pendRow = findPendingRow_(sheet, payNo, true);
+    if (!pendRow && (hasRecentSubmission_(sheet, pendKey, now) || (payNo && hasRecentSubmission_(sheet, payNo, now)))) {
       return { success: false, reason: 'already_submitted' };
     }
     // 접수 알림톡의 #{지점명}: 대기 행 신청자 칸 "지점명(번호)"에서 번호를 뗀다(setValues가 덮어쓰기 전에 읽는다).
@@ -752,7 +767,7 @@ function registerPremium(payload) {
 //   sent       = 고급형 완료 알림톡 보냄(완료 내역 H 발송완료)
 //   basic_done = 직-일반 N열 작성완료(현황 탭 체크로 바꾼다); 기존 폼 건은 결제완료일이 있고 시트 행이 주황이면 basic_done(읽기 전용)
 // 배포 확인용 표식: 배포 뒤 틀린 토큰으로 listStatus를 불러 이 값이 응답에 오는지 보면 새 코드가 올라간 것(배포.bat이 확인한다)
-var BUILD = '2026-12-15-placeurl';
+var BUILD = '2026-12-24-pay-no';
 
 // 지점명 뒤에 붙일 신청자 이름. 이름이 지점명을 이미 담고 있거나(이레고시원) 그 반대면 붙이지 않는다.
 function withApplicant_(branch, applicant) {
