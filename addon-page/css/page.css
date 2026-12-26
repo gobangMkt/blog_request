@@ -529,10 +529,11 @@ html.no-js .ap-extras > li, html.no-js .ap-xyt, html.no-js .ap-xgb, html.no-js .
 }
 .ap-buy:hover { background: var(--t-d); }
 .ap-buy:active { transform: scale(.98); }
-.ap-incl { display: grid; gap: 10px; margin-top: 20px; padding-top: 18px; border-top: 1px solid var(--bdr); }
+.ap-incl { align-content: start; display: grid; gap: 10px; margin-top: 20px; padding-top: 18px; border-top: 1px solid var(--bdr); }
 .ap-incl li { display: flex; gap: 8px; font-size: 15px; line-height: 1.5; color: var(--ink2); }
 .ap-incl svg { margin-top: 2px; fill: var(--t); }
 .ap-perk { margin-top: 14px; padding: 10px 12px; border-radius: 10px; background: var(--t-bg); color: var(--t-d); font-size: 14px; font-weight: 700; line-height: 1.5; }
+.ap-buynote { max-width: 760px; margin: 18px auto 0; font-size: 15px; font-weight: 700; line-height: 1.6; color: var(--ink); text-align: center; }
 .ap-pnotes { display: grid; gap: 6px; max-width: 760px; margin: 22px auto 0; }
 .ap-pnotes li { position: relative; padding-left: 18px; font-size: 14px; line-height: 1.6; color: var(--ink3); }
 .ap-pnotes li::before { content: '※'; position: absolute; left: 0; }
@@ -703,7 +704,7 @@ html.no-js .ap-page [data-reveal], html.no-js .ap-page [data-reveal] > *, html.n
   .ap-way > .ap-flow-col { grid-column: 1; align-self: stretch; }
   .ap-way-media { grid-column: 2; grid-row: 1 / -1; margin-top: 0; }
   .ap-xpan { padding: 72px 40px 40px; }
-  .ap-extras { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+  .ap-extras { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; max-width: 760px; margin-inline: auto; }
   .ap-xfig { height: 240px; }
 
   /* 두 카드의 이름·가격·구매하기 줄을 같은 높이에 맞춘다(§10.19 18) */
