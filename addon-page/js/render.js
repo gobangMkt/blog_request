@@ -147,7 +147,7 @@
       + list.map(chip).join('') + `<span class="ap-marq-dup" aria-hidden="true">${list.map(chip).join('')}</span></div></div>`;
     return sec('ap-soft', `${head(pr)}<div class="ap-proofs">${cards}</div>`
       + `<div class="ap-marq" data-reveal>${row(rest.slice(0, half))}${row(rest.slice(half), true)}</div>`
-      + `<p class="ap-note">${esc(pr.note)}</p>`, { id: `proof-${tab.id}`, ref: 'b-proof' });
+      + (pr.note ? `<p class="ap-note">${esc(pr.note)}</p>` : ''), { id: `proof-${tab.id}`, ref: 'b-proof' });
   }
 
   // ---- 비트 3. 고민 → 답(U care 말풍선 + 당근 smb 왜 필요할까요 3칸). 칸마다 작은 그림 ----
@@ -335,9 +335,8 @@
   function pricing(tab, data) {
     const pr = tab.pricing;
     const cards = tab.products.map((id) => card(id, data.products[id], data.vatLabel)).join('');
-    const buyNote = pr.buyNote ? `<p class="ap-buynote">${esc(pr.buyNote)}</p>` : '';
     const notes = `<ul class="ap-pnotes">${pr.notes.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>`;
-    return sec('ap-white ap-pricing', `${head(pr, true)}${spec(tab, data)}${vcompare(tab, data)}<div class="ap-tcards" data-reveal>${cards}</div>${buyNote}${notes}`,
+    return sec('ap-white ap-pricing', `${head(pr, true)}${spec(tab, data)}${vcompare(tab, data)}<div class="ap-tcards" data-reveal>${cards}</div>${notes}`,
       { id: `price-${tab.id}`, ref: 'price' });
   }
 

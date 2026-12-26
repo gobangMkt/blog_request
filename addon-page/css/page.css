@@ -533,7 +533,6 @@ html.no-js .ap-extras > li, html.no-js .ap-xyt, html.no-js .ap-xgb, html.no-js .
 .ap-incl li { display: flex; gap: 8px; font-size: 15px; line-height: 1.5; color: var(--ink2); }
 .ap-incl svg { margin-top: 2px; fill: var(--t); }
 .ap-perk { margin-top: 14px; padding: 10px 12px; border-radius: 10px; background: var(--t-bg); color: var(--t-d); font-size: 14px; font-weight: 700; line-height: 1.5; }
-.ap-buynote { max-width: 760px; margin: 18px auto 0; font-size: 15px; font-weight: 700; line-height: 1.6; color: var(--ink); text-align: center; }
 .ap-pnotes { display: grid; gap: 6px; max-width: 760px; margin: 22px auto 0; }
 .ap-pnotes li { position: relative; padding-left: 18px; font-size: 14px; line-height: 1.6; color: var(--ink3); }
 .ap-pnotes li::before { content: '※'; position: absolute; left: 0; }
