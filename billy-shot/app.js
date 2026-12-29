@@ -38,6 +38,11 @@
   function render(o) {
     // 지점번호 · 주문 번호는 우리만 보는 값이라 감독님 화면에 안 보인다(12.29)
     $('name').textContent = String(o.name || '').replace(/\s*\(\d+\)\s*$/, '');
+    // 링크가 없는 옛 주문은 줄을 숨긴다
+    if (/^https:\/\/gobang\.kr\/place\/\d+$/.test(o.gobang || '')) {
+      $('gobang').href = o.gobang;
+      $('gobangRow').hidden = false;
+    }
     var a = $('folder');
     if (/^https:\/\/drive\.google\.com\//.test(o.folder || '')) a.href = o.folder;
     else a.removeAttribute('href');
