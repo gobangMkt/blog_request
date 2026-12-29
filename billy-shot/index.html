@@ -20,7 +20,7 @@
   </div>
 
   <section id="body" hidden>
-    <p class="lead">촬영한 영상을 구글 드라이브에 다 올리셨으면 아래에서 알려 주세요.</p>
+    <p class="lead">아래 [폴더 열기]에서 사장님 확인까지 끝난 편집본과 촬영 원본을 함께 올리신 뒤 [제출]을 눌러 주세요.</p>
     <dl class="card">
       <div class="row"><dt>지점</dt><dd id="name"></dd></div>
       <div class="row"><dt>주문 번호</dt><dd id="code"></dd></div>
@@ -29,16 +29,16 @@
 
     <div class="done" id="done" role="status" data-state="submitted">
       <strong>제출했어요</strong>
-      <span id="doneAt"></span>. 확인하고 영상 제작을 시작할게요.
+      <span id="doneAt"></span>. 확인하고 마무리 작업을 시작할게요.
     </div>
 
     <form id="f" novalidate>
       <label class="check">
         <input type="checkbox" id="ok" data-act="check-uploaded">
-        촬영한 영상을 구글 드라이브에 다 올렸어요
+        사장님 확인이 끝난 편집본과 촬영 원본을 모두 올렸어요
       </label>
       <label class="field" for="note">참고 사항 <span>(선택)</span></label>
-      <textarea id="note" maxlength="1000" placeholder="꼭 보여 줘야 할 곳, 촬영 못 한 곳 등"></textarea>
+      <textarea id="note" maxlength="1000" placeholder="사장님이 따로 부탁하신 점, 촬영 못 한 곳 등"></textarea>
       <div class="count"><span id="n">0</span>/1000</div>
       <button type="submit" id="go" data-act="submit-shot" disabled>제출</button>
       <div class="err" id="err" role="alert"></div>
