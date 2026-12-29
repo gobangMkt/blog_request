@@ -36,8 +36,8 @@
   }
 
   function render(o) {
-    $('name').textContent = o.name;
-    $('code').textContent = o.code;
+    // 지점번호 · 주문 번호는 우리만 보는 값이라 감독님 화면에 안 보인다(12.29)
+    $('name').textContent = String(o.name || '').replace(/\s*\(\d+\)\s*$/, '');
     var a = $('folder');
     if (/^https:\/\/drive\.google\.com\//.test(o.folder || '')) a.href = o.folder;
     else a.removeAttribute('href');
