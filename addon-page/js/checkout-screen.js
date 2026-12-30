@@ -141,7 +141,7 @@
 
   const tell = (m) => { if (parent !== window) parent.postMessage({ from: 'checkout-screen', ...m }, location.origin === 'null' ? '*' : location.origin); };
   function go(s) {
-    location.hash = `p=${st.p}&s=${s}`;
+    location.replace(`#p=${st.p}&s=${s}`); // 뒤로가기에 화면이 쌓이지 않게
     tell({ s });
   }
 
@@ -149,7 +149,8 @@
     const b = e.target.closest('[data-act]');
     if (!b) { if (st.open) { st.open = false; draw(); } return; }
     const act = b.dataset.act;
-    if (act === 'go') go(b.dataset.s);
+    if (act === 'exit' && popup) { e.preventDefault(); tell({ close: true }); }
+    else if (act === 'go') go(b.dataset.s);
     else if (act === 'next') tell({ next: true });
     else if (act === 'pay') go(st.method === 'card' ? 'toss' : 'deposit');
     else if (act === 'open') { st.open = !st.open; draw(); }
@@ -161,6 +162,11 @@
       draw();
     }
   });
+  // 상품 페이지 위 팝업으로 열렸을 때
+  const popup = new URLSearchParams(location.search).has('popup');
+  document.body.classList.toggle('is-popup', popup);
+  if (popup) addEventListener('keydown', (e) => { if (e.key === 'Escape') tell({ close: true }); });
+
   addEventListener('hashchange', read);
   read();
 })();

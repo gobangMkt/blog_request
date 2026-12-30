@@ -106,12 +106,44 @@
     if (t) t.focus({ preventScroll: true });
   }
 
-  // 구매하기 = U사장님 구매 화면을 그 상품이 선택된 채로 연다. 지금은 결제 흐름 예시(checkout.html)로 간다
+  // ---------- 구매 팝업 ----------
+  // 구매하기 = U사장님 구매 화면을 그 상품이 선택된 채로 이 페이지 위에 띄운다
   function buy(productId) {
     const product = data.products[productId];
     api.track('addon_buy_click', { product_id: productId, tier: product.tier, tab: product.tab });
-    location.href = 'checkout.html?p=' + productId;
+    openPay(productId, product.fullName);
   }
+
+  let pay = null;
+  function openPay(productId, name) {
+    if (pay) return;
+    const opener = document.activeElement;
+    pay = document.createElement('div');
+    pay.className = 'ap-pay-wrap';
+    pay.innerHTML = `<div class="ap-dim"></div><iframe class="ap-pay-win" title="${name} 구매" src="checkout-screen.html?popup=1#p=${productId}&s=pay"></iframe>`;
+    pay.opener = opener;
+    pay.querySelector('.ap-dim').addEventListener('click', closePay);
+    const frame = pay.querySelector('iframe');
+    frame.addEventListener('load', () => frame.contentWindow.focus());
+    document.body.append(pay);
+    document.documentElement.style.overflow = 'hidden';
+    requestAnimationFrame(() => requestAnimationFrame(() => pay && pay.classList.add('is-open')));
+  }
+
+  function closePay() {
+    if (!pay) return;
+    const { opener } = pay;
+    pay.remove();
+    pay = null;
+    document.documentElement.style.overflow = '';
+    if (opener) opener.focus({ preventScroll: true });
+  }
+
+  // 나가기·Esc·구매 완료의 확인을 누르면 안쪽 화면이 알려 준다
+  addEventListener('message', (e) => {
+    if (!pay || e.source !== pay.querySelector('iframe').contentWindow || !e.data || e.data.from !== 'checkout-screen') return;
+    if (e.data.close || e.data.next) closePay();
+  });
 
   function showSheet() {
     wrap.hidden = false;
@@ -189,7 +221,8 @@
   });
 
   document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') closeSheet();
+    if (e.key !== 'Escape') return;
+    if (pay) closePay(); else closeSheet();
   });
 
   document.documentElement.classList.remove('no-js');

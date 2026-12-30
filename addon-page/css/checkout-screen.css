@@ -51,3 +51,7 @@ button:focus-visible, a:focus-visible { outline: 2px solid #25b9b9; outline-offs
 .cs-form.is-done p { margin-bottom: 28px; color: rgba(0, 0, 0, .65); line-height: 1.55; }
 .cs-live { min-height: 100vh; padding: 24px 20px; background: #fff; }
 .cs-live img { width: 100%; border: 1px solid #e5e8eb; }
+
+/* 상품 페이지 위 팝업: U사장님 공통 메뉴 자리를 뺀다 */
+.is-popup .uc-ceo-advertise-buy { --global-header-height: 0px; }
+.is-popup .uc-global-header-spacer { display: none; }

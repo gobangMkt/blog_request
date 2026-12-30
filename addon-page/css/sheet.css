@@ -47,3 +47,12 @@
   .ap-sheet-wrap.is-open .ap-sheet { opacity: 1; transform: none; }
   .ap-sheet-body { padding: 24px 20px 20px; }
 }
+
+/* 구매 팝업 (§10.20 7). 안쪽은 U사장님 구매 화면 */
+.ap-pay-wrap { position: fixed; inset: 0; z-index: 60; display: flex; align-items: center; justify-content: center; }
+.ap-pay-wrap.is-open .ap-dim { opacity: 1; }
+.ap-pay-win {
+  position: relative; width: min(1000px, calc(100vw - 48px)); height: min(820px, calc(100dvh - 48px));
+  border: 0; border-radius: 12px; background: #f3f5f7; box-shadow: var(--sheet-shadow);
+}
+@media (max-width: 767px) { .ap-pay-win { width: 100%; height: 100dvh; border-radius: 0; } }
