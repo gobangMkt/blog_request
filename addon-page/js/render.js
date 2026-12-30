@@ -384,7 +384,8 @@
   }
 
   // ---- 주문 확인 시트 ----
-  // view: { kind: 'order'|'done'|'fail'|'empty'|'zoom', product, branches, branchId, loading, paying, showError }
+  // 결제창·완료·알림톡·신청서 화면은 render-flow.js
+  // view: { kind: 'order'|'fail'|'empty'|'zoom', product, branches, branchId, loading, paying, showError }
   function sheetOrder(v, data) {
     const p = v.product;
     const s = data.sheet;
@@ -416,18 +417,6 @@
       + `<button type="button" class="ap-ghost" data-act="sheet-close"${v.paying ? ' disabled' : ''}>취소</button></div>`;
   }
 
-  function sheetDone(v, data) {
-    const p = v.product;
-    const b = v.branches.find((x) => x.id === v.branchId);
-    const strong = p.doneStrong ? `<p class="is-strong">${esc(p.doneStrong)}</p>` : '';
-    const foot = p.doneFoot ? `<p>${esc(p.doneFoot)}</p>` : '';
-    return `<div class="ap-result"><span class="ap-ico">${I.bigCheck}</span>`
-      + `<h2 id="ap-sheet-title" tabindex="-1">${esc(data.sheet.doneTitle)}</h2>`
-      + `<p>${esc(p.fullName)} · ${won(p.price)}원</p>`
-      + `<p>${esc(fill(p.done, { branch: b ? b.name : '' }))}</p>${strong}${foot}</div>`
-      + `<div class="ap-btns"><button type="button" class="ap-ghost" data-act="sheet-close">${esc(data.sheet.doneBtn)}</button></div>`;
-  }
-
   function sheetFail(v, data) {
     const s = data.sheet;
     return `<div class="ap-result"><span class="ap-ico is-err">${I.bang}</span>`
@@ -456,7 +445,7 @@
   }
 
   function sheet(v, data) {
-    const map = { order: sheetOrder, done: sheetDone, fail: sheetFail, empty: sheetEmpty, zoom: sheetZoom };
+    const map = { ...window.AddonFlow.screens, order: sheetOrder, fail: sheetFail, empty: sheetEmpty, zoom: sheetZoom };
     return map[v.kind](v, data);
   }
 

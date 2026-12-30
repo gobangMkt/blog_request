@@ -30,11 +30,17 @@
     return { ok: true, orderId: 'DEMO-' + Date.now(), productId: payload.productId };
   }
 
+  // 블로그 고급형 신청서 제출. 실제: 지금 폼의 접수(addon-direct-pay submitForm)와 같은 항목을 orderId와 함께 저장
+  async function submitKeywordForm() {
+    await wait(700);
+    return { ok: true };
+  }
+
   // 측정 이벤트. 실제: GA4·자체 로그로 보낸다. 이름은 기획 명세 그대로.
   function track(name, data) {
     if (window.gtag) window.gtag('event', name, data || {});
     if (params.has('debug')) console.log('[addon]', name, data || {});
   }
 
-  window.AddonApi = { getMyBranches, createAddonOrder, track };
+  window.AddonApi = { getMyBranches, createAddonOrder, submitKeywordForm, track };
 })();
