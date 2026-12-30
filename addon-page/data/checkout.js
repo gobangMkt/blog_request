@@ -8,7 +8,29 @@
     billy_premium: { name: '투어 영상 고급형', desc: '전문팀이 방문 촬영하는 투어 영상', price: 400000, origin: 450000, rate: 11 },
   };
 
-  const buy = {
+  // r: ads = 광고를 사면서 같이(지금 판매 중), add = 부가상품만(새로 필요)
+  const build = (r) => {
+  const ads = r === 'ads';
+  const start = {
+    id: 'start', name: '구매 시작', screen: 'start',
+    lane: { owner: '상품 구매 누르기', sys: '상품관리', team: '' },
+    owner: ads ? ['상품관리에서 광고상품 구매를 누름'] : ['부가상품 페이지에서 구매하기를 누름', '또는 상품관리의 부가상품 탭에서 부가상품 구매를 누름'],
+    sys: ads
+      ? [{ k: 'now', t: '상품관리의 광고상품 탭과 광고상품 구매 버튼' }]
+      : [{ k: 'must', t: '상품관리에 부가상품 탭 추가', d: '지금은 광고상품·임대관리상품 탭만 있음. 산 부가상품과 진행 상태도 여기서 봄' }, { k: 'must', t: '부가상품 페이지의 구매하기를 구매 화면에 연결' }],
+    team: [],
+  };
+  const buy = ads ? {
+    id: 'pay', name: '구매 화면', screen: 'pay',
+    lane: { owner: '광고상품 고르고 부가상품 체크', sys: '구매 화면의 부가상품 칸', team: '' },
+    owner: ['지점, 광고상품, 이용기간을 고름', '그 아래 부가상품 칸에서 원하는 상품을 체크(안 골라도 됨)', '광고와 부가상품을 한 번에 결제'],
+    sys: [
+      { k: 'now', t: '부가상품 칸, 주문내용의 부가상품 줄, 합산 결제금액', d: '블로그 일반형·고급형과 빌리투어 3개를 고를 수 있음' },
+      { k: 'must', only: ['billy_basic', 'billy_premium'], t: '투어 영상을 일반형·고급형 2개로 등록', d: '지금은 빌리투어 40만원 1개만 있음' },
+      { k: 'nice', t: '부가상품 칸의 자세히보기를 새 부가상품 페이지로 연결', d: '지금은 작은 설명 창이 열림' },
+    ],
+    team: [],
+  } : {
     id: 'pay', name: '구매 화면', screen: 'pay',
     lane: { owner: '지점·결제수단 고르고 결제하기', sys: '구매 화면 열기', team: '' },
     owner: ['상품 페이지에서 구매하기를 누름', '지점과 결제수단을 고르고 결제하기를 누름'],
@@ -24,23 +46,30 @@
   const pay = {
     id: 'pg', name: '결제', screen: 'toss',
     lane: { owner: '카드 결제 또는 입금', sys: '토스 결제창 → 결과 받기', team: '' },
-    views: [{ s: 'toss', t: '카드결제' }, { s: 'deposit', t: '통장입금' }, { s: 'fail', t: '결제 실패' }],
-    owner: ['카드결제: 토스 결제창에서 결제', '통장입금: 안내 창의 계좌로 이틀 뒤 23:59까지 입금', '결제 실패: 사유를 보고 구매 화면에서 다시 결제'],
+    views: [{ s: 'toss', t: '카드결제' }, { s: 'deposit', t: '통장입금' }, { s: 'wait', t: '입금 대기' }, { s: 'fail', t: '결제 실패' }],
+    owner: ['카드결제: 토스 결제창에서 결제', '통장입금: 안내 창의 계좌로 이틀 뒤 23:59까지 입금. 그동안 상품관리에 입금 대기로 표시되고, 입금이 확인돼야 구매 완료', '결제 실패: 사유를 보고 구매 화면에서 다시 결제'],
     sys: [
-      { k: 'now', t: '토스페이먼츠 결제창, 입금 안내 창, 결제 오류 창' },
+      { k: 'now', t: '토스페이먼츠 결제창, 입금 안내 창, 입금 대기 표시, 결제 오류 창' },
+      ...(ads ? [] : [
       { k: 'must', t: '부가상품만 담긴 주문 만들기', d: '지금 결제 요청은 광고상품 코드를 같이 보내야 함' },
       { k: 'must', t: '입금 안내 창에서 광고상품 줄과 "캠페인이 진행됩니다" 문구 빼기' },
+      ]),
     ],
     team: [],
   };
   const done = (next) => ({
     id: 'done', name: '구매 완료', screen: 'done',
-    lane: { owner: '완료 창 확인', sys: '완료 창 + 결제 알림', team: '' },
+    views: [{ s: 'done', t: '완료 창' }, { s: 'mine', t: '상품관리' }],
+    lane: { owner: '완료 창 → 상품관리', sys: '완료 창 + 상품관리 + 결제 알림', team: '' },
     owner: ['구매 완료 창에서 다음에 할 일을 확인', next],
-    sys: [
+    sys: ads ? [
+      { k: 'now', t: '구매 완료 창의 부가상품 줄, [상품 결제완료] 알림' },
+      { k: 'nice', t: '상품관리 광고 카드에 부가상품 줄과 부가상품 탭 넣기', d: '지금 카드에는 캠페인번호·상품·과금방식·이용기간만 있어 산 부가상품이 안 보임' },
+      { k: 'nice', t: '완료 창에 부가상품별 다음 할 일 넣기' },
+    ] : [
       { k: 'now', t: '구매 완료 창, [상품 결제완료] 알림' },
       { k: 'must', t: '완료 창에서 캠페인상태·캠페인번호·이용기간 빼고, 상품별 다음 할 일 넣기' },
-      { k: 'must', t: '산 부가상품을 다시 볼 수 있는 곳', d: '지금 상품관리에는 광고상품과 임대관리상품 탭만 있음' },
+      { k: 'must', t: '상품관리 부가상품 탭에 산 상품과 진행 상태 보여 주기' },
     ],
     team: [],
   });
@@ -52,7 +81,7 @@
 
   const steps = {
     blog_basic: [
-      buy, pay, done('더 할 일은 없음'),
+      start, buy, pay, done('더 할 일은 없음'),
       {
         id: 'reg', name: '주문 접수', screen: 'ops',
         lane: { owner: '', sys: '결제 알림', team: '신청 시트에 등록' },
@@ -79,7 +108,7 @@
       },
     ],
     blog_premium: [
-      buy, pay, done('이어서 뜨는 신청서에 키워드와 지점 정보를 적음. 나중에 적으면 알림톡으로 온 신청서를 5일 안에 작성'),
+      start, buy, pay, done('이어서 뜨는 신청서에 키워드와 지점 정보를 적음. 나중에 적으면 알림톡으로 온 신청서를 5일 안에 작성'),
       {
         id: 'reg', name: '신청서 발송', screen: 'ops',
         lane: { owner: '', sys: '결제 알림', team: '번호 찾아 알림톡 발송' },
@@ -97,7 +126,7 @@
         lane: { owner: '키워드·내용 적어 제출', sys: '', team: '5일 지나면 대신 작성' },
         views: [{ s: 'alim', t: '알림톡' }, { s: 'form', t: '신청서' }, { s: 'formdone', t: '접수 완료' }],
         owner: ['알림톡의 신청서를 열어 키워드 1~3개, 글 스타일, 넣을 내용을 적음', '한 번 내면 수정은 문의로'],
-        sys: [{ k: 'must', t: '구매 완료 창에서 신청서 바로 열기', d: '결제한 자리에서 적고, 나중에 적겠다고 한 분께만 알림톡을 보냄' }],
+        sys: [{ k: ads ? 'nice' : 'must', t: '구매 완료 창에서 신청서 바로 열기', d: '결제한 자리에서 적고, 나중에 적겠다고 한 분께만 알림톡을 보냄' }],
         team: ['제출되면 신청 시트에 자동으로 채워짐', '5일 안에 안 내면 담당자가 키워드를 정해 대신 작성'],
       },
       {
@@ -121,7 +150,7 @@
       },
     ],
     billy_basic: [
-      buy, pay, done('더 할 일은 없음'),
+      start, buy, pay, done('더 할 일은 없음'),
       {
         id: 'reg', name: '주문 접수', screen: 'ops',
         lane: { owner: '', sys: '결제 알림', team: '주문 시트에 등록' },
@@ -149,7 +178,7 @@
       },
     ],
     billy_premium: [
-      buy, pay, done('촬영 날짜를 잡는 연락을 기다림'),
+      start, buy, pay, done('촬영 날짜를 잡는 연락을 기다림'),
       {
         id: 'reg', name: '감독 배정', screen: 'ops',
         lane: { owner: '촬영 날짜 정하기', sys: '결제 알림', team: '촬영 감독 배정' },
@@ -192,8 +221,15 @@
     ],
   };
 
+  return steps;
+  };
+
   window.CHECKOUT = {
-    items, steps,
+    items, steps: { ads: build('ads'), add: build('add') },
+    routes: { ads: ['광고 사면서 같이 구매', '지금 판매 중'], add: ['부가상품만 구매', '새로 필요'] },
+    // 상품관리 부가상품 카드의 상태와 다음 할 일
+    status: { blog_basic: ['progress', '글 작성중'], blog_premium: ['progress', '글 작성중'], billy_basic: ['progress', '영상 제작중'], billy_premium: ['wait', '촬영 대기'] },
+    todo: { blog_basic: '없음', blog_premium: '없음(신청서 접수됨)', billy_basic: '없음', billy_premium: '담당자 연락 후 촬영 날짜 정하기' },
     order: ['blog_basic', 'blog_premium', 'billy_basic', 'billy_premium'],
     houses: ['샘플하우스 신촌점', '샘플리빙 강남역점', '샘플스테이 노량진점'],
     kinds: { now: '지금 있음', must: '새로 필요', nice: '있으면 좋음' },

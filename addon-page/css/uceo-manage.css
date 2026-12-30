@@ -1,0 +1,100 @@
+/* U사장님 상품관리(/md/ads)와 구매 화면 광고상품 칸의 실제 CSS에서 쓰는 규칙만 옮긴 파일(2026.12.30 u-ceo.kr 배포본). 손으로 고치지 않는다 */
+.uc-product-grade-section, .uc-product-option-section { display: flex; flex-direction: column; gap: 10px; width: 100%; }
+.uc-grade-tab-group, .uc-plan-tab-group { display: flex; align-items: center; gap: 0px; width: 100%; padding: 4px; border: 1px solid var(--component-gray-136-divider, rgba(0, 0, 0, .06)); border-radius: 4px; background: var(--global-gray-3, #F5F5F5); }
+.uc-grade-tab, .uc-plan-tab { display: inline-flex; flex: 1 1 0%; align-items: center; justify-content: center; gap: 6px; min-width: 0px; height: 38px; padding: 0px 8px; border-width: medium; border-style: none; border-color: currentcolor; border-image: initial; border-radius: 4px; background: transparent; color: var(--component-gray-1345-text, rgba(0, 0, 0, .45)); font-weight: 500; white-space: nowrap; cursor: pointer; }
+.uc-grade-tab { font-size: 13px; line-height: 21px; }
+.uc-grade-tab.uc-on, .uc-plan-tab.uc-on { background: rgb(255, 255, 255); box-shadow: rgba(0, 0, 0, 0.12) 0px 0px 3px; color: var(--component-gray-1385-text, rgba(0, 0, 0, .85)); font-weight: 700; }
+.uc-grade-tab.uc-on { font-size: 14px; line-height: 22px; }
+.uc-grade-tab.uc-disabled:not(.uc-on), .uc-plan-tab.uc-disabled:not(.uc-on), .uc-grade-tab:disabled:not(.uc-on), .uc-plan-tab:disabled:not(.uc-on) { color: var(--component-gray-1325-text, rgba(0, 0, 0, .25)); cursor: not-allowed; opacity: 1; }
+.uc-grade-tab.uc-on:disabled, .uc-plan-tab.uc-on:disabled { color: var(--component-gray-1385-text, rgba(0, 0, 0, .85)); cursor: not-allowed; opacity: 1; }
+.uc-grade-popular-badge { display: inline-flex; align-items: center; height: 16px; padding: 0px 4px; border-radius: 3px; background: linear-gradient(131deg, rgb(24, 168, 168) 16.95%, rgb(81, 199, 199) 81.57%); color: rgb(255, 255, 255); font-weight: 700; font-size: 10px; line-height: normal; }
+.uc-grade-feature-box { display: grid; grid-template-columns: repeat(2, minmax(0px, 1fr)); gap: 4px 8px; width: 100%; padding: 14px 20px; border: 1px solid rgba(0, 0, 0, 0.06); border-radius: 4px; background: rgb(250, 250, 250); }
+.uc-grade-feature-item { display: flex; align-items: flex-start; gap: 9px; min-width: 0px; color: var(--component-gray-1385-text, rgba(0, 0, 0, .85)); font-weight: 400; font-size: 12px; line-height: 20px; }
+.uc-grade-feature-icon { flex-shrink: 0; width: 12px; height: 12px; margin-top: 4px; object-fit: contain; }
+.uc-grade-feature-highlight { color: var(--global-mint-brand-8, #18A8A8); font-weight: 700; text-decoration-line: underline; text-decoration-thickness: initial; text-decoration-style: initial; text-decoration-color: var(--global-mint-brand-8, #18A8A8); text-underline-position: from-font; }
+.uc-product-month-price { position: relative; color: var(--global-gray-7, #8C8C8C); font-weight: 400; font-size: 12px; line-height: 20px; white-space: nowrap; }
+.uc-product-option-item.uc-off .uc-product-month-price, .uc-product-option-item:disabled .uc-product-month-price { color: var(--component-gray-1325-text, rgba(0, 0, 0, .25)); }
+.uc-product-option-item.uc-off .uc-product-month-price::after, .uc-product-option-item:disabled .uc-product-month-price::after { background: var(--component-gray-1325-text, rgba(0, 0, 0, .25)); }
+.uc-product-price { display: inline-flex; align-items: flex-end; gap: 2px; color: var(--component-gray-1385-text, rgba(0, 0, 0, .85)); white-space: nowrap; }
+.uc-product-price strong { font-weight: 700; font-size: 14px; line-height: 22px; }
+.uc-product-price-division { color: rgba(0, 0, 0, 0.85); font-size: 14px; line-height: 22px; font-weight: 400; }
+.uc-product-option-item.uc-off .uc-product-price, .uc-product-option-item.uc-off .uc-product-price strong, .uc-product-option-item.uc-off .uc-product-monthly-unit, .uc-product-option-item.uc-off .uc-product-price-division, .uc-product-option-item:disabled .uc-product-price, .uc-product-option-item:disabled .uc-product-price strong, .uc-product-option-item:disabled .uc-product-monthly-unit, .uc-product-option-item:disabled .uc-product-price-division { color: var(--component-gray-1325-text, rgba(0, 0, 0, .25)); }
+.ad-card-item .card-tag, .ceo-advertise-status-tag { display: inline-flex; align-items: center; justify-content: center; gap: 2px; height: 22px; padding: 0px 6px; border-radius: 4px; border: 1px solid transparent; font-family: "Spoqa Han Sans Neo", sans-serif; font-size: 12px; font-weight: 500; line-height: 20px; box-sizing: border-box; white-space: nowrap; flex-shrink: 0; }
+.ad-card-item .card-tag img, .ceo-advertise-status-tag img { width: 12px; height: 12px; display: block; }
+.ad-card-item .card-tag.tag-progress, .ceo-advertise-status-tag.tag-progress { background: rgb(237, 250, 225); border-color: rgb(183, 235, 143); color: rgb(56, 158, 13); }
+.inner-content > .wrap-filter { display: flex; margin-bottom: 16px; align-items: center; }
+.inner-content > .wrap-filter .ant-select { width: 200px; }
+.inner-content > .wrap-filter .ant-select { margin-right: 16px; }
+.inner-content > .wrap-filter .wrap-btn-join { text-align: right; flex: 1 1 auto; }
+@media screen and (max-width: 850px){.inner-content > .wrap-filter { display: block; }}
+@media screen and (max-width: 850px){.inner-content > .wrap-filter .ant-select { width: 100%; }}
+@media screen and (max-width: 850px){.inner-content > .wrap-filter .ant-select { margin-right: 0px; margin-bottom: 8px; }}
+@media screen and (max-width: 850px){.inner-content > .wrap-filter .wrap-btn-join { margin-top: 8px; }}
+#content { padding-top: 48px; }
+#content .sub-top { position: relative; padding: 24px 32px 18px; background: rgb(255, 255, 255); }
+#content .sub-top .title { position: relative; color: rgba(0, 0, 0, 0.85); font-weight: 700; font-size: 20px; text-align: left; }
+#content .sub-top.bottom-shadow { padding: 24px 32px 0px; }
+#content .sub-top.bottom-shadow { box-shadow: rgba(0, 0, 0, 0.15) 0px 2px 8px; }
+#content .inner-content { padding: 24px 32px; }
+@media screen and (max-width: 720px){#content .sub-top { padding: 24px 16px 18px; }}
+@media screen and (max-width: 720px){#content .inner-content { padding: 16px; }}
+.sub-top .title { height: 30px; }
+#advertises .btn-join span::before { display: inline-block; width: 14px; height: 14px; margin-right: 8px; background: url("data:image/svg+xml,%3csvg%20width='14'%20height='14'%20viewBox='0%200%2014%2014'%20fill='none'%20xmlns='http://www.w3.org/2000/svg'%3e%3cpath%20d='M7.46863%201.37573H6.53113C6.44779%201.37573%206.40613%201.4174%206.40613%201.50073V6.40698H1.75024C1.66691%206.40698%201.62524%206.44865%201.62524%206.53198V7.46948C1.62524%207.55282%201.66691%207.59448%201.75024%207.59448H6.40613V12.5007C6.40613%2012.5841%206.44779%2012.6257%206.53113%2012.6257H7.46863C7.55196%2012.6257%207.59363%2012.5841%207.59363%2012.5007V7.59448H12.2502C12.3336%207.59448%2012.3752%207.55282%2012.3752%207.46948V6.53198C12.3752%206.44865%2012.3336%206.40698%2012.2502%206.40698H7.59363V1.50073C7.59363%201.4174%207.55196%201.37573%207.46863%201.37573Z'%20fill='white'/%3e%3c/svg%3e") 0% 0% / 14px 14px; content: ""; vertical-align: -2px; }
+#advertises .wrap-filter { display: flex; align-items: center; flex-wrap: wrap; gap: 16px; margin-bottom: 16px; }
+#advertises .wrap-filter .ant-select { flex-shrink: 0; width: 248px !important; height: 32px !important; margin-right: 0px !important; }
+#advertises .wrap-filter .ant-select-selector { height: 32px !important; padding: 0px 12px !important; border: 1px solid rgb(217, 217, 217) !important; border-radius: 2px !important; background-color: rgb(255, 255, 255) !important; display: flex !important; align-items: center !important; }
+#advertises .wrap-filter .ant-select-selection-item, #advertises .wrap-filter .ant-select-selection-placeholder { font-family: "Spoqa Han Sans Neo", sans-serif !important; font-size: 14px !important; line-height: 22px !important; color: rgba(0, 0, 0, 0.85) !important; }
+#advertises .wrap-filter .ant-select-arrow { right: 12px; color: rgba(0, 0, 0, 0.25); font-size: 12px; }
+.ceo-status-filter { display: inline-flex; align-items: center; gap: 12px; max-width: 100%; height: 32px; padding: 0px 16px; background: rgb(255, 255, 255); border: 1px solid rgb(217, 217, 217); border-radius: 2px; box-sizing: border-box; overflow: hidden; }
+.ceo-status-filter .filter-item { display: inline-flex; align-items: center; gap: 6px; min-width: 0px; cursor: pointer; user-select: none; font-family: "Spoqa Han Sans Neo", sans-serif; font-size: 14px; font-weight: 400; line-height: 22px; color: rgba(0, 0, 0, 0.25); white-space: nowrap; }
+.ceo-status-filter .filter-item.active { font-weight: 500; color: rgba(0, 0, 0, 0.85); }
+.ceo-status-filter .filter-divider { width: 1px; height: 16px; background: rgba(0, 0, 0, 0.06); flex-shrink: 0; }
+.ceo-status-filter .status-dot { width: 6px; height: 6px; border-radius: 50%; background: rgb(217, 217, 217); flex-shrink: 0; }
+.ceo-status-filter .status-dot.dot-progress.active { background: rgb(82, 196, 26); }
+.ceo-status-filter .status-dot.dot-wait.active { background: rgb(250, 173, 20); }
+.ceo-product-manage-tabs { position: relative; width: 100%; margin-top: 16px; border-bottom: 1px solid rgb(240, 240, 240); }
+.ceo-product-manage-tabs .tab-items { display: flex; align-items: center; gap: 32px; }
+.ceo-product-manage-tabs .tab-item { position: relative; display: flex; flex-direction: column; align-items: flex-start; padding: 12px 0px; cursor: pointer; user-select: none; }
+.ceo-product-manage-tabs .tab-item .sub-label { font-family: "Spoqa Han Sans Neo", sans-serif; font-size: 12px; font-weight: 400; line-height: 15px; color: rgba(0, 0, 0, 0.45); }
+.ceo-product-manage-tabs .tab-item .main-label { font-family: "Spoqa Han Sans Neo", sans-serif; font-size: 14px; font-weight: 400; line-height: 22px; color: rgba(0, 0, 0, 0.85); }
+.ceo-product-manage-tabs .tab-item.active .main-label { font-weight: 700; color: rgb(37, 185, 185); }
+.ceo-product-manage-tabs .tab-item .tab-ink { position: absolute; bottom: 0px; left: 0px; width: 100%; height: 2px; background-color: rgb(37, 185, 185); }
+#advertises .inner-content > ul { margin: -10px -12px; }
+#advertises .inner-content > ul li { display: inline-block; width: 33.33%; padding: 10px 12px; vertical-align: top; }
+@media screen and (max-width: 1300px){#advertises .inner-content > ul li { width: 50%; }}
+@media screen and (max-width: 900px){#advertises .inner-content > ul li { width: 100%; }}
+#advertises .wrap-filter .wrap-tag-join { display: contents; }
+@media screen and (max-width: 850px){#advertises .wrap-filter { display: block; }}
+@media screen and (max-width: 850px){#advertises .wrap-filter .ant-select { width: 100% !important; margin-bottom: 8px !important; }}
+@media screen and (max-width: 850px){#advertises .wrap-filter .ceo-status-filter { display: flex; width: 100%; max-width: 100%; justify-content: space-between; gap: 8px; padding: 0px 12px; overflow: hidden; }}
+@media screen and (max-width: 850px){#advertises .wrap-filter .ceo-status-filter .filter-item { flex: 1 1 0px; min-width: 0px; justify-content: center; gap: 4px; font-size: 13px; }}
+@media screen and (max-width: 850px){#advertises .wrap-filter .ceo-status-filter .filter-item > span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }}
+@media screen and (max-width: 850px){#advertises .wrap-filter .wrap-tag-join { display: flex; align-items: center; justify-content: space-between; width: 100%; margin-top: 8px; }}
+@media screen and (max-width: 850px){#advertises .wrap-filter .wrap-tag-join .wrap-btn-join { margin-top: 0px; margin-left: auto; }}
+.ad-card-item { position: relative; display: flex; flex-direction: column; gap: 14px; padding: 24px 24px 20px; background: rgb(255, 255, 255); border: 1px solid rgb(230, 236, 242); border-radius: 8px; box-sizing: border-box; }
+.ad-card-item .card-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; width: 100%; }
+.ad-card-item .card-header .item-group { display: flex; flex-direction: column; gap: 2px; flex: 1 1 0%; min-width: 0px; }
+.ad-card-item .card-header .title { margin: 0px; font-family: "Spoqa Han Sans Neo", sans-serif; font-size: 16px; font-weight: 700; line-height: 24px; color: rgba(0, 0, 0, 0.85); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ad-card-item .card-header .cate { margin: 0px; font-family: "Spoqa Han Sans Neo", sans-serif; font-size: 12px; font-weight: 400; line-height: 20px; color: rgba(0, 0, 0, 0.25); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ad-card-item .card-divider { width: 100%; height: 1px; margin: 0px; border-width: medium; border-style: none; border-color: currentcolor; border-image: initial; background: rgba(0, 0, 0, 0.06); }
+.ad-card-item .card-contents-group { display: flex; flex-direction: column; gap: 12px; width: 100%; }
+.ad-card-item .card-contents { display: flex; flex-direction: column; gap: 4px; width: 100%; }
+.ad-card-item .card-row { display: flex; align-items: flex-start; gap: 16px; width: 100%; }
+.ad-card-item .card-row .label { display: flex; align-items: center; width: 64px; height: 22px; font-family: "Spoqa Han Sans Neo", sans-serif; font-size: 13px; font-weight: 400; line-height: 21px; color: rgba(0, 0, 0, 0.45); flex-shrink: 0; }
+.ad-card-item .card-row .value { display: flex; align-items: center; gap: 6px; flex: 1 1 0%; min-width: 0px; font-family: "Spoqa Han Sans Neo", sans-serif; font-size: 14px; font-weight: 400; line-height: 22px; color: rgba(0, 0, 0, 0.85); margin: 0px; word-break: break-word; }
+.ad-card-item .card-row .value .period-date { white-space: nowrap; }
+.ad-card-item .card-date { font-family: "Spoqa Han Sans Neo", sans-serif; font-size: 12px; font-weight: 400; line-height: 20px; color: rgba(0, 0, 0, 0.25); width: 100%; margin: 0px; }
+#advertises .wrap-filter .tag-deposit-pending { display: inline-flex; align-items: center; gap: 2px; height: 24px; padding: 0px 6px 0px 8px; border: 1px solid var(--global-red-3, #FFA39E); border-radius: 4px; background: var(--global-red-1, #FFF1F0); cursor: pointer; flex-shrink: 0; font-family: inherit; }
+#advertises .wrap-filter .tag-deposit-pending-content { display: inline-flex; align-items: center; gap: 4px; height: 100%; }
+#advertises .wrap-filter .tag-deposit-pending-icon { position: relative; display: block; flex-shrink: 0; width: 14px; height: 14px; overflow: hidden; }
+#advertises .wrap-filter .tag-deposit-pending-icon img { width: 100%; height: 100%; display: block; max-width: none; }
+#advertises .wrap-filter .tag-deposit-pending-text { color: var(--global-red-6, #F5222D); font-weight: 500; font-size: 13px; line-height: 24px; white-space: nowrap; }
+#advertises .wrap-filter .tag-deposit-pending-arrow { position: relative; display: block; flex-shrink: 0; width: 12px; height: 12px; overflow: hidden; }
+#advertises .wrap-filter .tag-deposit-pending-arrow img { position: absolute; inset: 7.7% 20.31% 7.7% 26.56%; display: block; max-width: none; }
+@media screen and (max-width: 850px){#advertises .wrap-filter .tag-deposit-pending { margin-left: 0px; }}
+.ad-card-item .card-tag.tag-wait,.ceo-advertise-status-tag.tag-wait{background:#fffae0;border-color:#ffe58f;color:#d48806}
+#advertises .no-data{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;padding:40px 32px 88px;margin:0 auto;background:#fff;border-radius:8px;text-align:center}
+#advertises .no-data .wrap-empty-content{display:flex;flex-direction:column;align-items:center}
+#advertises .no-data img{width:304px;height:200px;display:block}
+#advertises .no-data .title{margin:0;font-family:Spoqa Han Sans Neo,sans-serif;font-size:16px;font-weight:400;line-height:24px;color:#000000a6;text-align:center}
+#advertises .no-data .btn-join{display:inline-flex;align-items:center;justify-content:center;height:32px;padding:5px 16px;margin:0;font-family:Spoqa Han Sans Neo,sans-serif;font-size:14px;font-weight:400;line-height:22px}

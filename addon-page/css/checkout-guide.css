@@ -13,6 +13,14 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .cg-tabs button, .cg-seg button { min-height: 40px; padding: 0 14px; border: 1px solid var(--line); border-radius: 8px; background: #fff; font-weight: 600; }
 .cg-tabs [aria-pressed="true"], .cg-seg [aria-pressed="true"] { border-color: var(--ink); background: var(--ink); color: #fff; }
 
+/* 사는 길 2가지 */
+.cg-routes { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; max-width: 640px; margin-top: 20px; }
+.cg-routes button { min-height: 64px; padding: 10px 16px; border: 1px solid var(--line); border-radius: 12px; background: #fff; text-align: left; }
+.cg-routes b, .cg-routes span { display: block; }
+.cg-routes b { font-size: 16px; }
+.cg-routes span { color: var(--sub); font-size: 14px; }
+.cg-routes [aria-pressed="true"] { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
+
 /* 세 줄 흐름표: 가로 = 단계, 세로 = 누가 */
 .cg-flow { position: relative; margin-top: 20px; overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; }
 .cg-flow table { width: 100%; min-width: 980px; border-collapse: collapse; table-layout: fixed; }
@@ -31,6 +39,9 @@ button { font: inherit; color: inherit; cursor: pointer; }
 
 .cg-key { margin-top: 10px; color: var(--sub); font-size: 14px; }
 .cg-key i { display: inline-block; width: 14px; height: 14px; margin-right: 6px; border-radius: 4px; background: var(--warn-bg); box-shadow: inset 0 0 0 1px #f3c9ae; vertical-align: -2px; }
+
+.cg-key span { display: inline-block; margin-right: 20px; }
+.cg-key i.is-spot { background: #fff; box-shadow: inset 0 0 0 2px #722ed1; }
 
 .cg-body { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 32px; margin-top: 28px; align-items: start; }
 .cg-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; min-height: 40px; margin-bottom: 12px; }

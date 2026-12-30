@@ -5,16 +5,18 @@
   const LANES = [['owner', '사장님'], ['sys', 'U사장님'], ['team', '고방 마케팅팀']];
   const PHONE = ['alim', 'form', 'formdone', 'alim2', 'live'];
   const q = new URLSearchParams(location.search);
-  const st = { p: C.items[q.get('p')] ? q.get('p') : 'blog_premium', i: 0, s: 'pay', pc: innerWidth > 1100 };
+  const st = { r: q.get('r') || (q.has('p') || q.has('s') ? 'add' : 'ads'), p: C.items[q.get('p')] ? q.get('p') : 'blog_premium', i: 0, s: 'start', pc: innerWidth > 1100 };
 
-  const steps = () => C.steps[st.p];
+  if (!C.routes[st.r]) st.r = 'ads';
+  const steps = () => C.steps[st.r][st.p];
   const step = () => steps()[st.i];
   const sysOf = (x, id) => x.sys.filter((y) => !y.only || y.only.includes(id));
   const views = (x) => (x.views ? x.views.map((v) => v.s) : [x.screen]);
 
-  root.innerHTML = '<header class="cg-head"><h1>부가상품 결제 흐름</h1><p>U사장님 실제 구매 화면으로 만든 예시예요. 화면 속 버튼을 누르거나 아래 단계를 눌러 끝까지 볼 수 있고, 실제 결제는 되지 않아요.</p>'
+  root.innerHTML = '<header class="cg-head"><h1>U사장님 결제 흐름에서 부가상품이 들어가는 자리</h1><p>U사장님 실제 화면으로 만든 예시예요. 사는 길 2가지와 상품을 고른 뒤, 화면 속 버튼이나 아래 단계를 눌러 끝까지 볼 수 있어요. 실제 결제는 되지 않아요.</p>'
+    + '<div class="cg-routes" role="group" aria-label="사는 길"></div>'
     + '<div class="cg-tabs" role="group" aria-label="상품"></div></header><div class="cg-flow" tabindex="0" role="region" aria-label="단계별 흐름"></div>'
-    + '<p class="cg-key"><i></i>주황색은 단독구매를 하려면 U사장님에 새로 필요한 단계예요.</p><div class="cg-body"><section class="cg-stage"><div class="cg-bar"></div><div class="cg-frame"><iframe title="사장님이 보는 화면"></iframe></div><div class="cg-ops"></div></section><section class="cg-info" aria-live="polite"></section></div>'
+    + '<p class="cg-key"><span><i></i>주황색 칸: U사장님에 새로 필요한 것이 있는 단계</span><span><i class="is-spot"></i>보라색 테두리: 화면에서 부가상품이 들어가는 자리</span></p><div class="cg-body"><section class="cg-stage"><div class="cg-bar"></div><div class="cg-frame"><iframe title="사장님이 보는 화면"></iframe></div><div class="cg-ops"></div></section><section class="cg-info" aria-live="polite"></section></div>'
     + '<section class="cg-need"></section>';
   const $ = (s) => root.querySelector(s);
   const frame = $('iframe');
@@ -25,7 +27,7 @@
 
   function flow() {
     const ss = steps();
-    const has = (x) => x.sys.some((y) => y.k === 'must');
+    const has = (x) => sysOf(x, st.p).some((y) => y.k === 'must');
     const head = ss.map((x, i) => `<th scope="col"${i === st.i ? ' class="is-on"' : ''}><button type="button" data-act="step" data-i="${i}"${i === st.i ? ' aria-current="step"' : ''}>${i + 1}. ${x.name}</button></th>`).join('');
     const rows = LANES.map(([k, t]) => `<tr><th scope="row">${t}</th>${ss.map((x, i) => `<td${i === st.i ? ' class="is-on"' : ''}>${x.lane[k] ? `<span class="cg-cell is-${k}${k === 'sys' && has(x) ? ' is-must' : ''}">${x.lane[k]}</span>` : ''}</td>`).join('')}</tr>`).join('');
     $('.cg-flow').innerHTML = `<table><thead><tr><td></td>${head}</tr></thead><tbody>${rows}</tbody></table>`;
@@ -42,6 +44,7 @@
 
   function draw() {
     const x = step();
+    $('.cg-routes').innerHTML = Object.entries(C.routes).map(([id, [t, d]]) => `<button type="button" data-act="route" data-id="${id}" aria-pressed="${id === st.r}"><b>${t}</b><span>${d}</span></button>`).join('');
     const ops = x.screen === 'ops';
     $('.cg-tabs').innerHTML = C.order.map((id) => `<button type="button" data-act="item" data-id="${id}" aria-pressed="${id === st.p}">${C.items[id].name}</button>`).join('');
     flow();
@@ -52,7 +55,7 @@
     box.hidden = ops;
     $('.cg-ops').innerHTML = ops ? `<ol>${x.ops.map((o) => `<li><span class="cg-who">${o.who}</span><b>${o.t}</b>${o.hand ? '<em>손으로 하는 일</em>' : ''}${o.d ? `<p>${o.d}</p>` : ''}</li>`).join('')}</ol>` : '';
     if (!ops) {
-      const url = `checkout-screen.html#p=${st.p}&s=${st.s}`;
+      const url = `checkout-screen.html#p=${st.p}&s=${st.s}&r=${st.r}`;
       if (!frame.src) frame.src = url;
       else if (!frame.src.endsWith(url)) frame.contentWindow.location.replace(url);
       frame.dataset.url = url;
@@ -63,14 +66,14 @@
       + part('U사장님(개발)', sysOf(x, st.p).length ? sysList(sysOf(x, st.p)) : '<p class="cg-none">할 일 없음</p>')
       + part('고방 마케팅팀', x.team.length ? list(x.team) : '<p class="cg-none">할 일 없음</p>')
       + `<div class="cg-move"><button type="button" data-act="step" data-i="${st.i - 1}"${st.i ? '' : ' disabled'}>이전</button><button type="button" class="is-main" data-act="step" data-i="${st.i + 1}"${st.i < steps().length - 1 ? '' : ' disabled'}>다음 단계</button></div>`;
-    const u = new URLSearchParams({ p: st.p, s: ops ? x.id : st.s });
+    const u = new URLSearchParams({ r: st.r, p: st.p, s: ops ? x.id : st.s });
     history.replaceState(null, '', `?${u}`);
   }
 
   // 새로 필요한 것: 네 상품에서 겹치는 항목은 한 줄로 모은다
   function need() {
     const map = new Map();
-    C.order.forEach((id) => C.steps[id].forEach((x) => sysOf(x, id).forEach((y) => {
+    C.order.forEach((id) => C.steps[st.r][id].forEach((x) => sysOf(x, id).forEach((y) => {
       if (y.k === 'now') return;
       const m = map.get(y.t) || { ...y, at: x.name, ids: [] };
       if (!m.ids.includes(id)) m.ids.push(id);
@@ -78,7 +81,7 @@
     })));
     const tbl = (k) => [...map.values()].filter((m) => m.k === k).map((m) => `<tr><td>${m.at}</td><td><b>${m.t}</b>${m.d ? `<p>${m.d}</p>` : ''}</td><td>${m.ids.length === 4 ? '전체' : m.ids.map((id) => C.items[id].name).join(', ')}</td></tr>`).join('');
     const one = (k, t) => `<h3>${t}</h3><div class="cg-scroll" tabindex="0" role="region" aria-label="${t}"><table><thead><tr><th>단계</th><th>내용</th><th>상품</th></tr></thead><tbody>${tbl(k)}</tbody></table></div>`;
-    $('.cg-need').innerHTML = `<h2>U사장님 개발에서 필요한 것</h2>${one('must', '단독구매에 새로 필요')}${one('nice', '있으면 손일이 줄어듦')}`;
+    $('.cg-need').innerHTML = `<h2>U사장님 개발에서 필요한 것</h2>${one('must', st.r === 'ads' ? '지금 흐름에 새로 필요' : '부가상품만 팔려면 새로 필요')}${one('nice', '있으면 손일이 줄어듦')}`;
   }
 
   function goStep(i, s) {
@@ -97,12 +100,14 @@
     if (act === 'step') goStep(Number(b.dataset.i));
     else if (act === 'view') { st.s = b.dataset.s; draw(); }
     else if (act === 'pc') { st.pc = !!b.dataset.v; draw(); }
+    else if (act === 'route') { st.r = b.dataset.id; need(); goStep(0); }
     else if (act === 'item') { st.p = b.dataset.id; goStep(0); }
   });
 
   // 안쪽 창에서 누른 결과를 단계에 맞춘다
   addEventListener('message', (e) => {
     if (e.source !== frame.contentWindow || !e.data || e.data.from !== 'checkout-screen') return;
+    if (C.routes[e.data.r] && e.data.r !== st.r) { st.r = e.data.r; need(); }
     if (e.data.p !== st.p) st.p = e.data.p; // 안쪽에서 일반형·고급형을 바꿨을 때
     if (e.data.next) { goStep(st.i + 1); return; }
     const i = steps().findIndex((x) => views(x).includes(e.data.s));
