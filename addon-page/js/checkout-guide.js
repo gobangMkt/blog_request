@@ -103,6 +103,7 @@
   // 안쪽 창에서 누른 결과를 단계에 맞춘다
   addEventListener('message', (e) => {
     if (e.source !== frame.contentWindow || !e.data || e.data.from !== 'checkout-screen') return;
+    if (e.data.p !== st.p) st.p = e.data.p; // 안쪽에서 일반형·고급형을 바꿨을 때
     if (e.data.next) { goStep(st.i + 1); return; }
     const i = steps().findIndex((x) => views(x).includes(e.data.s));
     if (i >= 0) goStep(i, e.data.s);

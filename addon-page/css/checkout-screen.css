@@ -39,14 +39,29 @@ button:focus-visible, a:focus-visible { outline: 2px solid #25b9b9; outline-offs
 .cs-chat header { padding: 16px 20px; background: #fff; border-bottom: 1px solid #e5e8eb; font-size: 16px; font-weight: 700; }
 .cs-msg { max-width: 300px; margin: 20px; padding: 16px; border-radius: 12px; background: #fff; font-size: 14px; line-height: 1.55; }
 .cs-msg button { width: 100%; min-height: 44px; margin-top: 14px; border: 1px solid #d9d9d9; border-radius: 6px; font-weight: 500; }
-.cs-form { min-height: 100vh; padding: 24px 20px 32px; background: #fff; }
+.cs-form { max-width: 600px; min-height: 100vh; margin: 0 auto; padding: 28px 24px 32px; background: #fff; }
 .cs-form h1, .cs-live h1 { margin-bottom: 20px; font-size: 20px; font-weight: 700; }
-.cs-f { margin-bottom: 16px; }
+.cs-form section { margin-bottom: 28px; }
+.cs-form h2 { margin-bottom: 12px; font-size: 16px; font-weight: 700; }
+.cs-sub { margin: -4px 0 12px; color: rgba(0, 0, 0, .65); line-height: 1.5; }
+.cs-house { margin-bottom: 12px; padding: 12px; border-radius: 2px; background: #f5f6f8; font-weight: 500; }
+.cs-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; }
+.cs-f { display: block; margin-bottom: 14px; }
 .cs-f b { display: block; margin-bottom: 6px; font-weight: 500; }
-.cs-f span { display: block; padding: 11px 12px; border: 1px solid #d9d9d9; border-radius: 2px; }
-.cs-f .is-big { min-height: 62px; line-height: 1.45; }
-.cs-ok { margin-bottom: 20px; color: rgba(0, 0, 0, .65); }
-.cs-form .ant-btn { width: 100%; height: 44px; }
+.cs-f input, .cs-f textarea { display: block; width: 100%; min-width: 0; height: 44px; padding: 0 12px; border: 1px solid #d9d9d9; border-radius: 2px; background: #fff; color: inherit; font: inherit; font-size: 16px; }
+.cs-f textarea { height: 88px; padding: 11px 12px; line-height: 1.45; resize: vertical; }
+.cs-f ::placeholder { color: rgba(0, 0, 0, .45); }
+.cs-f input:focus, .cs-f textarea:focus { border-color: #25b9b9; outline: 1px solid #25b9b9; }
+.cs-style { display: flex; gap: 8px; margin-bottom: 14px; padding: 14px 12px; border: 1px solid #d9d9d9; border-radius: 4px; line-height: 1.45; cursor: pointer; }
+.cs-style:has(:checked) { border-color: #25b9b9; background: #f4fbfb; }
+.cs-style input, .cs-ok input { flex: none; width: 16px; height: 16px; margin: 2px 0 0; accent-color: #25b9b9; }
+.cs-style b { display: block; margin-bottom: 2px; font-weight: 700; }
+.cs-ok { display: flex; gap: 8px; margin-bottom: 20px; color: rgba(0, 0, 0, .65); line-height: 1.5; cursor: pointer; }
+.cs-form .ant-btn { width: 100%; height: 48px; }
+.cs-later { display: block; min-height: 44px; margin: 8px auto 0; }
+.cs-two { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.cs-gap { margin-top: 12px; }
+.uc-product-option-item.uc-on .uc-payment-radio { border: 5px solid #25b9b9; }
 .cs-form.is-done { padding-top: 120px; text-align: center; }
 .cs-form.is-done p { margin-bottom: 28px; color: rgba(0, 0, 0, .65); line-height: 1.55; }
 .cs-live { min-height: 100vh; padding: 24px 20px; background: #fff; }
