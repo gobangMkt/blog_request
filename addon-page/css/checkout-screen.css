@@ -1,0 +1,53 @@
+/* 안쪽 창에서 U사장님 원본 CSS(uceo.css)에 없는 것만. 기본값 초기화는 U사장님 전역 CSS와 같은 값 */
+*, ::before, ::after { box-sizing: border-box; overflow-wrap: anywhere; }
+html { background: #f3f5f7; }
+body { margin: 0; color: rgba(0, 0, 0, .85); font: 14px/1.2 "Spoqa Han Sans Neo", "Noto Sans KR", sans-serif; font-variant: tabular-nums; -webkit-font-smoothing: antialiased; }
+body.is-over { overflow: hidden; }
+h1, h2, h3, p, dl, dt, dd, ul { margin: 0; padding: 0; }
+ul { list-style: none; }
+img { vertical-align: middle; border: 0; }
+button { margin: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
+a { color: inherit; text-decoration: none; }
+button:focus-visible, a:focus-visible { outline: 2px solid #25b9b9; outline-offset: 2px; }
+.ant-btn[disabled] { opacity: .4; cursor: not-allowed; }
+.ant-modal.wrap-alert.type02 .ant-modal-body > .header > i.warning { background: url(../assets/uceo/warning.svg) no-repeat; }
+
+/* 지점 고르기(원본은 antd Select) */
+.cs-sel { position: relative; }
+.cs-select { display: flex; align-items: center; justify-content: space-between; width: 100%; height: 34px; padding: 0 11px 0 12px; border: 1px solid #d9d9d9; border-radius: 2px; background: #fff; text-align: left; }
+.cs-select .is-empty { color: rgba(0, 0, 0, .25); }
+.cs-drop { position: absolute; z-index: 5; top: 38px; left: 0; right: 0; padding: 4px 0; border-radius: 2px; background: #fff; box-shadow: 0 3px 6px -4px rgba(0, 0, 0, .12), 0 6px 16px rgba(0, 0, 0, .08); }
+.cs-drop button { display: block; width: 100%; min-height: 36px; padding: 0 12px; text-align: left; }
+.cs-drop button:hover, .cs-drop .is-on { background: #f0fbfb; }
+
+/* 토스 결제창 자리 */
+.cs-toss { position: fixed; z-index: 1001; top: 50%; left: 50%; width: min(420px, calc(100vw - 32px)); max-height: calc(100vh - 32px); overflow: auto; transform: translate(-50%, -50%); border-radius: 12px; background: #fff; }
+.cs-toss header { display: flex; align-items: center; justify-content: space-between; padding: 16px 20px; border-bottom: 1px solid #f0f0f0; font-size: 14px; }
+.cs-toss header button { min-height: 32px; padding: 0 8px; color: rgba(0, 0, 0, .65); }
+.cs-toss-in { padding: 20px; }
+.cs-toss h2 { font-size: 18px; font-weight: 700; }
+.cs-toss h3 { margin: 20px 0 8px; font-size: 14px; font-weight: 500; }
+.cs-toss dl { display: flex; justify-content: space-between; gap: 12px; margin-top: 14px; padding: 14px; border-radius: 8px; background: #f5f6f8; }
+.cs-toss dd { flex: none; font-weight: 700; }
+.cs-ways { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.cs-ways.is-3 { grid-template-columns: repeat(3, 1fr); }
+.cs-ways button { min-height: 44px; border: 1px solid #e5e8eb; border-radius: 8px; }
+.cs-ways button:hover { border-color: #25b9b9; }
+
+/* 결제 뒤 휴대폰 화면 */
+.cs-chat { min-height: 100vh; background: #eef1f4; }
+.cs-chat header { padding: 16px 20px; background: #fff; border-bottom: 1px solid #e5e8eb; font-size: 16px; font-weight: 700; }
+.cs-msg { max-width: 300px; margin: 20px; padding: 16px; border-radius: 12px; background: #fff; font-size: 14px; line-height: 1.55; }
+.cs-msg button { width: 100%; min-height: 44px; margin-top: 14px; border: 1px solid #d9d9d9; border-radius: 6px; font-weight: 500; }
+.cs-form { min-height: 100vh; padding: 24px 20px 32px; background: #fff; }
+.cs-form h1, .cs-live h1 { margin-bottom: 20px; font-size: 20px; font-weight: 700; }
+.cs-f { margin-bottom: 16px; }
+.cs-f b { display: block; margin-bottom: 6px; font-weight: 500; }
+.cs-f span { display: block; padding: 11px 12px; border: 1px solid #d9d9d9; border-radius: 2px; }
+.cs-f .is-big { min-height: 62px; line-height: 1.45; }
+.cs-ok { margin-bottom: 20px; color: rgba(0, 0, 0, .65); }
+.cs-form .ant-btn { width: 100%; height: 44px; }
+.cs-form.is-done { padding-top: 120px; text-align: center; }
+.cs-form.is-done p { margin-bottom: 28px; color: rgba(0, 0, 0, .65); line-height: 1.55; }
+.cs-live { min-height: 100vh; padding: 24px 20px; background: #fff; }
+.cs-live img { width: 100%; border: 1px solid #e5e8eb; }

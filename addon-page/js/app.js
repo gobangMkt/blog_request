@@ -3,7 +3,6 @@
   const data = window.ADDON_DATA;
   const R = window.AddonRender;
   const api = window.AddonApi;
-  const flow = window.AddonFlow;
   const root = document.getElementById('ap-root');
   const wrap = document.getElementById('ap-sheet');
   const body = wrap.querySelector('.ap-sheet-body');
@@ -12,7 +11,7 @@
   const params = new URLSearchParams(location.search);
   const state = {
     tab: [params.get('tab'), location.hash.slice(1)].find((t) => tabIds.includes(t)) || tabIds[0],
-    sheet: null, // { kind, productId, product, branches, branchId, loading, paying, method, pgAgree, form }
+    sheet: null, // { kind: 'zoom', shot }
     opener: null,
   };
 
@@ -40,7 +39,7 @@
   function openZoom(btn) {
     const tab = data.tabs.find((t) => t.id === btn.dataset.tab);
     state.opener = btn;
-    state.sheet = { kind: 'zoom', shot: tab.proof.items[Number(btn.dataset.i)], paying: false };
+    state.sheet = { kind: 'zoom', shot: tab.proof.items[Number(btn.dataset.i)] };
     showSheet();
   }
 
@@ -107,46 +106,11 @@
     if (t) t.focus({ preventScroll: true });
   }
 
-  const newOrder = (productId) => ({
-    kind: 'order', productId, product: data.products[productId], branches: [], branchId: '', loading: true, paying: false,
-    method: 'card', pgAgree: false,
-    form: { name: '', phone: '', kw1: '', kw2: '', kw3: '', style: 'A', memo: '', rank: false, privacy: false },
-  });
-
-  // 화면 하나를 바로 여는 주소: ?flow=blog_premium:form (상품 ID:화면). 기획·디자인 검토용
-  async function openFlowLink() {
-    const [productId, kind] = (params.get('flow') || '').split(':');
-    if (!data || !data.products[productId] || !flow.screens[kind]) return;
-    if (['alim', 'form', 'formdone', 'alim2'].includes(kind) && productId !== 'blog_premium') return;
-    selectTab(data.products[productId].tab, false);
-    const branches = await api.getMyBranches();
-    if (!branches.length) return;
-    state.sheet = Object.assign(newOrder(productId), { kind, branches, branchId: branches[0].id, loading: false });
-    showSheet();
-  }
-
-  function goTo(kind) {
-    state.sheet.kind = kind;
-    drawSheet();
-    if (kind === 'form') api.track('addon_keyword_form_view', { product_id: state.sheet.productId });
-  }
-
-  async function openSheet(productId, opener) {
+  // 구매하기 = U사장님 구매 화면을 그 상품이 선택된 채로 연다. 지금은 결제 흐름 예시(checkout.html)로 간다
+  function buy(productId) {
     const product = data.products[productId];
-    state.opener = opener || null;
-    state.sheet = newOrder(productId);
     api.track('addon_buy_click', { product_id: productId, tier: product.tier, tab: product.tab });
-    showSheet();
-
-    const branches = await api.getMyBranches();
-    if (!state.sheet || state.sheet.productId !== productId) return;
-    Object.assign(state.sheet, {
-      branches,
-      loading: false,
-      kind: branches.length ? 'order' : 'empty',
-      branchId: branches.length === 1 ? branches[0].id : '',
-    });
-    drawSheet();
+    location.href = 'checkout.html?p=' + productId;
   }
 
   function showSheet() {
@@ -158,7 +122,7 @@
   }
 
   function closeSheet() {
-    if (!state.sheet || state.sheet.paying) return;
+    if (!state.sheet) return;
     wrap.classList.remove('is-open');
     wrap.classList.add('is-closing');
     setTimeout(() => {
@@ -171,45 +135,6 @@
     }, 180);
   }
 
-  // 신청서를 적는 중이거나 처리 중이면 바깥 클릭·Esc로 닫지 않는다
-  function dismiss() {
-    if (state.sheet && state.sheet.kind !== 'form') closeSheet();
-  }
-
-  async function submitForm() {
-    const s = state.sheet;
-    if (!s || s.paying || flow.formNeed(s.form)) return;
-    s.paying = true;
-    drawSheet();
-    await api.submitKeywordForm(s.form);
-    s.paying = false;
-    s.kind = 'formdone';
-    api.track('addon_keyword_form_done', { product_id: s.productId });
-    drawSheet();
-  }
-
-  // 결제창에서 결제하기. 실제 연동 때는 주문 확인의 결제하기가 U사장님 결제창을 열고 결과만 받는다
-  async function pay() {
-    const s = state.sheet;
-    if (!s || s.paying || !s.branchId || !s.pgAgree) return;
-    s.paying = true;
-    drawSheet();
-    const payload = { productId: s.productId, branchId: s.branchId, qty: 1 };
-    api.track('addon_checkout_start', { product_id: s.productId, branch_id: s.branchId, qty: 1 });
-    let res;
-    try { res = await api.createAddonOrder(payload); } catch (e) { res = { ok: false, reason: 'network' }; }
-    s.paying = false;
-    if (res.ok) {
-      s.kind = 'done';
-      api.track('addon_purchase_done', { order_id: res.orderId, product_id: s.productId, branch_id: s.branchId });
-      if (s.productId === 'blog_premium') api.track('addon_keyword_guide_view', { order_id: res.orderId });
-    } else {
-      s.kind = 'fail';
-      api.track('addon_purchase_fail', { product_id: s.productId, branch_id: s.branchId, reason: res.reason });
-    }
-    drawSheet();
-  }
-
   // ---------- 이벤트 ----------
   root.addEventListener('click', (e) => {
     const el = e.target.closest('[data-act]');
@@ -217,7 +142,7 @@
     const act = el.dataset.act;
     if (act === 'tab') selectTab(el.dataset.tab, false);
     else if (act === 'way-tab') selectWay(el, false);
-    else if (act === 'buy') openSheet(el.dataset.product, el);
+    else if (act === 'buy') buy(el.dataset.product);
     else if (act === 'loop-toggle') window.AddonMedia.toggle(root, el.dataset.loop);
     else if (act === 'shot-zoom') openZoom(el);
     else if (act === 'to-price') toPrice(el.dataset.tab, el.dataset.where);
@@ -260,61 +185,13 @@
   });
 
   wrap.addEventListener('click', (e) => {
-    if (e.target.classList.contains('ap-dim')) { dismiss(); return; }
-    const el = e.target.closest('[data-act]');
-    if (!el) return;
-    const act = el.dataset.act;
-    if (act === 'sheet-close') closeSheet();
-    else if (act === 'pay') { if (state.sheet.branchId) goTo('pg'); }
-    else if (act === 'pg-back') goTo('order');
-    else if (act === 'pg-pay') pay();
-    else if (act === 'flow-next') goTo(el.dataset.kind);
-    else if (act === 'form-submit') submitForm();
-    else if (act === 'retry') { state.sheet.kind = 'order'; drawSheet(); }
-    else if (act === 'branch-register') {
-      e.preventDefault(); // 실제: U사장님 지점 등록 화면 주소
-      api.track('addon_branch_register_click', {});
-    }
-  });
-
-  // 입력값은 상태에만 쓰고 버튼 글자만 바꾼다(다시 그리면 커서가 날아간다)
-  wrap.addEventListener('input', (e) => {
-    const s = state.sheet;
-    const key = e.target.dataset.f;
-    if (!s || !key) return;
-    const btn = body.querySelector('.ap-pay');
-    if (key === 'pgAgree') {
-      s.pgAgree = e.target.checked;
-      btn.disabled = !s.pgAgree;
-      btn.textContent = flow.payLabel(s, data);
-      return;
-    }
-    if (key === 'phone') {
-      const d = e.target.value.replace(/\D/g, '').slice(0, 11);
-      e.target.value = d.replace(/^(\d{3})(\d{1,4})?(\d{1,4})?$/, (_, a, b, c) => [a, b, c].filter(Boolean).join('-'));
-    }
-    s.form[key] = e.target.type === 'checkbox' ? e.target.checked : e.target.value;
-    const need = flow.formNeed(s.form);
-    btn.disabled = !!need;
-    btn.textContent = need || window.ADDON_FLOW.form.submit;
-  });
-
-  wrap.addEventListener('change', (e) => {
-    if (state.sheet && e.target.dataset.act === 'method') { state.sheet.method = e.target.value; return; }
-    if (state.sheet && e.target.dataset.act === 'style') { state.sheet.form.style = e.target.value; return; }
-    if (e.target.dataset.act !== 'branch' || !state.sheet) return;
-    state.sheet.branchId = e.target.value;
-    api.track('addon_branch_select', { product_id: state.sheet.productId, branch_id: e.target.value });
-    drawSheet();
-    const sel = body.querySelector('#ap-branch');
-    if (sel) sel.focus();
+    if (e.target.classList.contains('ap-dim') || e.target.closest('[data-act="sheet-close"]')) closeSheet();
   });
 
   document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && state.sheet) dismiss();
+    if (e.key === 'Escape') closeSheet();
   });
 
   document.documentElement.classList.remove('no-js');
   renderPage();
-  openFlowLink();
 })();

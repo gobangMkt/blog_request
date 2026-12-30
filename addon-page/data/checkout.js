@@ -1,0 +1,214 @@
+// 결제 흐름 예시(checkout.html)의 상품·단계·문구. 화면은 js/checkout-screen.js, 설명 틀은 js/checkout-guide.js가 그린다.
+// sys의 k: now = 지금 U사장님에 있음, must = 단독구매에 새로 필요, nice = 있으면 손일이 줄어듦. only = 그 상품에서만 보임
+(function () {
+  const items = {
+    blog_basic: { name: '블로그 일반형', desc: '일반 포스팅 1건', price: 70000 },
+    blog_premium: { name: '블로그 고급형', desc: '검색 키워드 지정 가능한 스페셜 포스팅 1건', price: 150000, origin: 200000, rate: 25 },
+    billy_basic: { name: '투어 영상 일반형', desc: '등록된 사진으로 만드는 투어 영상', price: 200000 },
+    billy_premium: { name: '투어 영상 고급형', desc: '전문팀이 방문 촬영하는 투어 영상', price: 400000, origin: 450000, rate: 11 },
+  };
+
+  const buy = {
+    id: 'pay', name: '구매 화면', screen: 'pay',
+    lane: { owner: '지점·결제수단 고르고 결제하기', sys: '구매 화면 열기', team: '' },
+    owner: ['상품 페이지에서 구매하기를 누름', '지점과 결제수단을 고르고 결제하기를 누름'],
+    sys: [
+      { k: 'now', t: '지점 선택, 부가상품 선택, 결제수단, 주문내용, 최종 결제금액' },
+      { k: 'must', t: '광고상품 없이 부가상품만 사는 구매 화면', d: '지금은 광고상품과 이용기간을 골라야만 결제할 수 있음' },
+      { k: 'must', t: '상품 페이지에서 누른 상품이 선택된 채로 열기' },
+      { k: 'must', t: '광고 이용 중인 지점도 고를 수 있게', d: '지금은 구독제 광고를 쓰는 지점과 시작을 기다리는 광고가 있는 지점은 막혀 있음' },
+      { k: 'must', only: ['billy_basic', 'billy_premium'], t: '투어 영상을 일반형·고급형 2개로 등록', d: '지금은 빌리투어 40만원 1개만 있음' },
+    ],
+    team: [],
+  };
+  const pay = {
+    id: 'pg', name: '결제', screen: 'toss',
+    lane: { owner: '카드 결제 또는 입금', sys: '토스 결제창 → 결과 받기', team: '' },
+    views: [{ s: 'toss', t: '카드결제' }, { s: 'deposit', t: '통장입금' }, { s: 'fail', t: '결제 실패' }],
+    owner: ['카드결제: 토스 결제창에서 결제', '통장입금: 안내 창의 계좌로 이틀 뒤 23:59까지 입금', '결제 실패: 사유를 보고 구매 화면에서 다시 결제'],
+    sys: [
+      { k: 'now', t: '토스페이먼츠 결제창, 입금 안내 창, 결제 오류 창' },
+      { k: 'must', t: '부가상품만 담긴 주문 만들기', d: '지금 결제 요청은 광고상품 코드를 같이 보내야 함' },
+      { k: 'must', t: '입금 안내 창에서 광고상품 줄과 "캠페인이 진행됩니다" 문구 빼기' },
+    ],
+    team: [],
+  };
+  const done = (next) => ({
+    id: 'done', name: '구매 완료', screen: 'done',
+    lane: { owner: '완료 창 확인', sys: '완료 창 + 결제 알림', team: '' },
+    owner: ['구매 완료 창에서 다음에 할 일을 확인', next],
+    sys: [
+      { k: 'now', t: '구매 완료 창, [상품 결제완료] 알림' },
+      { k: 'must', t: '완료 창에서 캠페인상태·캠페인번호·이용기간 빼고, 상품별 다음 할 일 넣기' },
+      { k: 'must', t: '산 부가상품을 다시 볼 수 있는 곳', d: '지금 상품관리에는 광고상품과 임대관리상품 탭만 있음' },
+    ],
+    team: [],
+  });
+
+  const alertOps = { who: '운영팀', t: '[상품 결제완료] 알림을 잔디 방에 올림', d: '지점 이름·지점 번호·결제일시가 들어 있음' };
+  const sheetOps = (d) => ({ who: '담당자', t: 'CS허브에서 [잔디 받기]를 누름', d });
+  const autoAlert = { k: 'nice', t: '결제 알림이 담당 채널로 바로 오기', d: '지금은 사람이 잔디 방에 옮김' };
+  const contact = (why) => ({ k: 'nice', t: '결제 알림에 사장님 휴대폰 번호와 지점 링크 넣기', d: why });
+
+  const steps = {
+    blog_basic: [
+      buy, pay, done('더 할 일은 없음'),
+      {
+        id: 'reg', name: '주문 접수', screen: 'ops',
+        lane: { owner: '', sys: '결제 알림', team: '신청 시트에 등록' },
+        ops: [alertOps, sheetOps('신청 시트에 한 줄이 생김')],
+        owner: [], sys: [autoAlert], team: ['결제 알림을 보고 신청 시트에 등록'],
+      },
+      {
+        id: 'make', name: '글 작성', screen: 'ops',
+        lane: { owner: '', sys: '', team: '글 쓰고 발행' },
+        ops: [
+          { who: 'CS허브', t: 'U사장님에 등록된 사진과 지점 정보를 가져옴' },
+          { who: 'CS허브', t: '글을 써서 네이버에 임시저장', d: 'AI가 초안을 쓰고 정해 둔 글 틀에 맞춤' },
+          { who: '담당자', t: '글을 확인하고 네이버에서 발행' },
+          { who: '담당자', t: '작성완료를 누르고 글 주소를 기록' },
+        ],
+        owner: [], sys: [], team: ['등록된 사진·정보로 글을 쓰고 발행', '구매 후 약 1~2달 안에 발행'],
+      },
+      {
+        id: 'live', name: '발행', screen: 'live',
+        lane: { owner: '블로그에서 글 확인', sys: '', team: '' },
+        owner: ['고방 공식 블로그에서 글을 봄', '따로 가는 알림톡은 없음'],
+        sys: [{ k: 'nice', t: '구매 내역에 진행 상태와 결과물 주소 보여 주기', d: '지금은 사장님이 언제 올라갔는지 알 방법이 없음' }],
+        team: [],
+      },
+    ],
+    blog_premium: [
+      buy, pay, done('알림톡으로 온 신청서를 5일 안에 작성'),
+      {
+        id: 'reg', name: '신청서 발송', screen: 'ops',
+        lane: { owner: '', sys: '결제 알림', team: '번호 찾아 알림톡 발송' },
+        ops: [
+          alertOps, sheetOps('신청 시트에 "번호 필요" 상태로 한 줄이 생김'),
+          { who: '담당자', t: 'U사장님 관리 화면에서 사장님 휴대폰 번호와 지점 링크를 찾아 넣음', d: '결제 알림에 번호가 없어서 매번 손으로 찾음', hand: true },
+          { who: '담당자', t: '신청서 알림톡을 보냄' },
+        ],
+        owner: [],
+        sys: [contact('담당자가 번호를 찾는 일이 없어지고 신청서를 결제 직후 자동으로 보낼 수 있음'), autoAlert],
+        team: ['사장님 번호와 지점 링크를 찾아 신청서 알림톡 발송'],
+      },
+      {
+        id: 'form', name: '신청서 작성', screen: 'alim',
+        lane: { owner: '키워드·내용 적어 제출', sys: '', team: '5일 지나면 대신 작성' },
+        views: [{ s: 'alim', t: '알림톡' }, { s: 'form', t: '신청서' }, { s: 'formdone', t: '접수 완료' }],
+        owner: ['알림톡의 신청서를 열어 키워드 1~3개, 글 스타일, 넣을 내용을 적음', '한 번 내면 수정은 문의로'],
+        sys: [{ k: 'nice', t: '구매 완료 창에서 신청서 바로 열기', d: '알림톡을 기다리지 않고 결제한 자리에서 적을 수 있음' }],
+        team: ['제출되면 신청 시트에 자동으로 채워짐', '5일 안에 안 내면 담당자가 키워드를 정해 대신 작성'],
+      },
+      {
+        id: 'make', name: '글 작성', screen: 'ops',
+        lane: { owner: '', sys: '', team: '글 쓰고 발행' },
+        ops: [
+          { who: 'CS허브', t: '신청서와 U사장님에 등록된 사진·지점 정보를 가져옴' },
+          { who: 'CS허브', t: '글을 써서 검수하고 네이버에 임시저장', d: 'AI가 신청서의 키워드와 스타일에 맞춰 씀' },
+          { who: '담당자', t: '글을 확인하고 네이버에서 발행', d: '신청서를 받은 뒤 영업일 7일 안' },
+          { who: '담당자', t: '글 주소와 키워드를 넣고 완료 알림톡을 보냄' },
+        ],
+        owner: [], sys: [], team: ['신청서 내용으로 글을 쓰고 발행', '완료 알림톡 발송'],
+      },
+      {
+        id: 'live', name: '발행', screen: 'alim2',
+        lane: { owner: '알림톡으로 글 주소 받음', sys: '', team: '' },
+        views: [{ s: 'alim2', t: '완료 알림톡' }, { s: 'live', t: '올라간 글' }],
+        owner: ['완료 알림톡의 버튼으로 글을 봄'],
+        sys: [{ k: 'nice', t: '구매 내역에 진행 상태와 결과물 주소 보여 주기' }],
+        team: [],
+      },
+    ],
+    billy_basic: [
+      buy, pay, done('더 할 일은 없음'),
+      {
+        id: 'reg', name: '주문 접수', screen: 'ops',
+        lane: { owner: '', sys: '결제 알림', team: '주문 시트에 등록' },
+        ops: [alertOps, sheetOps('부가상품 주문 시트의 빌리투어 칸에 한 줄이 생김')],
+        owner: [], sys: [{ k: 'must', t: '결제 알림에 일반형·고급형 구분 넣기', d: '두 상품은 만드는 방법이 다름' }, autoAlert],
+        team: ['결제 알림을 보고 주문 시트에 등록'],
+      },
+      {
+        id: 'make', name: '영상 제작', screen: 'ops',
+        lane: { owner: '', sys: '', team: '사진으로 영상 제작' },
+        ops: [
+          { who: '영상 담당', t: 'U사장님에 등록된 지점 사진을 가져옴' },
+          { who: '영상 담당', t: '사진으로 영상을 만듦', d: '자막과 배경음악이 들어가고 음성은 없음' },
+          { who: '담당자', t: '빌리투어 유튜브에 올림' },
+          { who: '담당자', t: 'U사장님의 빌리투어 칸에 영상 주소를 넣음', d: '고방 지점 페이지에 영상이 붙음' },
+        ],
+        owner: [], sys: [], team: ['등록된 사진으로 영상 제작', '유튜브와 고방 지점에 게시'],
+      },
+      {
+        id: 'live', name: '게시', screen: 'live',
+        lane: { owner: '유튜브·고방에서 확인', sys: '지점에 영상 표시', team: '' },
+        owner: ['빌리투어 유튜브와 고방 지점 페이지에서 영상을 봄'],
+        sys: [{ k: 'now', t: '지점의 빌리투어 칸에 주소를 넣으면 고방에 영상 표시' }, { k: 'nice', t: '구매 내역에 진행 상태와 결과물 주소 보여 주기' }],
+        team: [],
+      },
+    ],
+    billy_premium: [
+      buy, pay, done('촬영 날짜를 잡는 연락을 기다림'),
+      {
+        id: 'reg', name: '감독 배정', screen: 'ops',
+        lane: { owner: '촬영 날짜 정하기', sys: '결제 알림', team: '촬영 감독 배정' },
+        ops: [
+          alertOps, sheetOps('부가상품 주문 시트의 빌리투어 칸에 한 줄이 생김'),
+          { who: '담당자', t: '[담당 배정]에서 촬영 감독을 정하고 지점 링크를 넣음', d: '촬영본을 올릴 폴더와 제출 링크가 만들어짐' },
+          { who: '담당자', t: '감독에게 지점 정보와 제출 링크를 카톡으로 보냄', hand: true },
+        ],
+        owner: ['연락을 받아 촬영 날짜를 정함', '촬영 전이면 전액 환불'],
+        sys: [{ k: 'must', t: '결제 알림에 일반형·고급형 구분 넣기', d: '두 상품은 만드는 방법이 다름' }, contact('촬영 날짜를 잡을 연락처를 바로 알 수 있음'), autoAlert],
+        team: ['촬영 감독 배정과 지점 정보 전달'],
+      },
+      {
+        id: 'shoot', name: '촬영·편집', screen: 'ops',
+        lane: { owner: '촬영 협조, 편집본 확인', sys: '', team: '감독이 촬영·편집' },
+        ops: [
+          { who: '촬영 감독', t: '지점을 방문해 촬영' },
+          { who: '촬영 감독', t: '편집본을 사장님께 보여 드리고 고칠 곳을 반영' },
+          { who: '촬영 감독', t: '제출 페이지에 편집본과 촬영 원본을 올림', d: 'CS허브 상태가 촬영 완료로 바뀜' },
+        ],
+        owner: ['촬영 날 지점을 열어 줌', '편집본을 보고 고칠 곳을 말함', '촬영 뒤에는 환불 안 됨'], sys: [], team: ['촬영 감독이 촬영·편집하고 사장님 확인까지 받음'],
+      },
+      {
+        id: 'make', name: '마무리', screen: 'ops',
+        lane: { owner: '', sys: '', team: '나레이션 넣고 게시' },
+        ops: [
+          { who: '영상 담당', t: '확인이 끝난 편집본에 성우 나레이션을 넣음', d: '화면은 바꾸지 않음' },
+          { who: '담당자', t: '빌리투어 유튜브에 올림' },
+          { who: '담당자', t: 'U사장님의 빌리투어 칸에 영상 주소를 넣음', d: '고방 지점 페이지에 영상이 붙음' },
+        ],
+        owner: [], sys: [], team: ['나레이션을 넣어 유튜브와 고방 지점에 게시'],
+      },
+      {
+        id: 'live', name: '게시', screen: 'live',
+        lane: { owner: '유튜브·고방에서 확인', sys: '지점에 영상 표시', team: '' },
+        owner: ['빌리투어 유튜브와 고방 지점 페이지에서 영상을 봄'],
+        sys: [{ k: 'now', t: '지점의 빌리투어 칸에 주소를 넣으면 고방에 영상 표시' }, { k: 'nice', t: '구매 내역에 진행 상태와 결과물 주소 보여 주기' }],
+        team: [],
+      },
+    ],
+  };
+
+  window.CHECKOUT = {
+    items, steps,
+    order: ['blog_basic', 'blog_premium', 'billy_basic', 'billy_premium'],
+    houses: ['샘플하우스 신촌점', '샘플리빙 강남역점', '샘플스테이 노량진점'],
+    kinds: { now: '지금 있음', must: '새로 필요', nice: '있으면 좋음' },
+    // 구매 완료 창의 다음 할 일
+    next: {
+      blog_basic: '등록하신 사진과 정보로 글을 써서\n고방 공식 블로그에 올려 드립니다.',
+      blog_premium: '알림톡으로 신청서를 보내 드립니다.\n5일 안에 키워드를 적어주세요.',
+      billy_basic: '등록하신 사진으로 영상을 만들어\n빌리투어 유튜브에 올려 드립니다.',
+      billy_premium: '담당자가 연락드려 촬영 날짜를 잡습니다.',
+    },
+    live: {
+      blog_basic: { img: 'assets/blog/post-a.webp', alt: '고방 공식 블로그에 올라간 지점 소개 글' },
+      blog_premium: { img: 'assets/blog/post-b.webp', alt: '고방 공식 블로그에 올라간 지점 소개 글' },
+      billy_basic: { img: 'assets/video/billy_basic-poster.webp', alt: '사진으로 만든 투어 영상 장면' },
+      billy_premium: { img: 'assets/video/billy_premium-poster.webp', alt: '촬영 감독이 찍은 투어 영상 장면' },
+    },
+  };
+})();

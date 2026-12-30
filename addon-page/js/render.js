@@ -26,8 +26,6 @@
     right: '<svg width="16" height="16" viewBox="0 0 20 20" aria-hidden="true"><path d="m7.6 15.7-1.4-1.4 4.3-4.3-4.3-4.3 1.4-1.4 5.7 5.7z"/></svg>',
     search: '<svg width="16" height="16" viewBox="0 0 20 20" aria-hidden="true"><path d="M8.5 2a6.5 6.5 0 0 1 5.2 10.4l4 4-1.4 1.4-4-4A6.5 6.5 0 1 1 8.5 2Zm0 2a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9z"/></svg>',
     photo: '<svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><path d="M7 3h6l1.5 2H18v12H2V5h3.5zm3 4a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7zm0 2a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3z"/></svg>',
-    bigCheck: '<svg width="24" height="24" viewBox="0 0 20 20" aria-hidden="true"><path d="M8 15.2 3.2 10.4l1.5-1.5L8 12.2l7.3-7.3 1.5 1.5z"/></svg>',
-    bang: '<svg width="24" height="24" viewBox="0 0 20 20" aria-hidden="true"><path d="M9 3h2v9H9zM9 14.5h2v2.5H9z"/></svg>',
     pause: '<svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 4h3.5v12H5zM11.5 4H15v12h-3.5z"/></svg>',
     play: '<svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M6 3.5v13L16.5 10z"/></svg>',
     store: '<svg width="24" height="24" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 3h14l1 4.5c0 1.3-.9 2.3-2.2 2.4V17H4.2V9.9C2.9 9.8 2 8.8 2 7.5zm2.2 7v5h3.3v-3.5h3V15h3.3v-5c-.6-.1-1.1-.4-1.5-.8-.5.5-1.2.8-2 .8s-1.5-.3-2-.8c-.5.5-1.2.8-2 .8-.8 0-1.4-.3-2-.8-.3.4-.8.7-1.1.8z"/></svg>',
@@ -383,57 +381,6 @@
       + '<button type="button" class="ap-ghost" data-act="reload">다시 불러오기</button></div></div>';
   }
 
-  // ---- 주문 확인 시트 ----
-  // 결제창·완료·알림톡·신청서 화면은 render-flow.js
-  // view: { kind: 'order'|'fail'|'empty'|'zoom', product, branches, branchId, loading, paying, showError }
-  function sheetOrder(v, data) {
-    const p = v.product;
-    const s = data.sheet;
-    let branch;
-    if (v.loading) {
-      branch = `<div class="ap-one"><span>지점을 불러오고 있어요</span></div>`;
-    } else if (v.branches.length === 1) {
-      branch = `<div class="ap-one" title="${esc(v.branches[0].name)}"><span>${esc(v.branches[0].name)}</span></div>`;
-    } else {
-      const opts = v.branches.map((b) => `<option value="${esc(b.id)}"${b.id === v.branchId ? ' selected' : ''}>${esc(b.name)}</option>`).join('');
-      const cur = v.branches.find((b) => b.id === v.branchId);
-      branch = `<div class="ap-sel-box"><select id="ap-branch" class="ap-sel${v.branchId ? '' : ' is-empty'}" data-act="branch"`
-        + ` title="${esc(cur ? cur.name : '')}"><option value="">${esc(s.branchPlaceholder)}</option>${opts}</select>${I.chev}</div>`;
-    }
-    const err = v.showError ? `<p class="ap-err" role="alert">${esc(s.branchError)}</p>` : '';
-    const listRow = p.listPrice
-      ? `<div><dt>정가</dt><dd><s>${won(p.listPrice)}원</s>${p.discountLabel ? esc(p.discountLabel) : ''}</dd></div>`
-      : '';
-    const noteItems = p.sheetNotes.map((t) => `<li>${esc(t)}</li>`).join('');
-    const ready = !v.loading && v.branchId;
-    const payLabel = v.paying ? s.paying : (ready ? fill(s.pay, { amount: won(p.price) }) : s.branchError.replace(/\.$/, ''));
-    return `<h2 id="ap-sheet-title" tabindex="-1">${esc(s.title)}</h2>`
-      + `<div class="ap-field">${v.branches.length === 1 || v.loading ? `<span class="ap-lbl">${esc(s.branchLabel)}</span>` : `<label for="ap-branch">${esc(s.branchLabel)}</label>`}${branch}${err}</div>`
-      + `<dl class="ap-order"><div><dt>상품</dt><dd>${esc(p.fullName)}</dd></div>${listRow}`
-      + `<div class="is-total"><dt>결제 금액</dt><dd>${won(p.price)}원</dd></div>`
-      + `<div><dt></dt><dd class="ap-vat">${esc(data.vatLabel)}</dd></div></dl>`
-      + `<ul class="ap-sheet-notes">${noteItems}</ul>`
-      + `<div class="ap-btns"><button type="button" class="ap-pay" data-act="pay"${ready && !v.paying ? '' : ' disabled'}>${esc(payLabel)}</button>`
-      + `<button type="button" class="ap-ghost" data-act="sheet-close"${v.paying ? ' disabled' : ''}>취소</button></div>`;
-  }
-
-  function sheetFail(v, data) {
-    const s = data.sheet;
-    return `<div class="ap-result"><span class="ap-ico is-err">${I.bang}</span>`
-      + `<h2 id="ap-sheet-title" class="is-err" tabindex="-1">${esc(s.failTitle)}</h2>`
-      + `<p>${esc(s.failText)}</p><p>결제 내역은 사장님 센터에서 확인할 수 있어요.</p></div>`
-      + `<div class="ap-btns"><button type="button" class="ap-pay" data-act="retry">${esc(s.retry)}</button>`
-      + `<button type="button" class="ap-ghost" data-act="sheet-close">${esc(s.close)}</button></div>`;
-  }
-
-  function sheetEmpty(v, data) {
-    const s = data.sheet;
-    return `<div class="ap-result"><span class="ap-ico is-plain">${I.store}</span>`
-      + `<h2 id="ap-sheet-title" tabindex="-1">${esc(s.emptyTitle)}</h2><p>${esc(s.emptyText)}</p>`
-      + `<a class="ap-quick" href="#" data-act="branch-register">${esc(s.emptyBtn)}${I.out}</a></div>`
-      + `<div class="ap-btns"><button type="button" class="ap-ghost" data-act="sheet-close">${esc(s.close)}</button></div>`;
-  }
-
   // 검색 화면 확대(§10.5 .ap-zoom). 주문 시트와 같은 그릇, 잠그지 않는다
   function sheetZoom(v) {
     const it = v.shot;
@@ -444,10 +391,7 @@
       + `<div class="ap-btns"><button type="button" class="ap-ghost" data-act="sheet-close">닫기</button></div>`;
   }
 
-  function sheet(v, data) {
-    const map = { ...window.AddonFlow.screens, order: sheetOrder, fail: sheetFail, empty: sheetEmpty, zoom: sheetZoom };
-    return map[v.kind](v, data);
-  }
+  const sheet = (v) => sheetZoom(v);
 
   window.AddonRender = { tabs, panel, loadFail, sheet, I, esc, plain };
 })();

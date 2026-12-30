@@ -357,23 +357,5 @@ window.ADDON_DATA = {
   },
 
   // 주문 확인 시트 문구. 각 notes 목록은 첫 항목을 굵게 그린다(가장 중요한 줄)
-  sheet: {
-    title: '주문 확인',
-    branchLabel: '지점 선택',
-    branchPlaceholder: '지점을 골라 주세요',
-    branchError: '지점을 골라 주세요.',
-    pay: '{amount}원 결제하기',
-    paying: '결제 중이에요',
-    close: '닫기',
-    doneTitle: '결제가 끝났어요',
-    doneBtn: '확인',
-    failTitle: '결제가 되지 않았어요',
-    failText: '잠시 뒤 다시 시도해 주세요. 계속 안 되면 문의해 주세요.',
-    retry: '다시 결제하기',
-    emptyTitle: '등록된 지점이 없어요',
-    emptyText: '지점을 먼저 등록하면 구매할 수 있어요.',
-    emptyBtn: '지점 등록하러 가기',
-  },
-
   vatLabel: '부가세 포함',
 };

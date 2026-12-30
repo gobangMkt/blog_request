@@ -1,0 +1,93 @@
+/* 결제 흐름 예시의 바깥 틀(design-system §10.20). 안쪽 창은 U사장님 화면이라 여기 값을 쓰지 않는다 */
+:root { --ink: #191f28; --sub: #4e5968; --line: #e5e8eb; --bg: #f5f6f8; --mint: #0b7f7f; --mint-bg: #e6f6f6; --warn: #b4430c; --warn-bg: #fff1e8; }
+* { box-sizing: border-box; }
+body { margin: 0; background: #fff; color: var(--ink); font: 15px/1.55 "Pretendard Variable", Pretendard, sans-serif; word-break: keep-all; overflow-wrap: anywhere; }
+h1, h2, h3, p, ul, ol { margin: 0; padding: 0; }
+ul, ol { list-style: none; }
+button { font: inherit; color: inherit; cursor: pointer; }
+:focus-visible { outline: 2px solid var(--mint); outline-offset: 2px; }
+#cg { max-width: 1360px; margin: 0 auto; padding: 32px 24px 64px; }
+.cg-head h1 { font-size: 26px; font-weight: 800; line-height: 1.3; }
+.cg-head p { margin-top: 6px; color: var(--sub); }
+.cg-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
+.cg-tabs button, .cg-seg button { min-height: 40px; padding: 0 14px; border: 1px solid var(--line); border-radius: 8px; background: #fff; font-weight: 600; }
+.cg-tabs [aria-pressed="true"], .cg-seg [aria-pressed="true"] { border-color: var(--ink); background: var(--ink); color: #fff; }
+
+/* 세 줄 흐름표: 가로 = 단계, 세로 = 누가 */
+.cg-flow { position: relative; margin-top: 20px; overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; }
+.cg-flow table { width: 100%; min-width: 980px; border-collapse: collapse; table-layout: fixed; }
+.cg-flow th, .cg-flow td { padding: 8px; vertical-align: middle; }
+.cg-flow thead td, .cg-flow th[scope="row"] { width: 108px; }
+.cg-flow th[scope="row"] { padding-left: 16px; text-align: left; font-size: 14px; font-weight: 700; }
+.cg-flow tbody tr { border-top: 1px solid var(--line); }
+.cg-flow .is-on { background: var(--bg); }
+.cg-flow th button { width: 100%; min-height: 40px; border: 0; border-radius: 8px; background: none; font-size: 14px; font-weight: 700; }
+.cg-flow th button:hover { background: var(--bg); }
+.cg-flow th.is-on button { background: var(--ink); color: #fff; }
+.cg-cell { display: block; padding: 8px 10px; border-radius: 8px; background: var(--bg); font-size: 13px; line-height: 1.4; text-align: center; }
+.is-on > .cg-cell { background: #fff; }
+.cg-cell.is-team, .is-on > .cg-cell.is-team { background: var(--mint-bg); }
+.cg-cell.is-must, .is-on > .cg-cell.is-must { background: var(--warn-bg); }
+
+.cg-key { margin-top: 10px; color: var(--sub); font-size: 14px; }
+.cg-key i { display: inline-block; width: 14px; height: 14px; margin-right: 6px; border-radius: 4px; background: var(--warn-bg); box-shadow: inset 0 0 0 1px #f3c9ae; vertical-align: -2px; }
+
+.cg-body { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 32px; margin-top: 28px; align-items: start; }
+.cg-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; min-height: 40px; margin-bottom: 12px; }
+.cg-bar h2 { margin-right: auto; font-size: 17px; font-weight: 700; }
+.cg-seg { display: flex; gap: 6px; }
+.cg-seg button { padding: 0 12px; font-size: 14px; }
+.cg-frame { margin: 0 auto; overflow: hidden; border-radius: 8px; box-shadow: 0 0 0 1px var(--line); }
+.cg-frame[hidden] { display: none; }
+.cg-frame iframe { display: block; border: 0; transform-origin: 0 0; }
+.cg-ops ol { counter-reset: n; }
+.cg-ops li { counter-increment: n; position: relative; padding: 16px 20px 16px 60px; border: 1px solid var(--line); border-radius: 12px; }
+.cg-ops li + li { margin-top: 28px; }
+.cg-ops li + li::before { content: "↓"; position: absolute; top: -26px; left: 23px; color: var(--sub); line-height: 24px; }
+.cg-ops li::after { content: counter(n); position: absolute; top: 17px; left: 18px; width: 26px; height: 26px; border-radius: 50%; background: var(--ink); color: #fff; font-size: 14px; font-weight: 700; line-height: 26px; text-align: center; }
+.cg-ops b { display: block; font-size: 16px; }
+.cg-ops p { color: var(--sub); font-size: 14px; }
+.cg-who { color: var(--mint); font-size: 14px; font-weight: 700; }
+.cg-ops em { display: inline-block; margin-top: 6px; padding: 2px 8px; border-radius: 4px; background: var(--warn-bg); color: var(--warn); font-size: 13px; font-style: normal; font-weight: 600; }
+
+.cg-info > h2 { min-height: 40px; margin-bottom: 12px; font-size: 20px; font-weight: 800; line-height: 40px; }
+.cg-info section { padding: 16px 0; border-top: 1px solid var(--line); }
+.cg-info h3 { margin-bottom: 8px; font-size: 15px; font-weight: 700; }
+.cg-info li + li { margin-top: 6px; }
+.cg-info section > ul:not(.cg-sys) li { padding-left: 14px; position: relative; }
+.cg-info section > ul:not(.cg-sys) li::before { content: ""; position: absolute; left: 2px; top: 10px; width: 4px; height: 4px; border-radius: 50%; background: var(--sub); }
+.cg-sys li { display: grid; grid-template-columns: 76px 1fr; gap: 10px; align-items: start; }
+.cg-info .cg-sys li + li { margin-top: 12px; }
+.cg-sys b { font-weight: 600; }
+.cg-sys p, .cg-none, .cg-need p { color: var(--sub); font-size: 14px; }
+.cg-k { padding: 2px 0; border-radius: 4px; font-size: 13px; font-weight: 600; text-align: center; }
+.cg-k.is-now { background: var(--bg); color: var(--sub); }
+.cg-k.is-must { background: var(--warn-bg); color: var(--warn); }
+.cg-k.is-nice { background: var(--mint-bg); color: var(--mint); }
+.cg-move { display: flex; gap: 8px; }
+.cg-move button { flex: 1; min-height: 48px; border: 1px solid var(--line); border-radius: 8px; background: #fff; font-weight: 700; }
+.cg-move .is-main { flex: 2; border-color: var(--ink); background: var(--ink); color: #fff; }
+.cg-move button:disabled { opacity: .35; cursor: default; }
+
+.cg-need { margin-top: 56px; }
+.cg-need h2 { font-size: 20px; font-weight: 800; }
+.cg-need h3 { margin: 20px 0 8px; font-size: 16px; }
+.cg-scroll { overflow-x: auto; }
+.cg-need table { width: 100%; min-width: 560px; border-collapse: collapse; }
+.cg-need th, .cg-need td { padding: 12px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+.cg-need th { background: var(--bg); font-size: 14px; }
+.cg-need th:first-child { width: 110px; }
+.cg-need th:last-child { width: 220px; }
+
+@media (max-width: 1000px) {
+  #cg { padding: 24px 16px 48px; }
+  .cg-body { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+  .cg-need th:last-child { width: 130px; }
+}
+@media (max-width: 600px) {
+  .cg-need table { min-width: 0; }
+  .cg-need thead { display: none; }
+  .cg-need tr { display: block; padding: 12px 0; border-bottom: 1px solid var(--line); }
+  .cg-need td { display: block; padding: 0; border: 0; }
+  .cg-need td:first-child, .cg-need td:last-child { color: var(--sub); font-size: 14px; }
+}
