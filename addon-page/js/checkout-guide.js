@@ -17,7 +17,7 @@
     + '<div class="cg-routes" role="group" aria-label="사는 길"></div>'
     + '<div class="cg-tabs" role="group" aria-label="상품"></div></header><div class="cg-flow" tabindex="0" role="region" aria-label="단계별 흐름"></div>'
     + '<p class="cg-key"><span><i></i>주황색 칸: U사장님에 새로 필요한 것이 있는 단계</span><span><i class="is-spot"></i>보라색 테두리: 화면에서 부가상품이 들어가는 자리</span></p><div class="cg-body"><section class="cg-stage"><div class="cg-bar"></div><div class="cg-frame"><iframe title="사장님이 보는 화면"></iframe></div><div class="cg-ops"></div></section><section class="cg-info" aria-live="polite"></section></div>'
-    + '<section class="cg-need"></section>';
+    + '<section class="cg-need cg-alim"></section><section class="cg-need cg-dev"></section>';
   const $ = (s) => root.querySelector(s);
   const frame = $('iframe');
   const box = $('.cg-frame');
@@ -82,8 +82,14 @@
     })));
     const tbl = (k) => [...map.values()].filter((m) => m.k === k).map((m) => `<tr><td>${m.at}</td><td><b>${m.t}</b>${m.d ? `<p>${m.d}</p>` : ''}</td><td>${m.ids.length === 4 ? '전체' : m.ids.map((id) => C.items[id].name).join(', ')}</td></tr>`).join('');
     const one = (k, t) => `<h3>${t}</h3><div class="cg-scroll" tabindex="0" role="region" aria-label="${t}"><table><thead><tr><th>단계</th><th>내용</th><th>상품</th></tr></thead><tbody>${tbl(k)}</tbody></table></div>`;
-    $('.cg-need').innerHTML = `<h2>U사장님 개발에서 필요한 것</h2>${one('must', st.r === 'ads' ? '지금 흐름에 새로 필요' : '부가상품만 팔려면 새로 필요')}${one('nice', '있으면 손일이 줄어듦')}`;
+    $('.cg-dev').innerHTML = `<h2>U사장님 개발에서 필요한 것</h2>${one('must', st.r === 'ads' ? '지금 흐름에 새로 필요' : '부가상품만 팔려면 새로 필요')}${one('nice', '있으면 손일이 줄어듦')}`;
   }
+
+  // 결제가 끝나면 누구에게 무엇을 보내는지
+  $('.cg-alim').innerHTML = '<h2>결제가 끝나면 보낼 알림톡</h2><p>받는 사람은 결제한 지점의 사장님 휴대폰이에요. 카드는 결제 직후, 통장입금은 입금이 확인되면 보내요.</p>'
+    + '<div class="cg-scroll" tabindex="0" role="region" aria-label="결제가 끝나면 보낼 알림톡"><table><thead><tr><th>상품</th><th>보낼 문구</th><th>지금</th></tr></thead><tbody>'
+    + C.order.map((id) => { const a = C.alim[id]; return `<tr><td>${C.items[id].name}</td><td><b>[고방U사장님] ${a.t}</b><p>${a.b.replace(/\n+/g, '<br>')}</p>${a.btn ? `<p>버튼: ${a.btn}</p>` : ''}</td><td>${a.now}</td></tr>`; }).join('')
+    + '</tbody></table></div>';
 
   function goStep(i, s) {
     st.i = Math.max(0, Math.min(steps().length - 1, i));
@@ -111,6 +117,11 @@
     if (C.routes[e.data.r] && e.data.r !== st.r) { st.r = e.data.r; need(); }
     if (e.data.p !== st.p) st.p = e.data.p; // 안쪽에서 일반형·고급형을 바꿨을 때
     if (e.data.next) { goStep(st.i + 1); return; }
+    if (e.data.to) { // 단계 id 또는 화면 이름
+      const k = steps().findIndex((x) => x.id === e.data.to || views(x).includes(e.data.to));
+      if (k >= 0) goStep(k, steps()[k].id === e.data.to ? undefined : e.data.to);
+      return;
+    }
     const i = steps().findIndex((x) => views(x).includes(e.data.s));
     if (i >= 0) goStep(i, e.data.s);
   });

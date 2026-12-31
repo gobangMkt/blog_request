@@ -38,11 +38,13 @@ button:focus-visible, a:focus-visible { outline: 2px solid #25b9b9; outline-offs
 .cs-chat { min-height: 100vh; background: #eef1f4; }
 .cs-chat header { padding: 16px 20px; background: #fff; border-bottom: 1px solid #e5e8eb; font-size: 16px; font-weight: 700; }
 .cs-msg { max-width: 300px; margin: 20px; padding: 16px; border-radius: 12px; background: #fff; font-size: 14px; line-height: 1.55; }
+.cs-msg p { word-break: keep-all; }
 .cs-msg button { width: 100%; min-height: 44px; margin-top: 14px; border: 1px solid #d9d9d9; border-radius: 6px; font-weight: 500; }
 .cs-form { max-width: 600px; min-height: 100vh; margin: 0 auto; padding: 28px 24px 32px; background: #fff; }
 .cs-form h1, .cs-live h1 { margin-bottom: 20px; font-size: 20px; font-weight: 700; }
 .cs-form section { margin-bottom: 28px; }
 .cs-form h2 { margin-bottom: 12px; font-size: 16px; font-weight: 700; }
+.cs-due { margin: -8px 0 24px; padding: 12px; border-radius: 4px; background: #fff7e6; line-height: 1.5; word-break: keep-all; }
 .cs-sub { margin: -4px 0 12px; color: rgba(0, 0, 0, .65); line-height: 1.5; }
 .cs-house { margin-bottom: 12px; padding: 12px; border-radius: 2px; background: #f5f6f8; font-weight: 500; }
 .cs-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; }
@@ -73,20 +75,13 @@ button:focus-visible, a:focus-visible { outline: 2px solid #25b9b9; outline-offs
 
 /* 상품관리: 원본은 antd Select라 모양만 맞춘다 */
 #content.cs-manage { min-height: 100vh; padding-top: 0; background: #f3f5f7; }
-.cs-manage button.tab-item { font: inherit; text-align: left; }
 .cs-manage .cs-select { height: 32px; }
-.cs-manage .ad-card-item .ant-btn { width: 100%; height: 40px; }
 .cs-manage .no-data .title { line-height: 1.6; word-break: keep-all; }
-.cs-close { position: absolute; top: 22px; right: 32px; height: 32px; padding: 0 16px; }
-@media (max-width: 720px) { .cs-close { right: 16px; } }
 
 /* 흐름 페이지에서만: 부가상품이 들어가는 자리 */
 .cs-spot { outline: 2px solid #722ed1; outline-offset: 4px; border-radius: 4px; }
 .is-over .uc-card.cs-spot { outline: 0; }
 
-/* 부가상품 페이지가 U사장님 안에 들어간 화면 */
+/* 흐름 첫 단계의 부가상품 페이지 */
 .cs-page { display: flex; flex-direction: column; height: 100vh; }
-.cs-page #content.cs-manage { flex: none; min-height: 0; }
-.cs-page #content #advertises .sub-top { display: flex; align-items: center; justify-content: space-between; height: auto; padding-top: 14px; padding-bottom: 14px; }
-.cs-page .cs-close { position: static; }
 .cs-page iframe { flex: 1; width: 100%; min-height: 0; border: 0; background: #fff; }

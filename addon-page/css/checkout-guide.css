@@ -104,3 +104,4 @@ button { font: inherit; color: inherit; cursor: pointer; }
   .cg-need td { display: block; padding: 0; border: 0; }
   .cg-need td:first-child, .cg-need td:last-child { color: var(--sub); font-size: 14px; }
 }
+.cg-alim .cg-scroll { margin-top: 12px; }
