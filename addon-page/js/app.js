@@ -107,11 +107,13 @@
   }
 
   // ---------- 구매 팝업 ----------
-  // 구매하기 = U사장님 구매 화면을 그 상품이 선택된 채로 이 페이지 위에 띄운다
+  // 구매하기 = U사장님 구매 화면을 그 상품이 선택된 채로 이 페이지 위에 띄운다.
+  // 결제 흐름 예시 안에 들어가 있을 때(?in=1)는 바깥 화면이 구매 화면으로 넘어간다
   function buy(productId) {
     const product = data.products[productId];
     api.track('addon_buy_click', { product_id: productId, tier: product.tier, tab: product.tab });
-    openPay(productId, product.fullName);
+    if (params.has('in') && parent !== window) parent.postMessage({ from: 'addon-page', p: productId }, location.origin === 'null' ? '*' : location.origin);
+    else openPay(productId, product.fullName);
   }
 
   let pay = null;

@@ -7,7 +7,7 @@
   const popup = new URLSearchParams(location.search).has('popup'); // 상품 페이지 위 팝업으로 열렸을 때
   const won = (n) => new Intl.NumberFormat('ko-KR').format(n);
   const ico = (n, cls) => `<img${cls ? ` class="${cls}"` : ''} src="assets/uceo/${n}.svg" alt="">`;
-  const SCREENS = ['start', 'wait', 'mine', 'pay', 'toss', 'deposit', 'fail', 'done', 'alim', 'form', 'formdone', 'alim2', 'live'];
+  const SCREENS = ['start', 'page', 'wait', 'mine', 'pay', 'toss', 'deposit', 'fail', 'done', 'alim', 'form', 'formdone', 'alim2', 'live'];
   const st = { p: 'blog_premium', s: 'pay', house: 1, picked: [], method: 'card', open: false, r: 'add', months: 3, tab: '', formed: false };
   const ads = () => st.r === 'ads';
   const AD = { name: '애드 - 프라임', plans: { 3: [72000, 0], 6: [68400, 5], 12: [64800, 10] } }; // 실제 화면 값
@@ -65,13 +65,13 @@
     const method = (id, t) => `<button type="button" class="uc-payment-method${st.method === id ? ' uc-on' : ''}" data-act="method" data-id="${id}" aria-pressed="${st.method === id}"><span class="uc-payment-radio"></span><span>${t}</span></button>`;
     const list = st.open ? `<ul class="cs-drop">${C.houses.map((h, i) => `<li><button type="button" data-act="house" data-i="${i}"${i === st.house ? ' class="is-on"' : ''}>${h}</button></li>`).join('')}</ul>` : '';
     return `<div class="uc-ceo-advertise-buy"><div class="uc-top-fixed-area"><div class="uc-global-header-spacer" aria-hidden="true"></div><header class="uc-header"><h1 class="uc-title">${ads() ? '광고상품' : KIND[kind()]} 구매</h1>`
-      + '<a class="ant-btn ant-btn-default uc-exit" href="index.html" target="_top" data-act="exit"><span>나가기</span></a></header></div>'
+      + '<button type="button" class="ant-btn ant-btn-default uc-exit" data-act="exit"><span>나가기</span></button></header></div>'
       + '<div class="uc-body"><div class="uc-container"><div class="uc-main">'
       + `<section class="uc-card"><h2 class="uc-card-title uc-card-title-step">${badge(1, st.house >= 0)}<span>지점</span></h2><div class="cs-sel">`
       + `<button type="button" class="cs-select" data-act="open" aria-expanded="${st.open}"><span${house() ? '' : ' class="is-empty"'}>${house() || '지점을 선택해주세요.'}</span>${ico('arrow')}</button>${list}</div></section>`
       + (ads() ? adSection() : '')
       + `<section class="uc-card${ads() ? spot : ''}"><div class="uc-card-title-row"><h2 class="uc-card-title uc-card-title-step">${badge(ads() ? 3 : 2, ids.length)}${ads() ? '<span>부가상품<span class="uc-card-title-option">(선택)</span></span>' : '<span>상품</span>'}</h2>`
-      + `${popup ? '' : '<a class="uc-detail-link" href="index.html" target="_top"><span>자세히보기</span></a>'}</div><div class="uc-product-option-list">${C.order.filter((id) => ads() || id.startsWith(kind())).map(option).join('')}<p class="uc-vat-note">(부가세 10% 포함)</p></div>`
+      + `${popup ? '' : '<button type="button" class="uc-detail-link" data-act="go" data-s="page"><span>자세히보기</span></button>'}</div><div class="uc-product-option-list">${C.order.filter((id) => ads() || id.startsWith(kind())).map(option).join('')}<p class="uc-vat-note">(부가세 10% 포함)</p></div>`
       + `${ids.includes('blog_premium') ? `<div class="uc-notice cs-gap">${ico('info', 'uc-notice-icon')}<p class="uc-notice-text">결제가 끝나면 바로 키워드와 지점 정보를 적는 신청서가 열립니다.</p></div>` : ''}</section>`
       + `<section class="uc-card"><h2 class="uc-card-title">결제수단</h2><div class="uc-payment-methods">${method('card', '카드결제')}${method('account', '통장입금')}</div>`
       + `${st.method === 'account' ? `<div class="uc-notice">${ico('info', 'uc-notice-icon')}<p class="uc-notice-text">현금영수증(세금계산서)은, 입금완료 후 발송되는 알림톡을 통해 신청 가능합니다.</p></div>` : ''}</section></div>`
@@ -169,6 +169,18 @@
       + (cards ? `<ul>${cards}</ul>` : `<div class="no-data"><div class="title">${pend ? `입금이 확인되면 여기에 표시됩니다.<br>${dueDate()}까지 ${won(total())}원을 입금해주세요.` : `이용중인 ${label}이 없습니다.`}</div>${pend ? '' : buy}</div>`) + '</div></div></div>';
   }
 
+  // ---------- 부가상품 페이지(index.html)가 U사장님 안에 들어간 화면 ----------
+  const page = () => `<div class="cs-page"><div id="content" class="cs-manage"><div id="advertises"><div class="sub-top bottom-shadow"><div class="title">부가상품</div><button type="button" class="ant-btn ant-btn-default cs-close" data-act="exit"><span>${ads() ? '구매 화면으로' : '상품관리로'}</span></button></div></div></div>`
+    + `<iframe title="부가상품 페이지" src="index.html?in=1#${kind() === 'billy' ? 'video' : 'blog'}"></iframe></div>`;
+  // 페이지에서 구매하기를 누르면 그 상품이 선택된 구매 화면으로 간다
+  addEventListener('message', (e) => {
+    const f = el.querySelector('.cs-page iframe');
+    if (!f || e.source !== f.contentWindow || !e.data || e.data.from !== 'addon-page' || !C.items[e.data.p]) return;
+    st.p = e.data.p;
+    st.picked = ads() ? [...new Set([...st.picked, st.p])] : [st.p];
+    go('pay');
+  });
+
   // ---------- 결제 뒤 사장님 휴대폰 ----------
   const chat = (body, btn, next) => `<div class="cs-chat"><header>고방</header><div class="cs-msg"><p>${body.replace(/\n/g, '<br>')}</p><button type="button" data-act="go" data-s="${next}">${btn}</button></div></div>`;
   const alim = () => chat(`[고방U사장님] 블로그 고급형 신청서 안내\n\n${house()} 블로그 고급형 결제가 끝났어요.\n아래 신청서에 키워드와 넣고 싶은 내용을 적어 주세요.\n\n결제 후 5일 안에 적지 않으면 고방이 대신 작성해 발행해요.`, '신청서 작성하기', 'form');
@@ -198,7 +210,7 @@
   };
 
   const OVER = { deposit, done, fail, toss };
-  const FULL = { start: () => manage('start'), wait: () => manage('wait'), mine: () => manage('mine'), alim, form, formdone, alim2, live };
+  const FULL = { start: () => manage('start'), page, wait: () => manage('wait'), mine: () => manage('mine'), alim, form, formdone, alim2, live };
 
   function draw(first) {
     const top = scrollY;
@@ -238,11 +250,20 @@
     const b = e.target.closest('[data-act]');
     if (!b) { if (st.open) { st.open = false; draw(); } return; }
     const act = b.dataset.act;
-    if (act === 'exit' && popup) { e.preventDefault(); tell({ close: true }); }
+    if (act === 'exit') {
+      if (popup) tell({ close: true });
+      else if (st.s === 'page') go(ads() ? 'pay' : 'start');
+      else go(ads() ? 'start' : 'page');
+    }
     else if (act === 'go') go(b.dataset.s);
     else if (act === 'formed') { if (popup) go('mine'); else tell({ next: true }); }
     else if (act === 'tab') { st.tab = b.dataset.id; draw(); }
-    else if (act === 'buy') { st.r = b.dataset.id; go('pay'); }
+    else if (act === 'buy') {
+      st.r = b.dataset.id;
+      if (ads()) go('pay');
+      else if (popup) tell({ close: true }); // 팝업 아래가 이미 부가상품 페이지
+      else go('page');
+    }
     else if (act === 'months') { st.months = Number(b.dataset.id); draw(); }
     else if (act === 'pay') go(st.method === 'card' ? 'toss' : 'deposit');
     else if (act === 'open') { st.open = !st.open; draw(); }

@@ -83,3 +83,10 @@ button:focus-visible, a:focus-visible { outline: 2px solid #25b9b9; outline-offs
 /* 흐름 페이지에서만: 부가상품이 들어가는 자리 */
 .cs-spot { outline: 2px solid #722ed1; outline-offset: 4px; border-radius: 4px; }
 .is-over .uc-card.cs-spot { outline: 0; }
+
+/* 부가상품 페이지가 U사장님 안에 들어간 화면 */
+.cs-page { display: flex; flex-direction: column; height: 100vh; }
+.cs-page #content.cs-manage { flex: none; min-height: 0; }
+.cs-page #content #advertises .sub-top { display: flex; align-items: center; justify-content: space-between; height: auto; padding-top: 14px; padding-bottom: 14px; }
+.cs-page .cs-close { position: static; }
+.cs-page iframe { flex: 1; width: 100%; min-height: 0; border: 0; background: #fff; }
