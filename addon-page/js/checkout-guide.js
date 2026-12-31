@@ -13,7 +13,7 @@
   const sysOf = (x, id) => x.sys.filter((y) => !y.only || y.only.includes(id));
   const views = (x) => (x.views ? x.views.map((v) => v.s) : [x.screen]);
 
-  root.innerHTML = '<header class="cg-head"><h1>U사장님 결제 흐름에서 부가상품이 들어가는 자리</h1><p>U사장님 실제 화면으로 만든 예시예요. 사는 길 2가지와 상품을 고른 뒤, 화면 속 버튼이나 아래 단계를 눌러 끝까지 볼 수 있어요. 실제 결제는 되지 않아요.</p>'
+  root.innerHTML = '<header class="cg-head"><h1>U사장님 결제 흐름에서 부가상품이 들어가는 자리</h1><p>U사장님 화면을 옮기고 새로 필요한 화면을 더한 예시예요. 실제 화면인지 제안인지는 화면 위에 적어 두었어요. 사는 길 2가지와 상품을 고른 뒤, 화면 속 버튼이나 아래 단계를 눌러 끝까지 볼 수 있어요. 실제 결제는 되지 않아요.</p>'
     + '<div class="cg-routes" role="group" aria-label="사는 길"></div>'
     + '<div class="cg-tabs" role="group" aria-label="상품"></div></header><div class="cg-flow" tabindex="0" role="region" aria-label="단계별 흐름"></div>'
     + '<p class="cg-key"><span><i></i>주황색 칸: U사장님에 새로 필요한 것이 있는 단계</span><span><i class="is-spot"></i>보라색 테두리: 화면에서 부가상품이 들어가는 자리</span></p><div class="cg-body"><section class="cg-stage"><div class="cg-bar"></div><div class="cg-frame"><iframe title="사장님이 보는 화면"></iframe></div><div class="cg-ops"></div></section><section class="cg-info" aria-live="polite"></section></div>'
@@ -50,6 +50,7 @@
     flow();
     const seg = (act, on, t, attr) => `<button type="button" data-act="${act}" ${attr} aria-pressed="${on}">${t}</button>`;
     $('.cg-bar').innerHTML = `<h2>${ops ? '우리 팀이 실제로 하는 일' : '사장님이 보는 화면'}</h2>`
+      + (ops ? '' : ((o) => `<span class="cg-origin is-${o[0]}">${o[1]}</span>`)(C.origin(st.r, st.s)))
       + (x.views ? `<div class="cg-seg">${x.views.map((v) => seg('view', v.s === st.s, v.t, `data-s="${v.s}"`)).join('')}</div>` : '')
       + (!ops && !PHONE.includes(st.s) ? `<div class="cg-seg">${seg('pc', st.pc, 'PC', 'data-v="1"')}${seg('pc', !st.pc, '휴대폰', 'data-v=""')}</div>` : '');
     box.hidden = ops;

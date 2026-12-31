@@ -43,15 +43,6 @@
     showSheet();
   }
 
-  // 주 CTA: 같은 탭 가격 섹션으로 이동하고 첫 카드 이름에 포커스(§10.16 .ap-cta)
-  function toPrice(tabId, where) {
-    const sec = document.getElementById('price-' + tabId);
-    sec.scrollIntoView({ behavior: smooth(), block: 'start' });
-    const name = sec.querySelector('.ap-tcard h3');
-    setTimeout(() => name.focus({ preventScroll: true }), smooth() === 'smooth' ? 450 : 0);
-    api.track('addon_to_price', { tab: tabId, from: where });
-  }
-
   // 보조 버튼: 같은 탭의 다른 구간(동네 장면·만드는 방법)으로 이동(§10.18)
   function toSec(id) {
     const sec = document.getElementById(id);
@@ -108,10 +99,11 @@
 
   // ---------- 구매 팝업 ----------
   // 구매하기 = U사장님 구매 화면을 그 상품이 선택된 채로 이 페이지 위에 띄운다.
+  // 히어로·떠 있는·마무리 버튼은 가장 싼 상품이 선택된 채로 열고, 고급형은 구매 화면에서 바꿔 고른다.
   // 결제 흐름 예시 안에 들어가 있을 때(?in=1)는 바깥 화면이 구매 화면으로 넘어간다
-  function buy(productId) {
+  function buy(productId, from) {
     const product = data.products[productId];
-    api.track('addon_buy_click', { product_id: productId, tier: product.tier, tab: product.tab });
+    api.track('addon_buy_click', { product_id: productId, tier: product.tier, tab: product.tab, from });
     if (params.has('in') && parent !== window) parent.postMessage({ from: 'addon-page', p: productId }, location.origin === 'null' ? '*' : location.origin);
     else openPay(productId, product.fullName);
   }
@@ -176,10 +168,9 @@
     const act = el.dataset.act;
     if (act === 'tab') selectTab(el.dataset.tab, false);
     else if (act === 'way-tab') selectWay(el, false);
-    else if (act === 'buy') buy(el.dataset.product);
+    else if (act === 'buy') buy(el.dataset.product, el.dataset.where || 'card');
     else if (act === 'loop-toggle') window.AddonMedia.toggle(root, el.dataset.loop);
     else if (act === 'shot-zoom') openZoom(el);
-    else if (act === 'to-price') toPrice(el.dataset.tab, el.dataset.where);
     else if (act === 'to-sec') toSec(el.dataset.to);
     else if (act === 'reload') location.reload();
   });

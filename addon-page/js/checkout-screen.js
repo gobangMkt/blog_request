@@ -72,7 +72,7 @@
       + (ads() ? adSection() : '')
       + `<section class="uc-card${ads() ? spot : ''}"><div class="uc-card-title-row"><h2 class="uc-card-title uc-card-title-step">${badge(ads() ? 3 : 2, ids.length)}${ads() ? '<span>부가상품<span class="uc-card-title-option">(선택)</span></span>' : '<span>상품</span>'}</h2>`
       + `${popup ? '' : '<button type="button" class="uc-detail-link" data-act="go" data-s="page"><span>자세히보기</span></button>'}</div><div class="uc-product-option-list">${C.order.filter((id) => ads() || id.startsWith(kind())).map(option).join('')}<p class="uc-vat-note">(부가세 10% 포함)</p></div>`
-      + `${ids.includes('blog_premium') ? `<div class="uc-notice cs-gap">${ico('info', 'uc-notice-icon')}<p class="uc-notice-text">결제가 끝나면 바로 키워드와 지점 정보를 적는 신청서가 열립니다.</p></div>` : ''}</section>`
+      + `${ids.includes('blog_premium') ? `<div class="uc-notice cs-gap">${ico('info', 'uc-notice-icon')}<p class="uc-notice-text">${st.method === 'card' ? '결제가 끝나면 바로 키워드와 지점 정보를 적는 신청서가 열립니다.' : '입금이 확인되면 키워드와 지점 정보를 적는 신청서를 알림톡으로 보내 드립니다.'}</p></div>` : ''}</section>`
       + `<section class="uc-card"><h2 class="uc-card-title">결제수단</h2><div class="uc-payment-methods">${method('card', '카드결제')}${method('account', '통장입금')}</div>`
       + `${st.method === 'account' ? `<div class="uc-notice">${ico('info', 'uc-notice-icon')}<p class="uc-notice-text">현금영수증(세금계산서)은, 입금완료 후 발송되는 알림톡을 통해 신청 가능합니다.</p></div>` : ''}</section></div>`
       + '<aside class="uc-summary"><div class="uc-summary-inner"><section class="uc-card uc-summary-card"><div class="uc-summary-section"><h2 class="uc-card-title">주문내용</h2>'
@@ -166,7 +166,7 @@
       + `<div class="ceo-product-manage-tabs"><div class="tab-items">${tabs}</div></div></div><div class="inner-content"><div class="wrap-filter"><div class="ant-select"><div class="cs-select">전체 지점${ico('arrow')}</div></div>`
       + `<div class="ceo-status-filter">${[dot('', '전체'), dot('progress', '진행중', true), dot('wait', '대기중', true), dot('end', '종료')].join('<div class="filter-divider"></div>')}</div>`
       + `<div class="wrap-tag-join">${pend}<div class="wrap-btn-join">${cards || pend ? buy : ''}</div></div></div>`
-      + (cards ? `<ul>${cards}</ul>` : `<div class="no-data"><div class="title">${pend ? `입금이 확인되면 여기에 표시됩니다.<br>${dueDate()}까지 ${won(total())}원을 입금해주세요.` : `이용중인 ${label}이 없습니다.`}</div>${pend ? '' : buy}</div>`) + '</div></div></div>';
+      + (cards ? `<ul>${cards}</ul>` : `<div class="no-data"><div class="title">${pend ? `입금이 확인되면 여기에 표시됩니다.<br>${dueDate()}까지 ${won(total())}원을 입금해주세요.${st.picked.includes('blog_premium') ? '<br>확인 뒤 블로그 신청서를 알림톡으로 보내 드립니다.' : ''}` : `이용중인 ${label}이 없습니다.`}</div>${pend ? '' : buy}</div>`) + '</div></div></div>';
   }
 
   // ---------- 부가상품 페이지(index.html)가 U사장님 안에 들어간 화면 ----------

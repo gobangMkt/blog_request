@@ -60,10 +60,11 @@
   const tierProducts = (tab, data) => tab.products.map((id) => data.products[id]);
   const priceLine = (tab, data) => tierProducts(tab, data).map((p) => `${p.name} ${man(p.price)}`).join(' · ');
   const minProduct = (tab, data) => tierProducts(tab, data).slice().sort((a, b) => a.price - b.price)[0];
+  const minId = (tab, data) => tab.products.slice().sort((a, b) => data.products[a].price - data.products[b].price)[0];
   const points = (list) => `<ul class="ap-points">${list.map((t) => `<li>${I.check}<span>${fmt(t)}</span></li>`).join('')}</ul>`;
 
-  const pill = (tabId, label, where, cls) => `<button type="button" class="ap-pill ${cls || ''}" data-act="to-price"`
-    + ` data-tab="${tabId}" data-where="${where}">${esc(label)}${I.right}</button>`;
+  const pill = (productId, label, where, cls) => `<button type="button" class="ap-pill ${cls || ''}" data-act="buy"`
+    + ` data-product="${productId}" data-where="${where}">${esc(label)}${I.right}</button>`;
 
   // ---- 폰(실제 비율 9:19.5) ----
   const markPos = (hit) => `top:${hit[0]}%;height:${(hit[1] - hit[0]).toFixed(1)}%`;
@@ -98,7 +99,7 @@
   function heroText(tab, data, h) {
     return `<div class="ap-hero-t" data-reveal><p class="ap-chip-eye">${esc(h.eye)}</p>`
       + `<h1 class="ap-h1">${fmt(h.title)}</h1><p class="ap-lead">${fmt(h.sub)}</p>`
-      + `<div class="ap-hero-act">${pill(tab.id, h.cta, 'hero')}`
+      + `<div class="ap-hero-act">${pill(minId(tab, data), h.cta, 'hero')}`
       + `<p class="ap-hero-price">${esc(priceLine(tab, data))} · ${esc(data.vatLabel)}</p></div></div>`;
   }
   function hero(tab, data) {
@@ -357,15 +358,15 @@
       fig = `<div class="ap-close-fig">${shotPhone(tab.proof.items[f.shot], 'is-pan')}</div>`;
     }
     return sec('ap-white ap-final', `<div class="ap-close" data-reveal><div class="ap-close-t"><h2 class="ap-h2">${fmt(f.title)}</h2>`
-      + `<p class="ap-sub">${esc(f.sub)}</p>${pill(tab.id, f.cta, 'final')}`
+      + `<p class="ap-sub">${esc(f.sub)}</p>${pill(minId(tab, data), f.cta, 'final')}`
       + `<p class="ap-close-price">${esc(priceLine(tab, data))} · ${esc(data.vatLabel)}</p></div>${fig}</div>`, { ref: 'close' });
   }
 
   // 떠 있는 알약(U사장님 "제작 문의하기"). 보일지는 app.js가 정한다
   function float(tab, data) {
     const p = minProduct(tab, data);
-    return `<div class="ap-float" aria-hidden="true"><button type="button" class="ap-float-btn" tabindex="-1" data-act="to-price"`
-      + ` data-tab="${tab.id}" data-where="float"><span>${esc(man(p.price))}부터${p.priceTentative ? ' · 임시' : ''}</span>`
+    return `<div class="ap-float" aria-hidden="true"><button type="button" class="ap-float-btn" tabindex="-1" data-act="buy"`
+      + ` data-product="${minId(tab, data)}" data-where="float"><span>${esc(man(p.price))}부터${p.priceTentative ? ' · 임시' : ''}</span>`
       + `<b>구매하기</b>${I.right}</button></div>`;
   }
 

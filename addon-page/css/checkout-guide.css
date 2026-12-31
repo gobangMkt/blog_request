@@ -45,7 +45,9 @@ button { font: inherit; color: inherit; cursor: pointer; }
 
 .cg-body { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 32px; margin-top: 28px; align-items: start; }
 .cg-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; min-height: 40px; margin-bottom: 12px; }
-.cg-bar h2 { margin-right: auto; font-size: 17px; font-weight: 700; }
+.cg-bar h2 { font-size: 17px; font-weight: 700; }
+.cg-origin { margin-right: auto; padding: 4px 8px; border-radius: 4px; background: var(--bg); color: var(--sub); font-size: 13px; font-weight: 600; }
+.cg-origin.is-new { background: var(--warn-bg); color: var(--warn); }
 .cg-seg { display: flex; gap: 6px; }
 .cg-seg button { padding: 0 12px; font-size: 14px; }
 .cg-frame { margin: 0 auto; overflow: hidden; border-radius: 8px; box-shadow: 0 0 0 1px var(--line); }
