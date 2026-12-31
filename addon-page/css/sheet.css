@@ -55,4 +55,7 @@
   position: relative; width: min(1000px, calc(100vw - 48px)); height: min(820px, calc(100dvh - 48px));
   border: 0; border-radius: 12px; background: #f3f5f7; box-shadow: var(--sheet-shadow);
 }
-@media (max-width: 767px) { .ap-pay-win { width: 100%; height: 100dvh; border-radius: 0; } }
+@media (max-width: 767px) {
+  .ap-pay-wrap { align-items: flex-end; }
+  .ap-pay-win { width: 100%; height: calc(100dvh - 56px); border-radius: 16px 16px 0 0; }
+}

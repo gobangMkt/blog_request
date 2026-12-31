@@ -4,7 +4,9 @@
   const root = document.getElementById('cg');
   const LANES = [['owner', '사장님'], ['sys', 'U사장님'], ['team', '고방 마케팅팀']];
   const PHONE = ['alim', 'form', 'formdone', 'alim2', 'live'];
-  const q = new URLSearchParams(location.search);
+  // 부가상품만 구매: 부가상품 페이지 위에 구매 팝업이 뜨는 화면들
+  const LAYER = ['page', 'pay', 'toss', 'deposit', 'fail', 'done', 'form', 'formdone'];
+  let q = new URLSearchParams(location.search);
   const st = { r: q.get('r') || (q.has('p') || q.has('s') ? 'add' : 'ads'), p: C.items[q.get('p')] ? q.get('p') : 'blog_premium', i: 0, s: 'start', pc: innerWidth > 1100 };
 
   if (!C.routes[st.r]) st.r = 'ads';
@@ -33,15 +35,22 @@
     $('.cg-flow').innerHTML = `<table><thead><tr><td></td>${head}</tr></thead><tbody>${rows}</tbody></table>`;
   }
 
+  const layered = () => st.r === 'add' && LAYER.includes(st.s);
+  const isPhone = () => PHONE.includes(st.s) && !layered();
+  let synced = false; // 안쪽 창이 먼저 움직였으면 다시 불러오지 않는다
+
   function fit() {
     if (box.hidden) return;
-    const w = PHONE.includes(st.s) || !st.pc ? 390 : 1280;
+    const w = (PHONE.includes(st.s) && !layered()) || !st.pc ? 390 : 1280;
     const h = w === 390 ? 760 : 1000;
     const k = Math.min(1, box.parentElement.clientWidth / w);
     frame.style.cssText = `width:${w}px;height:${h}px;transform:scale(${k})`;
     box.style.cssText = `width:${Math.floor(w * k)}px;height:${Math.floor(h * k)}px`;
   }
 
+  let drawn = false;
+  let popping = false;
+  let loads = 0;
   function draw() {
     const x = step();
     $('.cg-routes').innerHTML = Object.entries(C.routes).map(([id, [t, d]]) => `<button type="button" data-act="route" data-id="${id}" aria-pressed="${id === st.r}"><b>${t}</b><span>${d}</span></button>`).join('');
@@ -52,13 +61,13 @@
     $('.cg-bar').innerHTML = `<h2>${ops ? '우리 팀이 실제로 하는 일' : '사장님이 보는 화면'}</h2>`
       + (ops ? '' : ((o) => `<span class="cg-origin is-${o[0]}">${o[1]}</span>`)(C.origin(st.r, st.s)))
       + (x.views ? `<div class="cg-seg">${x.views.map((v) => seg('view', v.s === st.s, v.t, `data-s="${v.s}"`)).join('')}</div>` : '')
-      + (!ops && !PHONE.includes(st.s) ? `<div class="cg-seg">${seg('pc', st.pc, 'PC', 'data-v="1"')}${seg('pc', !st.pc, '휴대폰', 'data-v=""')}</div>` : '');
+      + (!ops && !isPhone() ? `<div class="cg-seg">${seg('pc', st.pc, 'PC', 'data-v="1"')}${seg('pc', !st.pc, '휴대폰', 'data-v=""')}</div>` : '');
     box.hidden = ops;
     $('.cg-ops').innerHTML = ops ? `<ol>${x.ops.map((o) => `<li><span class="cg-who">${o.who}</span><b>${o.t}</b>${o.hand ? '<em>손으로 하는 일</em>' : ''}${o.d ? `<p>${o.d}</p>` : ''}</li>`).join('')}</ol>` : '';
     if (!ops) {
-      const url = `checkout-screen.html#p=${st.p}&s=${st.s}&r=${st.r}`;
+      const url = layered() ? `index.html?in=1&p=${st.p}&s=${st.s}#${st.p.startsWith('billy') ? 'video' : 'blog'}` : `checkout-screen.html#p=${st.p}&s=${st.s}&r=${st.r}`;
       if (!frame.src) frame.src = url;
-      else if (!frame.src.endsWith(url)) frame.contentWindow.location.replace(url);
+      else if (!synced && frame.dataset.url !== url) frame.contentWindow.location.replace(layered() ? url.replace('#', `&n=${++loads}#`) : url); // 같은 주소여도 새로 불러오게
       frame.dataset.url = url;
       fit();
     }
@@ -68,7 +77,8 @@
       + part('고방 마케팅팀', x.team.length ? list(x.team) : '<p class="cg-none">할 일 없음</p>')
       + `<div class="cg-move"><button type="button" data-act="step" data-i="${st.i - 1}"${st.i ? '' : ' disabled'}>이전</button><button type="button" class="is-main" data-act="step" data-i="${st.i + 1}"${st.i < steps().length - 1 ? '' : ' disabled'}>다음 단계</button></div>`;
     const u = new URLSearchParams({ r: st.r, p: st.p, s: ops ? x.id : st.s });
-    history.replaceState(null, '', `?${u}`);
+    if (location.search !== `?${u}`) history[drawn && !popping ? 'pushState' : 'replaceState'](null, '', `?${u}`); // 뒤로가기 = 바로 전 화면
+    drawn = true;
   }
 
   // 새로 필요한 것: 네 상품에서 겹치는 항목은 한 줄로 모은다
@@ -113,9 +123,9 @@
 
   // 안쪽 창에서 누른 결과를 단계에 맞춘다
   addEventListener('message', (e) => {
-    if (e.source !== frame.contentWindow || !e.data || e.data.from !== 'checkout-screen') return;
+    if (e.source !== frame.contentWindow || !e.data || !['checkout-screen', 'addon-page'].includes(e.data.from)) return;
     if (C.routes[e.data.r] && e.data.r !== st.r) { st.r = e.data.r; need(); }
-    if (e.data.p !== st.p) st.p = e.data.p; // 안쪽에서 일반형·고급형을 바꿨을 때
+    if (e.data.p && e.data.p !== st.p) st.p = e.data.p; // 안쪽에서 일반형·고급형을 바꿨을 때
     if (e.data.next) { goStep(st.i + 1); return; }
     if (e.data.to) { // 단계 id 또는 화면 이름
       const k = steps().findIndex((x) => x.id === e.data.to || views(x).includes(e.data.to));
@@ -123,12 +133,26 @@
       return;
     }
     const i = steps().findIndex((x) => views(x).includes(e.data.s));
-    if (i >= 0) goStep(i, e.data.s);
+    if (i < 0) return;
+    synced = true;
+    goStep(i, e.data.s);
+    synced = false;
   });
   addEventListener('resize', fit);
 
-  const s0 = q.get('s');
-  const i0 = steps().findIndex((x) => x.id === s0 || views(x).includes(s0));
-  need();
-  goStep(i0 < 0 ? 0 : i0, i0 >= 0 && views(steps()[i0]).includes(s0) ? s0 : undefined);
+  function fromUrl() {
+    const s0 = q.get('s');
+    const i0 = steps().findIndex((x) => x.id === s0 || views(x).includes(s0));
+    need();
+    goStep(i0 < 0 ? 0 : i0, i0 >= 0 && views(steps()[i0]).includes(s0) ? s0 : undefined);
+  }
+  addEventListener('popstate', () => {
+    q = new URLSearchParams(location.search);
+    st.r = C.routes[q.get('r')] ? q.get('r') : st.r;
+    st.p = C.items[q.get('p')] ? q.get('p') : st.p;
+    popping = true;
+    fromUrl();
+    popping = false;
+  });
+  fromUrl();
 })();

@@ -100,43 +100,57 @@
   // ---------- 구매 팝업 ----------
   // 구매하기 = U사장님 구매 화면을 그 상품이 선택된 채로 이 페이지 위에 띄운다.
   // 히어로·떠 있는·마무리 버튼은 가장 싼 상품이 선택된 채로 열고, 고급형은 구매 화면에서 바꿔 고른다.
-  // 결제 흐름 예시 안에 들어가 있을 때(?in=1)는 바깥 화면이 구매 화면으로 넘어간다
+  // 결제 흐름 예시(checkout.html) 안에서는: in=1 팝업에서 일어난 일을 바깥에 알린다, in=pick 고른 상품만 알린다
+  const inside = parent !== window ? params.get('in') : null;
+  const tellOut = (m) => parent.postMessage({ from: 'addon-page', ...m }, location.origin === 'null' ? '*' : location.origin);
   function buy(productId, from) {
     const product = data.products[productId];
     api.track('addon_buy_click', { product_id: productId, tier: product.tier, tab: product.tab, from });
-    if (params.has('in') && parent !== window) parent.postMessage({ from: 'addon-page', p: productId }, location.origin === 'null' ? '*' : location.origin);
-    else openPay(productId, product.fullName);
+    if (inside === 'pick') { tellOut({ p: productId }); return; }
+    openPay(productId);
+    if (inside) tellOut({ p: productId, s: 'pay' });
   }
 
   let pay = null;
-  function openPay(productId, name) {
+  let skipPop = false;
+  function openPay(productId, screen) {
     if (pay) return;
     const opener = document.activeElement;
     pay = document.createElement('div');
     pay.className = 'ap-pay-wrap';
-    pay.innerHTML = `<div class="ap-dim"></div><iframe class="ap-pay-win" title="${name} 구매" src="checkout-screen.html?popup=1#p=${productId}&s=pay"></iframe>`;
+    pay.innerHTML = `<div class="ap-dim"></div><iframe class="ap-pay-win" title="${data.products[productId].fullName} 구매" src="checkout-screen.html?popup=1${inside ? '&demo=1' : ''}#p=${productId}&s=${screen || 'pay'}"></iframe>`;
     pay.opener = opener;
-    pay.querySelector('.ap-dim').addEventListener('click', closePay);
+    pay.querySelector('.ap-dim').addEventListener('click', () => closePay());
     const frame = pay.querySelector('iframe');
     frame.addEventListener('load', () => frame.contentWindow.focus());
     document.body.append(pay);
     document.documentElement.style.overflow = 'hidden';
     requestAnimationFrame(() => requestAnimationFrame(() => pay && pay.classList.add('is-open')));
+    if (!inside) history.pushState({ pay: 1 }, ''); // 뒤로가기를 누르면 페이지를 떠나지 않고 팝업만 닫힌다
   }
 
-  function closePay() {
+  function closePay(byBack, out) {
     if (!pay) return;
     const { opener } = pay;
     pay.remove();
     pay = null;
     document.documentElement.style.overflow = '';
     if (opener) opener.focus({ preventScroll: true });
+    if (inside) tellOut(out || { s: 'page' });
+    else if (!byBack) { skipPop = true; history.back(); }
   }
+
+  addEventListener('popstate', () => {
+    if (skipPop) { skipPop = false; return; }
+    closePay(true);
+  });
 
   // 나가기·Esc·구매 완료의 확인을 누르면 안쪽 화면이 알려 준다
   addEventListener('message', (e) => {
     if (!pay || e.source !== pay.querySelector('iframe').contentWindow || !e.data || e.data.from !== 'checkout-screen') return;
-    if (e.data.close || e.data.next) closePay();
+    const { p, s: screen, to, next, close } = e.data;
+    if (close) closePay(false, to ? { p, to } : next ? { p, next } : { p, s: 'page' });
+    else if (inside) tellOut({ p, s: screen });
   });
 
   function showSheet() {
@@ -220,4 +234,5 @@
 
   document.documentElement.classList.remove('no-js');
   renderPage();
+  if (inside === '1' && data.products[params.get('p')] && params.get('s') !== 'page') openPay(params.get('p'), params.get('s'));
 })();
