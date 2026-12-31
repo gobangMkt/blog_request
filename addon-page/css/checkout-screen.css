@@ -87,3 +87,5 @@ button:focus-visible, a:focus-visible { outline: 2px solid #25b9b9; outline-offs
 .cs-layer header { display: flex; flex: none; align-items: center; justify-content: space-between; padding: 12px 20px; border-bottom: 1px solid #f0f0f0; font-size: 16px; }
 .cs-layer iframe { flex: 1; width: 100%; min-height: 0; border: 0; }
 @media (max-width: 767px) { .cs-layer { inset: 56px 0 0; border-radius: 16px 16px 0 0; } }
+
+.uc-buy-completed-title-desc b { color: #17a5a5; font-weight: 700; }

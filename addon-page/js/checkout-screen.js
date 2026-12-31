@@ -179,7 +179,7 @@
     const input = (id, label, ph) => `<label class="cs-f"><b>${label}</b><input type="text" id="${id}" placeholder="${ph}" value="${v[id] || ''}" autocomplete="off"></label>`;
     const style = (id, t, d, on) => `<label class="cs-style"><input type="radio" name="style" value="${id}"${on ? ' checked' : ''}><span><b>${t}</b>${d}</span></label>`;
     const sec = (t, body, sub) => `<section><h2>${t}</h2>${sub ? `<p class="cs-sub">${sub}</p>` : ''}${body}</section>`;
-    return '<div class="cs-form"><h1>블로그 고급형 신청서</h1><p class="cs-due"><b>결제 후 5일 안에 보내 주세요.</b> 5일이 지나면 고방이 키워드를 정해 글을 써요.</p>'
+    return '<div class="cs-form"><h1>블로그 고급형 신청서</h1><p class="cs-due">원하는 키워드나 문구가 있으면 <b>결제 후 5일 안에</b> 보내 주세요. 없으면 고방이 알아서 써 드려요.</p>'
       + sec('연락처', `<div class="cs-row">${input('name', '이름', '홍길동')}${input('phone', '전화번호', '010-0000-0000')}</div>`, '완료 알림톡이 이 번호로 가요.')
       + sec('지점 정보', `<p class="cs-house">${house()}</p><div class="cs-row">${input('deposit', '보증금', '예: 50만원')}${input('rent', '월세', '예: 40만원')}</div>${input('walk', '도보 정보', '예: 강남역 도보 5분')}`)
       + sec('노출하고 싶은 키워드', `${input('kw1', '키워드 1 (필수)', '예: 마포구고시원')}<div class="cs-row">${input('kw2', '키워드 2', '선택')}${input('kw3', '키워드 3', '선택')}</div>`, '최소 1개, 최대 3개까지 적을 수 있어요.')
